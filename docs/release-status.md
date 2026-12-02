@@ -24,6 +24,8 @@ These are acceptance requirements, not completed checks. Exact validation receip
 
 The static site reads `site/release.json`. Keep unreleased links `null`; the site hides their action buttons. `repository_candidate` is a proposed destination and is never used as a live download or repository link. Verified leaderboard entries require a model, numeric score, protocol, report URL and `verified: true`.
 
+Historical paper figures and tables are available as preview content, with provenance and separate scoring denominators. They are independent of the release certification state. English and Chinese versions of the homepage and guide use `?lang=en` and `?lang=zh`; switching languages updates the URL and preserves the selected language across page navigation and refresh.
+
 Do not change `status` to `published` or set a track to `published` just to make the deployment workflow pass. A published state must be backed by the acceptance evidence above. The included Pages workflow is manually dispatched and requires published metadata; SDK/site preparation can continue without deploying it.
 
 ## 中文要点

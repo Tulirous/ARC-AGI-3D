@@ -1,0 +1,334 @@
+{
+  "schema": "arc-paper-results-v1",
+  "result_kind": "historical_paper_reported",
+  "official_rerun": false,
+  "source": {
+    "file": "3DARC-11.pdf",
+    "sha256": "ee819c597457583373535ee7681e2060e8975b94bf2afad54fa04b7a456b2b04",
+    "tables": [
+      2,
+      5,
+      6
+    ],
+    "physical_pages": [
+      6,
+      12
+    ]
+  },
+  "protocol": {
+    "track": "G1/F",
+    "seed": 42,
+    "scored_runs_per_condition": 1,
+    "independent_conditions": 96,
+    "transfer_target_l3_trials": 24,
+    "overall_scoring_units": 120
+  },
+  "rows": [
+    {
+      "id": "astra-h0",
+      "configuration": "Astra",
+      "backbone": "GPT-6 Astra",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 9,
+        "evaluated": 48,
+        "percent_reported": "18.8"
+      },
+      "abstract": {
+        "completed": 8,
+        "evaluated": 48,
+        "percent_reported": "16.7"
+      },
+      "independent": {
+        "completed": 17,
+        "evaluated": 96,
+        "percent_reported": "17.7"
+      },
+      "transfer_target_l3": {
+        "completed": 3,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 20,
+        "evaluated": 120,
+        "percent_reported": "16.7"
+      }
+    },
+    {
+      "id": "deepseek-h0",
+      "configuration": "DeepSeek",
+      "backbone": "DeepSeek-V4.1-Flash",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 2,
+        "evaluated": 48,
+        "percent_reported": "4.2"
+      },
+      "abstract": {
+        "completed": 1,
+        "evaluated": 48,
+        "percent_reported": "2.1"
+      },
+      "independent": {
+        "completed": 3,
+        "evaluated": 96,
+        "percent_reported": "3.1"
+      },
+      "transfer_target_l3": {
+        "completed": 0,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 3,
+        "evaluated": 120,
+        "percent_reported": "2.5"
+      }
+    },
+    {
+      "id": "fable-h0",
+      "configuration": "Fable 5.1",
+      "backbone": "Claude Fable 5.1",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 7,
+        "evaluated": 48,
+        "percent_reported": "14.6"
+      },
+      "abstract": {
+        "completed": 8,
+        "evaluated": 48,
+        "percent_reported": "16.7"
+      },
+      "independent": {
+        "completed": 15,
+        "evaluated": 96,
+        "percent_reported": "15.6"
+      },
+      "transfer_target_l3": {
+        "completed": 1,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 16,
+        "evaluated": 120,
+        "percent_reported": "13.3"
+      }
+    },
+    {
+      "id": "opus-h0",
+      "configuration": "Opus 5.5",
+      "backbone": "Claude Opus 5.5",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 5,
+        "evaluated": 48,
+        "percent_reported": "10.4"
+      },
+      "abstract": {
+        "completed": 5,
+        "evaluated": 48,
+        "percent_reported": "10.4"
+      },
+      "independent": {
+        "completed": 10,
+        "evaluated": 96,
+        "percent_reported": "10.4"
+      },
+      "transfer_target_l3": {
+        "completed": 0,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 10,
+        "evaluated": 120,
+        "percent_reported": "8.3"
+      }
+    },
+    {
+      "id": "qwen35-h0",
+      "configuration": "Qwen3.5-27B",
+      "backbone": "Qwen3.5-27B",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 0,
+        "evaluated": 48,
+        "percent_reported": "0.0"
+      },
+      "abstract": {
+        "completed": 1,
+        "evaluated": 48,
+        "percent_reported": "2.1"
+      },
+      "independent": {
+        "completed": 1,
+        "evaluated": 96,
+        "percent_reported": "1.0"
+      },
+      "transfer_target_l3": {
+        "completed": 0,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 1,
+        "evaluated": 120,
+        "percent_reported": "0.8"
+      }
+    },
+    {
+      "id": "qwen36-h0",
+      "configuration": "Qwen3.6-27B",
+      "backbone": "Qwen3.6-27B",
+      "harness_or_category_as_printed": "H0",
+      "standard": {
+        "completed": 0,
+        "evaluated": 48,
+        "percent_reported": "0.0"
+      },
+      "abstract": {
+        "completed": 0,
+        "evaluated": 48,
+        "percent_reported": "0.0"
+      },
+      "independent": {
+        "completed": 0,
+        "evaluated": 96,
+        "percent_reported": "0.0"
+      },
+      "transfer_target_l3": {
+        "completed": 0,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 0,
+        "evaluated": 120,
+        "percent_reported": "0.0"
+      }
+    },
+    {
+      "id": "codex-astra",
+      "configuration": "Codex (Astra)",
+      "backbone": "GPT-6 Astra",
+      "harness_or_category_as_printed": "MCP File/Shell CLI",
+      "standard": {
+        "completed": 21,
+        "evaluated": 48,
+        "percent_reported": "43.8"
+      },
+      "abstract": {
+        "completed": 18,
+        "evaluated": 48,
+        "percent_reported": "37.5"
+      },
+      "independent": {
+        "completed": 39,
+        "evaluated": 96,
+        "percent_reported": "40.6"
+      },
+      "transfer_target_l3": {
+        "completed": 7,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 46,
+        "evaluated": 120,
+        "percent_reported": "38.3"
+      }
+    },
+    {
+      "id": "claude-code-opus",
+      "configuration": "Claude Code (Opus)",
+      "backbone": "Claude Opus 5.5",
+      "harness_or_category_as_printed": "MCP Tool/Subagent CLI",
+      "standard": {
+        "completed": 12,
+        "evaluated": 48,
+        "percent_reported": "25.0"
+      },
+      "abstract": {
+        "completed": 12,
+        "evaluated": 48,
+        "percent_reported": "25.0"
+      },
+      "independent": {
+        "completed": 24,
+        "evaluated": 96,
+        "percent_reported": "25.0"
+      },
+      "transfer_target_l3": {
+        "completed": 6,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 30,
+        "evaluated": 120,
+        "percent_reported": "25.0"
+      }
+    },
+    {
+      "id": "vista-astra",
+      "configuration": "VISTA",
+      "backbone": "GPT-6 Astra",
+      "harness_or_category_as_printed": "Lossless visual memory",
+      "standard": {
+        "completed": 25,
+        "evaluated": 48,
+        "percent_reported": "52.1"
+      },
+      "abstract": {
+        "completed": 19,
+        "evaluated": 48,
+        "percent_reported": "39.6"
+      },
+      "independent": {
+        "completed": 44,
+        "evaluated": 96,
+        "percent_reported": "45.8"
+      },
+      "transfer_target_l3": {
+        "completed": 12,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 56,
+        "evaluated": 120,
+        "percent_reported": "46.7"
+      }
+    },
+    {
+      "id": "continual-astra",
+      "configuration": "Continual Harness",
+      "backbone": "GPT-6 Astra",
+      "harness_or_category_as_printed": "Online skill adaptation",
+      "standard": {
+        "completed": 14,
+        "evaluated": 48,
+        "percent_reported": "29.2"
+      },
+      "abstract": {
+        "completed": 9,
+        "evaluated": 48,
+        "percent_reported": "18.8"
+      },
+      "independent": {
+        "completed": 23,
+        "evaluated": 96,
+        "percent_reported": "24.0"
+      },
+      "transfer_target_l3": {
+        "completed": 1,
+        "evaluated": 24
+      },
+      "overall": {
+        "completed": 24,
+        "evaluated": 120,
+        "percent_reported": "20.0"
+      }
+    }
+  ],
+  "human_reference": {
+    "participants": 20,
+    "completed": 846,
+    "evaluated": 960,
+    "percent_reported": "88.13"
+  }
+}

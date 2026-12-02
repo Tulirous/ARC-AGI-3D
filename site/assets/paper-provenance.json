@@ -1,0 +1,152 @@
+{
+  "source": "Author-provided manuscript 3DARC-11.pdf",
+  "source_sha256": "ee819c597457583373535ee7681e2060e8975b94bf2afad54fa04b7a456b2b04",
+  "scope": "Historical G1/F paper figures, not Mini2 acceptance or new official rerun evidence",
+  "assets": [
+    {
+      "file": "rf01-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF01",
+      "extraction": "Original embedded image",
+      "size": [
+        474,
+        242
+      ]
+    },
+    {
+      "file": "rf10-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF10",
+      "extraction": "Original embedded image",
+      "size": [
+        351,
+        242
+      ]
+    },
+    {
+      "file": "rf11-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF11",
+      "extraction": "Original embedded image",
+      "size": [
+        351,
+        242
+      ]
+    },
+    {
+      "file": "rf12-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF12",
+      "extraction": "Original embedded image",
+      "size": [
+        269,
+        242
+      ]
+    },
+    {
+      "file": "rf02-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF02",
+      "extraction": "Original embedded image",
+      "size": [
+        291,
+        242
+      ]
+    },
+    {
+      "file": "rf03-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF03",
+      "extraction": "Original embedded image",
+      "size": [
+        315,
+        242
+      ]
+    },
+    {
+      "file": "rf04-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF04",
+      "extraction": "Original embedded image",
+      "size": [
+        302,
+        242
+      ]
+    },
+    {
+      "file": "rf05-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF05",
+      "extraction": "Original embedded image",
+      "size": [
+        341,
+        242
+      ]
+    },
+    {
+      "file": "rf06-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF06",
+      "extraction": "Original embedded image",
+      "size": [
+        315,
+        242
+      ]
+    },
+    {
+      "file": "rf07-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF07",
+      "extraction": "Original embedded image",
+      "size": [
+        352,
+        242
+      ]
+    },
+    {
+      "file": "rf08-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF08",
+      "extraction": "Original embedded image",
+      "size": [
+        267,
+        242
+      ]
+    },
+    {
+      "file": "rf09-cutaway.png",
+      "page": 21,
+      "figure": 10,
+      "scene": "RF09",
+      "extraction": "Original embedded image",
+      "size": [
+        317,
+        242
+      ]
+    },
+    {
+      "file": "task-pipeline.png",
+      "page": 4,
+      "figure": 2,
+      "extraction": "Rendered figure region, excluding caption and page furniture",
+      "crop_pdf_points": [
+        58,
+        74,
+        554,
+        273
+      ],
+      "resolution_dpi": 230
+    }
+  ]
+}
