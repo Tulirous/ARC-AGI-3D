@@ -36,6 +36,17 @@
         </figure>
       </section>
     </div>
+    <section id="motion" class="section-width section-space motion-section" aria-labelledby="motion-title">
+      <div class="section-heading"><p class="eyebrow" data-i18n="motion.label">INSIDE THE ENVIRONMENT</p><h2 id="motion-title" data-i18n="motion.title">ARC in motion.</h2><p data-i18n="motion.intro">Explore a short robot-motion recording from each of the twelve scenes.</p></div>
+      <div class="motion-browser">
+        <div class="motion-toolbar"><label for="motion-scene" data-i18n="motion.choose">Choose a scene</label><select id="motion-scene"><option value="RF02">RF02 · Public library</option></select><a id="motion-download" href="assets/motion/rf02-mini2-motion.mp4" download data-i18n="motion.download">Download clip</a></div>
+        <figure class="motion-clip">
+          <video id="motion-video" data-scene="RF02" width="960" height="540" controls muted loop playsinline preload="none" src="assets/motion/rf02-mini2-motion.mp4" poster="assets/motion/rf02-mini2-motion.jpg" aria-labelledby="motion-scene-title" aria-describedby="motion-description"><span data-i18n="motion.fallback">Your browser cannot play this video. Use the download link above.</span></video>
+          <figcaption><h3 id="motion-scene-title">Mini2 · Public library</h3><p id="motion-description" data-i18n="motion.description">Recorded robot movement, replayed with the full scene models and materials. Approximately 10 seconds, at 1× simulation speed.</p></figcaption>
+        </figure>
+      </div>
+      <p class="motion-note" data-i18n="motion.note">Movement demonstrations, not task-completion runs. Clips play silently in view; use the player controls to pause. Reduced-motion preferences are respected.</p>
+    </section>
     <section id="overview" class="section-width section-space overview" aria-labelledby="overview-title">
       <div class="section-heading"><p class="eyebrow" data-i18n="overview.label">OVERVIEW</p><h2 id="overview-title" data-i18n="overview.title">Observe, interpret, act.</h2><p data-i18n="overview.text">ARC-AGI-3D studies task execution in interactive 3D worlds. Agents explore their surroundings, interpret a goal and act through a robot. Paired Standard and Abstract instructions examine how the description of a task shapes its execution.</p></div>
       <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.conditions">instruction conditions</span></div></div>
@@ -59,4 +70,5 @@
   <dialog id="task-dialog"><button class="dialog-close" type="button" aria-label="Close task details">×</button><div id="task-details"></div></dialog>
   <noscript><p class="noscript">Enable JavaScript to browse the task catalog and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
   <script type="module" src="app.js"></script>
+  <script type="module" src="motion.js"></script>
 </body></html>

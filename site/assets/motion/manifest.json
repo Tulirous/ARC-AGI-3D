@@ -1,0 +1,223 @@
+{
+  "schema": "arc-motion-gallery-v1",
+  "scope": "candidate simulation motion demonstrations; no task completion claim",
+  "all_12_complete": true,
+  "clips": [
+    {
+      "scene": "RF01",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834173,
+      "movie": {
+        "file": "rf01-mini2-motion.mp4",
+        "sha256": "1fec9fb36cc125e407f7242a1480e8add390c4fbeb97fac9b5c144cbf7a6a1b5",
+        "bytes": 339771
+      },
+      "poster": {
+        "file": "rf01-mini2-motion.jpg",
+        "sha256": "21f453a5a28ffa6b3a1a6de9c9ba4eee72db0b64a51eaec972073c9616f6b421",
+        "bytes": 123554
+      }
+    },
+    {
+      "scene": "RF02",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.074032745583419,
+      "movie": {
+        "file": "rf02-mini2-motion.mp4",
+        "sha256": "e7a2533e8708d5e8c52a6fca805b6bd6d079970c12bac3b396343550e87ebaf7",
+        "bytes": 160464
+      },
+      "poster": {
+        "file": "rf02-mini2-motion.jpg",
+        "sha256": "5765ac5d34641964ad09fd4ed1353f198364e43c6ca676ed64e46631afc9e29c",
+        "bytes": 82408
+      }
+    },
+    {
+      "scene": "RF03",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.074032745583419,
+      "movie": {
+        "file": "rf03-mini2-motion.mp4",
+        "sha256": "8788323611e1c2032915b44f17ea03335e894c847913ae0074b0084e32b5f1c6",
+        "bytes": 188881
+      },
+      "poster": {
+        "file": "rf03-mini2-motion.jpg",
+        "sha256": "79bb6169ac5b3c36d503bb627653024b397ad55687168d0bfb73f10f9702a42f",
+        "bytes": 61328
+      }
+    },
+    {
+      "scene": "RF04",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 0.8654307068634133,
+      "movie": {
+        "file": "rf04-mini2-motion.mp4",
+        "sha256": "47508c95a8ac6b271f89ad5ced3e4351c394521078d361dc0e4e5ce2aa652fa6",
+        "bytes": 166179
+      },
+      "poster": {
+        "file": "rf04-mini2-motion.jpg",
+        "sha256": "b489397439acc9d1c3ca256d0afee1d83e0cddde0a29a7cfe75e157f657072ec",
+        "bytes": 60408
+      }
+    },
+    {
+      "scene": "RF05",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 0.48882781200965053,
+      "movie": {
+        "file": "rf05-mini2-motion.mp4",
+        "sha256": "cee6e6780f0f182b56944ebe34caa9b77014c858c485a4fd7985f9a897fc4a3a",
+        "bytes": 198033
+      },
+      "poster": {
+        "file": "rf05-mini2-motion.jpg",
+        "sha256": "4b9cdd0a6d406d23bed0b8284e195620e46c227aa48acf018840212d26850f86",
+        "bytes": 51980
+      }
+    },
+    {
+      "scene": "RF06",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834129,
+      "movie": {
+        "file": "rf06-mini2-motion.mp4",
+        "sha256": "37360ae4737ecfdd54d9d2d44244484a78f05b127fb2d47c572421e234c6a664",
+        "bytes": 169443
+      },
+      "poster": {
+        "file": "rf06-mini2-motion.jpg",
+        "sha256": "eda0dacb0be5d9c348cb63eeb1c72590017dd161f0e20184bf2f90e3a7e17907",
+        "bytes": 34310
+      }
+    },
+    {
+      "scene": "RF07",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834149,
+      "movie": {
+        "file": "rf07-mini2-motion.mp4",
+        "sha256": "d230336745ac867eaecddaa1705b3e5355161f19abe022f6dbf005639a6478fe",
+        "bytes": 282231
+      },
+      "poster": {
+        "file": "rf07-mini2-motion.jpg",
+        "sha256": "bc9d86e2615ef74c4d14b7dcce750998443db08437c2f2d2a0096d09248b63db",
+        "bytes": 88970
+      }
+    },
+    {
+      "scene": "RF08",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834149,
+      "movie": {
+        "file": "rf08-mini2-motion.mp4",
+        "sha256": "12efa54dc75f96dbf977c463e69d13e177164e113949ff7f51937b5aa22303b7",
+        "bytes": 177130
+      },
+      "poster": {
+        "file": "rf08-mini2-motion.jpg",
+        "sha256": "34d67e2eb3db9f3e88c37d2bf5059a5847239ab185d128fcc049a039c874434b",
+        "bytes": 46090
+      }
+    },
+    {
+      "scene": "RF09",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834178,
+      "movie": {
+        "file": "rf09-mini2-motion.mp4",
+        "sha256": "c9a61435e7066d96692396b42544c19092c131ed75e6c09dda6dc4553ac0f4f6",
+        "bytes": 135672
+      },
+      "poster": {
+        "file": "rf09-mini2-motion.jpg",
+        "sha256": "fb9b2cda701939a53f929157c6f72f32688a0acc487b3f44cae72d3cf2cdacc6",
+        "bytes": 40017
+      }
+    },
+    {
+      "scene": "RF10",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455840604,
+      "movie": {
+        "file": "rf10-mini2-motion.mp4",
+        "sha256": "7bba835b47b540208bca060ab34fdf38dde68c314d5b40b0544fa352bf76529e",
+        "bytes": 222313
+      },
+      "poster": {
+        "file": "rf10-mini2-motion.jpg",
+        "sha256": "3580d6babb9e5d5a331d324f124ea479c72ccabeb9fd018687dcd9b693db3123",
+        "bytes": 60364
+      }
+    },
+    {
+      "scene": "RF11",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 0.9604551775143448,
+      "movie": {
+        "file": "rf11-mini2-motion.mp4",
+        "sha256": "e00aba8359a7fd4ad52beb795034b71eb76ee58b45d1c26e9a6b3de9d16a39e1",
+        "bytes": 355849
+      },
+      "poster": {
+        "file": "rf11-mini2-motion.jpg",
+        "sha256": "ed95bac41686ec986d3567f04ecc9fda64fd7a563aaeb5de428d37e35afa19df",
+        "bytes": 109968
+      }
+    },
+    {
+      "scene": "RF12",
+      "robot": "alohamini2",
+      "duration_seconds": 10,
+      "fps": 25,
+      "speed": 1,
+      "actual_planar_displacement_m": 1.0740327455834628,
+      "movie": {
+        "file": "rf12-mini2-motion.mp4",
+        "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662",
+        "bytes": 149268
+      },
+      "poster": {
+        "file": "rf12-mini2-motion.jpg",
+        "sha256": "5f0180b119c2436286e8acd97f3485c81e298061e4843872abe9a4d7006d370a",
+        "bytes": 53992
+      }
+    }
+  ]
+}

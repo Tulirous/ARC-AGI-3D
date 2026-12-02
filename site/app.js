@@ -1,4 +1,7 @@
 const zh = {
+  'motion.label':'走进仿真环境','motion.title':'看看机器人如何移动。','motion.intro':'十二个场景，每个场景都有一段机器人运动短片。',
+  'motion.choose':'选择场景','motion.description':'实际仿真运动轨迹，使用完整场景模型与材质回放。每段约 10 秒，按 1× 仿真速度播放。',
+  'motion.download':'下载短片','motion.fallback':'浏览器无法播放此视频，可使用上方链接下载。','motion.note':'片段展示机器人运动，不代表完整任务通关。进入画面后静音播放，可随时暂停；遵循系统的减少动态效果设置。',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'测评','nav.results':'结果','nav.docs':'文档',
   'hero.eyebrow':'面向具身智能的交互任务基准','hero.title':'从抽象目标<br>到实际行动。',
   'hero.subtitle':'智能体如何把目标转化为行动？在日常三维环境中，通过观察、理解与交互完成任务。','hero.explore':'探索基准任务','hero.guide':'阅读测评指南','hero.capture':'论文场景剖视图 · 图 10','hero.capturelabel':'RF12 · 快递服务站','scene.industrial':'工业园区',
@@ -17,7 +20,7 @@ const zh = {
   'paper.title':'论文与引用','paper.eyebrow':'研究论文','paper.note':'最终论文与 arXiv 提交由作者准备。确认后将在此提供论文链接及引用。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.text':'公开接口、固定环境、可复现测评。','footer.status':'发布状态'
 };
-let lang='en', level='all', track='g1', scenes=[], release={}, paperResults=null;
+let lang='en', level='all', track='g1', motionScene='RF02', scenes=[], release={}, paperResults=null;
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
 if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
@@ -44,7 +47,26 @@ function setLanguage(){
   document.querySelector('.paper-figure img').alt=t('Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores','任务执行与评估流程：理解抽象目标、观察与行动，以及能力指标示例');
   document.querySelector('.camera-figure img').alt=t('Archived Mini2 interface showing five robot camera views and a scene observer','Mini2 归档界面：五路机器人相机与场景观察镜头');
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
-for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));document.getElementById('task-search').placeholder=t('Library, parcels, RF03…','图书馆、快递、RF03…');renderTasks();renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
+for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));document.getElementById('task-search').placeholder=t('Library, parcels, RF03…','图书馆、快递、RF03…');renderTasks();renderRelease();renderBoard();renderPaperResults();renderMotion();try{localStorage.setItem('arc-language',lang);}catch{}}
+function renderMotion(){
+  const select=document.getElementById('motion-scene');
+  const options=scenes.length?scenes:[{id:'RF02',en:'Public library',zh:'图书馆'}];
+  select.replaceChildren(...options.map(scene=>{
+    const option=el('option','',`${scene.id} · ${scene[lang]}`);option.value=scene.id;return option;
+  }));
+  if(!options.some(scene=>scene.id===motionScene))motionScene=options[0].id;
+  select.value=motionScene;
+  const scene=options.find(scene=>scene.id===motionScene);
+  const base=`assets/motion/${scene.id.toLowerCase()}-mini2-motion`;
+  document.getElementById('motion-scene-title').textContent=`Mini2 · ${scene[lang]}`;
+  document.getElementById('motion-download').href=`${base}.mp4`;
+  const video=document.getElementById('motion-video');
+  if(video.dataset.scene!==scene.id){
+    const resume=!video.paused;
+    video.dataset.scene=scene.id;video.poster=`${base}.jpg`;video.src=`${base}.mp4`;video.load();
+    if(resume&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{});
+  }
+}
 function renderTasks(){
   const q=document.getElementById('task-search').value.trim().toLowerCase();
   const grid=document.getElementById('task-grid');
@@ -117,6 +139,7 @@ function renderPaperResults(){
 function renderBoard(){const board=document.getElementById('board');board.setAttribute('aria-labelledby',`tab-${track}`);board.replaceChildren();const entries=release.leaderboards?.[track];const rows=(Array.isArray(entries)?entries:[]).filter(r=>r&&r.verified===true&&typeof r.model==='string'&&typeof r.protocol==='string'&&typeof r.score==='number'&&Number.isFinite(r.score)&&safeLink(r.report));if(!rows.length){const box=el('div','empty-board');box.append(el('h3','',t('No official entries published yet','尚未发布官方成绩')),el('p','',t('Results will appear after runtime acceptance and an official policy rerun. Each entry will link to its protocol and evidence.','运行包通过验收，策略经过官方复跑与审核后，成绩将在此展示，并附上协议和证据。')));board.append(box);return;}const wrap=el('div','board-table-wrap'),table=el('table','board-table'),thead=el('thead'),head=el('tr');for(const label of [t('Model','模型'),t('Score','分数'),t('Protocol','协议'),t('Evidence','证据')])head.append(el('th','',label));thead.append(head);const body=el('tbody');for(const r of rows){const row=el('tr');row.append(el('td','',r.model),el('td','',String(r.score)),el('td','',r.protocol));const report=el('td');report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));row.append(report);body.append(row);}table.append(thead,body);wrap.append(table);board.append(wrap);}
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';setLanguage();});
 document.getElementById('task-search').addEventListener('input',renderTasks);
+document.getElementById('motion-scene').addEventListener('change',event=>{motionScene=event.target.value;renderMotion();});
 for(const button of document.querySelectorAll('[data-level]'))button.addEventListener('click',()=>{level=button.dataset.level;for(const b of document.querySelectorAll('[data-level]')){b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');}renderTasks();});
 for(const button of document.querySelectorAll('[data-track]'))button.addEventListener('click',()=>{track=button.dataset.track;for(const b of document.querySelectorAll('[data-track]'))b.setAttribute('aria-selected',b===button?'true':'false');renderBoard();});
 document.querySelector('.dialog-close').addEventListener('click',()=>document.getElementById('task-dialog').close());

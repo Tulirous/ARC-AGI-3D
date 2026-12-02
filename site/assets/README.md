@@ -1,4 +1,6 @@
-# Screenshot provenance
+# Asset provenance
+
+## Archived screenshots
 
 These unmodified images are copied from ARC project QA captures dated 2026-11-26:
 
@@ -22,3 +24,26 @@ The project owner authorized use of figures and table data from the supplied `3D
 - `../paper-results.json` transcribes the published-in-manuscript counts and precision from Tables 2, 5 and 6. It is separate from the new official-rerun records in `../release.json`.
 
 Paper figures remain project research material; the SDK code license does not grant rights to underlying third-party scene assets. These illustrations establish no Mini2 acceptance or new release rerun score.
+
+## Robot-motion recordings
+
+The motion gallery uses `motion/rf01-mini2-motion.mp4` through `motion/rf12-mini2-motion.mp4`, with a JPEG poster of the same basename for each scene. The recordings show AlohaMini2 moving in ARC's candidate simulation. Actual MuJoCo body and object poses are recorded first, then replayed with the scene's Three.js models and materials. The final videos use the complete scene presentation; the earlier MuJoCo gray-model previews are not these gallery assets.
+
+Each clip presents ten seconds at 25 frames per second and 1× simulation speed, without audio or interpolated robot motion. The private capture retains the measured endpoint frame in addition to the 250 encoded frames. The source trajectories, world definitions, task states, renderer sources and detailed capture receipts stay outside this public repository.
+
+[`motion/manifest.json`](motion/manifest.json) is the minimal public index. Its `arc-motion-gallery-v1` schema contains:
+
+| Field | Meaning |
+| --- | --- |
+| `scope` | Candidate simulation movement demonstration, without a task-completion claim |
+| `all_12_complete` | All twelve **media pairs** are present; this is not task or release acceptance |
+| `clips[].scene`, `robot` | Scene ID and robot identity |
+| `duration_seconds`, `fps`, `speed` | Presentation duration, frame rate and simulation playback speed |
+| `actual_planar_displacement_m` | Measured base displacement in the recorded motion |
+| `movie`, `poster` | Public filename, byte count and SHA-256 for each finished asset |
+
+The motion directory contains only the twelve MP4/JPEG pairs and this manifest. Do not copy private `.provenance.json` files, raw frames, `trajectory.json`, `initial.json`, actions, task state or WorldSpec data into it. These media are demonstrations of robot movement, not learned-policy baselines, successful task trajectories, official evaluation results or physical-robot validation.
+
+Run `node site/check.mjs` from the repository root after copying the completed assets. It checks twelve-scene coverage, public metadata, file signatures and hashes, including poster paths. The check intentionally fails while the gallery is incomplete. It does not decode every video frame or prove visual fidelity; the capture/decode review and browser playback checks remain separate evidence.
+
+The same asset-distribution boundary applies to videos as to screenshots: the SDK code license does not grant redistribution rights to underlying third-party models. English and Chinese scene labels, descriptions and playback controls are supplied by the webpage; the media do not embed private task instructions.
