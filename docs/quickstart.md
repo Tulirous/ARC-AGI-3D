@@ -13,6 +13,12 @@ arc-eval doctor
 
 Python 3.10+ is required. The base client uses the Python standard library. XPolicyLab policy integration has separate dependencies and a pinned revision in `protocols/xpolicylab.lock.json`.
 
+For the XPolicyLab example, initialize the pinned optional submodule and follow [policy integration](policy-integration.md). Updating to upstream `main` changes the dependency version and requires new compatibility checks.
+
+```bash
+git submodule update --init --recursive XPolicyLab
+```
+
 ## Inspect a runtime
 
 After starting a matching runtime using its release-specific instructions:
@@ -23,6 +29,18 @@ arc-eval catalog --endpoint http://127.0.0.1:4460
 ```
 
 The client speaks to `/arc/v1` under the endpoint. `doctor` reports prerequisites and readiness information; a successful request alone does not certify task completion or release acceptance. There is no generic image-pull command until a validated runtime digest is published.
+
+The runtime launcher reads `runtime/release.json`. It currently refuses to pull or start an unpublished image. After a reviewed image is published, use `python scripts/runtime.py pull` followed by `python scripts/runtime.py start`. Docker is only needed for the environment container, not to install the SDK, inspect a config or develop a policy.
+
+## Configuration entry point
+
+The files in `env_cfg/eval/` provide single-episode and independent-suite examples. Check a complete schedule without contacting a model or simulator:
+
+```bash
+python scripts/evaluate.py --config env_cfg/eval/mini2-sdk-independent.json --dry-run
+```
+
+Edit a copy with your exact model revision, policy or XPolicyLab URL, output directory and budget. Remove `--dry-run` to execute it. The supplied idle and echo policies verify the interface only. See [policy integration](policy-integration.md) for the runnable policy server and [result formats](results.md) for the outputs.
 
 ## Plan the task matrix
 

@@ -53,6 +53,11 @@ The intended runtime platform is Linux x86_64 with Docker. The public client can
 | Location | Contents |
 |---|---|
 | `src/arc_agi3d/` | Public client, episode runner, reporting and policy bridge |
+| `XPolicyLab/` | Optional pinned upstream policy infrastructure (Git submodule) |
+| `policy/`, `scripts/` | Policy service example, evaluation and runtime entry points |
+| `env_cfg/eval/` | Editable single-task and independent-suite configurations |
+| `runtime/` | Runtime release metadata; no private environment binaries in Git |
+| `submissions/` | Machine-readable reproduction template |
 | `examples/` | Minimal policy examples |
 | `protocols/` | Versioned protocol metadata and XPolicyLab lock |
 | `docs/` | Installation, protocol, submissions and release status |
@@ -65,3 +70,5 @@ The authors are preparing the final manuscript and arXiv submission separately. 
 ## Distribution
 
 The SDK and runtime have different distribution boundaries. This repository does not grant rights to unpublished scene implementations or third-party assets. Retain the licenses supplied with any downloaded runtime or dependency. [Distribution notes](docs/distribution.md) describe the boundary and remaining checks.
+
+See [what belongs in Git](docs/repository-boundary.md) for the upload boundary informed by RoboDojo and RoboTwin, [policy integration](docs/policy-integration.md) for the runnable XPolicyLab example, and [result formats](docs/results.md) for local evidence and official reruns.

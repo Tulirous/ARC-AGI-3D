@@ -1,0 +1,10 @@
+{
+  "schema": "arc-runtime-download-v1",
+  "status": "preparing",
+  "platform": "linux/amd64",
+  "image": null,
+  "protocols": {"mini2-sdk": "arc-mini2-headless-v1", "g1-f": "arc-g1-headless-v1"},
+  "paper_equivalent": false,
+  "asset_notices_url": null,
+  "acceptance_report_url": null
+}

@@ -4,7 +4,7 @@ Formal submissions open after the runtime and task acceptance gate passes. The w
 
 ## Submit reproducible materials
 
-Provide:
+Start with [`submissions/template.json`](../submissions/template.json); fill it in alongside the human-readable issue template. Keep the exact evaluation config and dependency lock with your policy source. Provide:
 
 - Track, environment release, protocol, tasks, conditions and seed/repeat configuration.
 - Public policy/harness source URL and exact commit SHA, including prompts and action conversion code.

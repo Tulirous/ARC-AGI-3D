@@ -1,0 +1,14 @@
+{
+  "schema": "arc-eval-config-v1",
+  "mode": "episode",
+  "track": "mini2-sdk",
+  "seed": 42,
+  "max_calls": 3,
+  "endpoint": "http://127.0.0.1:4460",
+  "model": "arc-echo-wiring-check",
+  "model_revision": "public-example-v1",
+  "output": "runs/xpl-wire",
+  "task": "RF03-L1",
+  "condition": "abstract",
+  "xpl_url": "ws://127.0.0.1:19090"
+}

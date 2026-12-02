@@ -1,0 +1,11 @@
+{
+  "schema": "arc-submission-v1",
+  "track": "mini2-sdk",
+  "environment_image": null,
+  "protocol": "arc-mini2-headless-v1",
+  "policy": {"name": "", "repository": "", "commit": "", "adapter_path": ""},
+  "model": {"name": "", "revision": "", "access": "checkpoint-or-api", "download_command": [], "sha256": null},
+  "reproduction": {"dependency_lock": "", "eval_config": "", "command": [], "hardware": ""},
+  "local_evidence": {"report": "", "checksums": "", "known_failures": []},
+  "private_access_requirements": "Describe required access; never include credential values."
+}

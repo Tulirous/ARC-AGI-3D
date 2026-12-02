@@ -1,0 +1,11 @@
+{
+  "schema": "arc-policy-server-v1",
+  "policy_name": "arc_echo",
+  "model_file": "model.py",
+  "host": "127.0.0.1",
+  "port": 19090,
+  "model_config": {
+    "arc_profile": "arc-mini2-joint-v1",
+    "action_horizon": 1
+  }
+}

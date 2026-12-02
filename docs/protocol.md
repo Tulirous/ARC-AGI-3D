@@ -25,6 +25,8 @@ G1/F uses the frozen discrete action vocabulary. The headless candidate executes
 
 Preserve the selected version's action costs, time limits and event rules. The historical `decision_hold` behavior pauses task and event time while physics continues. Record wall-clock time, game time and model waiting separately. Never reinterpret waiting time as model-private reasoning time.
 
+The new `arc-mini2-headless-v1` candidate advances physics and task/incident clocks only through actions, at 50 control steps/s. Each raw action in a public chunk advances one control step; a 64-action chunk advances up to 1.28 simulation seconds, stopping on termination. Rendering, model inference and optional viewer polling add no task time. The G1 headless candidate also has an explicit action-driven simulation clock. This differs from the historical paper's `decision_hold`; the two must not be reported as the same frozen protocol.
+
 Record model revision, harness, language, seed, repeat, budgets and all applicable versions. Infrastructure interruption and policy/task failure are distinct outcomes. Do not select the best of multiple attempts or overwrite a failed run. Missing usage remains unknown, not zero.
 
 ## Official scores

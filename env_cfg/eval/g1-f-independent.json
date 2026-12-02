@@ -1,0 +1,12 @@
+{
+  "schema": "arc-eval-config-v1",
+  "mode": "independent-suite",
+  "track": "g1-f",
+  "seed": 42,
+  "max_calls": 150,
+  "endpoint": "http://127.0.0.1:4460",
+  "policy": "examples.idle_policy:create",
+  "model": "idle-wiring-check",
+  "model_revision": "public-example-v1",
+  "output": "runs/g1-f-independent"
+}

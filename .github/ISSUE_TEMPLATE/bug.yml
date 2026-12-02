@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible SDK, policy integration, documentation or runtime problem.
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include only sanitized public evidence. Do not paste credentials, token-bearing viewer URLs, private task-state dumps or unreleased environment sources. Keep failures and incomplete runs visible.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - SDK / evaluator
+        - XPolicyLab / policy adapter
+        - Runtime
+        - Documentation / site
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and environment
+      description: SDK commit, runtime version/digest, XPolicyLab commit if used, OS, Python, and relevant hardware.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Commands plus track, task, description condition and seed where relevant. Remove secrets and private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior and evidence
+      description: Sanitized error, report excerpt and whether the run ended or remained active. Do not replace a failed result with a later successful attempt.
+    validations:
+      required: true
+  - type: input
+    id: regression
+    attributes:
+      label: Last known working version
+      description: Leave blank if unknown.
