@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARC · Episode viewer</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;background:#f5f3ed;color:#222}main{max-width:1200px;margin:auto;padding:32px}h1{font-size:28px;font-weight:600}p{line-height:1.5}#frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0;background:white;padding:12px;border-radius:10px}img{width:100%;image-rendering:auto}figcaption{font:13px monospace;margin-bottom:8px}.note{color:#666;font-size:14px}
+</style>
+<main><h1>ARC · Episode viewer</h1><p class="note">Read-only camera snapshots. Evaluation runs on the server; this page can be closed at any time.</p><p id="instruction"></p><p id="status">Connecting…</p><div id="frames"></div></main>
+<script>
+const parts=location.hash.slice(1).split('.');
+const episode=parts[0],token=parts[1];
+const status=document.querySelector('#status');
+const frames=document.querySelector('#frames');
+const panels=new Map();
+history.replaceState(null,'',location.pathname);
+async function refresh(){
+  if(!/^[a-f0-9]{32}$/.test(episode||'')||!token){status.textContent='Open the viewer_url from an active SDK episode.';return;}
+  try{
+    const response=await fetch('/arc/v1/episodes/'+episode+'/viewer',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    if(!response.ok){status.textContent=response.status===404?'Episode has ended.':'Viewer access unavailable.';return;}
+    const observation=await response.json();
+    document.querySelector('#instruction').textContent=observation.instruction||'';
+    status.textContent=[observation.track,observation.status,'Simulation '+Number(observation.time?.simulation||0).toFixed(2)+' s'].join(' · ');
+    for(const [camera,frame] of Object.entries(observation.images||{})){
+      if(!panels.has(camera)){const figure=document.createElement('figure');const caption=document.createElement('figcaption');caption.textContent=camera;const img=document.createElement('img');img.alt=camera+' camera';figure.append(caption,img);frames.append(figure);panels.set(camera,img);}
+      panels.get(camera).src='data:image/png;base64,'+frame.png_b64;
+    }
+    setTimeout(refresh,750);
+  }catch(error){status.textContent='Runtime connection lost. Evaluation does not depend on this page.';}
+}
+refresh();
+</script>
+</html>

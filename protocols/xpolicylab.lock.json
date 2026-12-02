@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/XPolicyLab/XPolicyLab",
+  "commit": "e17e8b0934d193374a1aa16d90c9f0c64ca46d2e",
+  "arc_profile": "arc-mini2-joint-v1",
+  "action_type": "joint",
+  "arm_joint_order": ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw", "wrist_roll"],
+  "gripper_unit": "normalized closure: 0=open, 1=closed",
+  "arc_base_velocity": "[forward m/s, left m/s, counterclockwise rad/s]",
+  "arc_lift_position": "[height m]",
+  "compatibility": "Explicit ARC profile; existing policy checkpoints require embodiment and observation compatibility validation."
+}

@@ -1,0 +1,31 @@
+# Public release status
+
+Status recorded on **2026-12-02**: **preparation / not a certified full benchmark release**.
+
+The public SDK and website are being assembled alongside the private runtime work. A GitHub repository, preview website or successful unit test does not imply that the runtime has been distributed or that all robot tasks are solved.
+
+## Required release evidence
+
+| Gate | Required evidence |
+|---|---|
+| Frozen versions | Source, asset, dependency, protocol and runtime manifests for both tracks |
+| Closed-source package | No private source, generated C source, source maps, credentials or residual build layers in the distributed package |
+| Independent installation | Clean Linux x86_64 installation, start, observation, legal action, termination and report |
+| Browser independence | All twelve scenes generate worlds, produce RGB observations, execute actions and judge tasks without a browser; browser connections are optional viewers |
+| G1/F fidelity | Rule, clock, action-feedback and scoring equivalence to the chosen paper version |
+| Mini2 full task scope | All 48 configurations and both descriptions; complete legal-action trajectories plus failure, timeout, reset and L4 event checks |
+| Official rerun | External setup → local test → submission → maintainer rerun → reviewed result |
+| Distribution | Confirmed third-party asset/dependency notices and distribution permission |
+| Publication metadata | Working repository/runtime links and author-confirmed paper/citation metadata |
+
+These are acceptance requirements, not completed checks. Exact validation receipts are maintained with the release work; the public status must be updated only from those receipts. Preserve original failures when a later candidate fixes them.
+
+## Publish website metadata
+
+The static site reads `site/release.json`. Keep unreleased links `null`; the site hides their action buttons. `repository_candidate` is a proposed destination and is never used as a live download or repository link. Verified leaderboard entries require a model, numeric score, protocol, report URL and `verified: true`.
+
+Do not change `status` to `published` or set a track to `published` just to make the deployment workflow pass. A published state must be backed by the acceptance evidence above. The included Pages workflow is manually dispatched and requires published metadata; SDK/site preparation can continue without deploying it.
+
+## 中文要点
+
+当前不是完整正式发行。源码闭源打包、干净机器验证、G1 行为一致性、Mini2 48 任务与双描述的完整验收、官方复跑和分发许可均是发布门槛。`site/release.json` 只记录有证据支持的状态；未发布链接保持 `null`，不能为了部署通过而改成已发布。

@@ -1,0 +1,77 @@
+name: Official evaluation request
+description: Supply reproducible policy materials for a maintainer-run evaluation. Acceptance opens with the formal runtime release.
+title: '[Evaluation] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests are reviewed manually after formal runtime acceptance. A local score is not an official result. Never include API keys, passwords, private tokens or hidden task-state dumps. Describe any private-access requirement without exposing credentials.
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - G1/F paper track
+        - Mini2 SDK track
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Runtime release and protocol
+      description: Include exact runtime digest and protocol version.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Policy / harness source and commit SHA
+      description: Include prompts, action conversion and complete inference code.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: Model and reproducible access
+      description: Exact model revision, weight download instructions or API configuration. No credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Tasks and configuration
+      description: Task IDs, Standard/Abstract conditions, seeds, repeats, budgets and any deviations.
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Installation and inference commands
+      description: Include hardware and dependency requirements. Remove secrets from command lines.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Local report and evidence links
+      description: Preserve failed and incomplete runs. Explain differences from the official protocol.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact or issue handle
+      description: Private model-access requirements will be arranged separately.
+    validations:
+      required: true
+  - type: checkboxes
+    id: declarations
+    attributes:
+      label: Declarations
+      options:
+        - label: The policy uses only the observations permitted by the selected protocol.
+          required: true
+        - label: The materials allow maintainers to rerun the declared model and harness.
+          required: true
+        - label: I understand that listing requires an official rerun and review.
+          required: true

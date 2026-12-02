@@ -1,0 +1,26 @@
+{
+  "schema": "arc-public-site-v1",
+  "status": "preparing",
+  "updated": "2026-12-02",
+  "repository": "https://github.com/Tulirous/ARC-AGI-3D",
+  "repository_candidate": "https://github.com/Tulirous/ARC-AGI-3D",
+  "paper": null,
+  "runtime": null,
+  "submission": null,
+  "demo_video": null,
+  "citation": null,
+  "leaderboards": {
+    "g1": [],
+    "mini2": []
+  },
+  "tracks": {
+    "g1": {
+      "status": "preparing",
+      "version": null
+    },
+    "mini2": {
+      "status": "preparing",
+      "version": null
+    }
+  }
+}

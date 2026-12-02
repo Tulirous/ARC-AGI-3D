@@ -1,0 +1,14 @@
+[
+ {"id":"RF01","en":"Industrial park","zh":"工业园区","summary_en":"Power systems, access and worksite interaction.","summary_zh":"供电设备、门禁与园区操作。","event_en":"Power disruption and switching supplies","event_zh":"供电异常与切换电源"},
+ {"id":"RF02","en":"Library","zh":"图书馆","summary_en":"Books, furniture and shared public space.","summary_zh":"书本、家具与公共空间。","event_en":"Fire response","event_zh":"火情响应"},
+ {"id":"RF03","en":"Home laundry","zh":"家庭洗衣","summary_en":"Clothing, laundry equipment and household routines.","summary_zh":"衣物、洗衣设备与家务流程。","event_en":"Power outage and circuit breaker","event_zh":"停电与断路器"},
+ {"id":"RF04","en":"Hotel room","zh":"酒店客房","summary_en":"Room care, doors and movable equipment.","summary_zh":"客房整理、门与可移动设备。","event_en":"Rain and closing windows","event_zh":"降雨与关窗"},
+ {"id":"RF05","en":"Household leak","zh":"家庭漏水","summary_en":"Water-related household tasks and tools.","summary_zh":"家庭漏水处置与工具操作。","event_en":"Doorbell and door interaction","event_zh":"门铃与开关门"},
+ {"id":"RF06","en":"Cold-chain transfer","zh":"冷链转运","summary_en":"Cargo handling and refrigerated storage.","summary_zh":"货物搬运与冷藏存放。","event_en":"Refrigeration failure","event_zh":"冷藏设备故障"},
+ {"id":"RF07","en":"Meeting room","zh":"会议室","summary_en":"Meeting preparation and shared resources.","summary_zh":"会议准备与公共资源整理。","event_en":"Telephone event","event_zh":"电话事件"},
+ {"id":"RF08","en":"Home kitchen","zh":"中国家庭厨房","summary_en":"Kitchen equipment, food and household tasks.","summary_zh":"厨房设备、食材与家庭任务。","event_en":"Pressure cooker and steam","event_zh":"压力锅与蒸汽"},
+ {"id":"RF09","en":"Community clinic","zh":"社区诊所","summary_en":"Clinic workflows and patient-related tasks.","summary_zh":"诊所工作流程与患者相关任务。","event_en":"Emergency patient","event_zh":"急诊患者"},
+ {"id":"RF10","en":"Tennis court","zh":"网球场","summary_en":"Sports equipment and court preparation.","summary_zh":"体育器材整理与球场准备。","event_en":"Wind-blown whiteboard","event_zh":"风吹白板"},
+ {"id":"RF11","en":"Produce cold chain","zh":"农产品冷链","summary_en":"Produce baskets, carts and cold-chain cargo.","summary_zh":"菜筐、手推车与冷链货物。","event_en":"Refrigerated truck fire","event_zh":"冷藏车起火"},
+ {"id":"RF12","en":"Parcel station","zh":"快递服务站","summary_en":"Parcels, pickup codes and delivery operations.","summary_zh":"包裹、取件码与快递站操作。","event_en":"Rain and shelter","event_zh":"降雨与遮雨棚"}
+]

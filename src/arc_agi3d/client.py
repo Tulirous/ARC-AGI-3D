@@ -1,0 +1,125 @@
+"""Small HTTP client for the versioned local evaluation gateway.
+
+All game actions are deliberate, non-retried requests. A transport timeout is
+ambiguous: the action may have executed. Inspect or close the episode; never
+silently replay a robot action.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+class ArcError(RuntimeError):
+    pass
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ArcError("Evaluation endpoint redirected; verify the runtime URL")
+
+
+def validate_config(track, task_id, condition, seed):
+    if track not in {"g1-f", "mini2-sdk"}:
+        raise ValueError("track must be g1-f or mini2-sdk")
+    if not isinstance(task_id, str) or not re.fullmatch(r"RF(0[1-9]|1[0-2])-L[1-4]", task_id):
+        raise ValueError("task_id must be RF01-L1 through RF12-L4")
+    if condition not in {"standard", "abstract"}:
+        raise ValueError("condition must be standard or abstract")
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError("seed must be a uint32 integer")
+
+
+class ArcClient:
+    def __init__(self, base_url="http://127.0.0.1:4460", *, timeout=120):
+        parsed = urlsplit(base_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ValueError("Use an http(s) gateway URL without credentials or query")
+        if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError("Remote evaluation gateways require HTTPS")
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self._opener = build_opener(_NoRedirect())
+
+    def _request(self, method, path, payload=None, token=None):
+        body = None if payload is None else json.dumps(payload, allow_nan=False).encode()
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        request = Request(self.base_url + "/arc/v1" + path, body, headers, method=method)
+        try:
+            with self._opener.open(request, timeout=self.timeout) as response:
+                raw = response.read(32 * 1024 * 1024 + 1)
+                if len(raw) > 32 * 1024 * 1024:
+                    raise ArcError("Runtime response exceeds 32 MiB")
+                return json.loads(raw)
+        except HTTPError as error:
+            # Never echo raw server exceptions, paths, or credentials.
+            raise ArcError(f"Runtime rejected {method} {path}: HTTP {error.code}") from None
+        except (URLError, TimeoutError, OSError) as error:
+            raise ArcError("Runtime transport failed; action execution is unknown. No retry was made.") from error
+        except (json.JSONDecodeError, UnicodeError) as error:
+            raise ArcError("Runtime did not return valid JSON") from error
+
+    def health(self):
+        return self._request("GET", "/health")
+
+    def catalog(self):
+        return self._request("GET", "/catalog")
+
+    def create(self, *, track, task_id, condition="standard", seed=42):
+        validate_config(track, task_id, condition, seed)
+        response = self._request("POST", "/episodes", dict(track=track, task_id=task_id, condition=condition, seed=seed))
+        episode = Episode(self, response["episode_id"], response["observation"], response["manifest"], response["control_token"])
+        if response.get("viewer_token"):
+            episode.viewer_url = self.base_url + "/viewer#" + episode.episode_id + "." + response["viewer_token"]
+        return episode
+
+
+@dataclass
+class Episode:
+    client: ArcClient = field(repr=False)
+    episode_id: str
+    observation: dict
+    manifest: dict
+    _token: str = field(repr=False)
+    viewer_url: str | None = field(default=None, repr=False)
+    _closed: bool = field(default=False, repr=False)
+
+    def _path(self, suffix):
+        if self._closed:
+            raise ArcError("Episode is closed")
+        return "/episodes/" + quote(self.episode_id, safe="") + suffix
+
+    def observe(self):
+        response = self.client._request("GET", self._path("/observation"), token=self._token)
+        self.observation = response["observation"]
+        return self.observation
+
+    def act(self, actions):
+        if not isinstance(actions, list) or not actions or len(actions) > 64:
+            raise ValueError("actions must be a nonempty list with at most 64 entries")
+        response = self.client._request("POST", self._path("/actions"), {"actions": actions}, self._token)
+        self.observation = response["observation"]
+        return self.observation
+
+    @property
+    def done(self):
+        return self.observation.get("status") != "running"
+
+    def close(self):
+        result = self.client._request("POST", self._path("/close"), {}, self._token)["result"]
+        self._closed = True
+        self._token = ""
+        return result
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        if not self._closed:
+            self.close()
