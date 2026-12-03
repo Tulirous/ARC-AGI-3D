@@ -47,6 +47,21 @@ assert.ok(typeof motion.scope==='string'&&motion.scope.length>0);
 assert.ok(Array.isArray(motion.clips));assert.equal(motion.clips.length,12);
 assert.deepEqual(motion.clips.map(c=>c.scene).sort(),catalog.map(c=>c.id).sort(),'Motion clips must cover RF01–RF12 exactly once');
 const permittedMotionFiles=new Set(['manifest.json']);
+function verifyMotionAsset(metadata,expected,kind){
+  exactKeys(metadata,['file','sha256','bytes'],expected);
+  assert.equal(metadata.file,expected);
+  assert.match(metadata.sha256,/^[0-9a-f]{64}$/);
+  assert.ok(Number.isSafeInteger(metadata.bytes)&&metadata.bytes>0);
+  const file=path.join(motionRoot,expected);
+  assert.ok(fs.existsSync(file),`Missing motion asset: ${expected}`);
+  assert.ok(fs.lstatSync(file).isFile(),`Motion assets must be regular files: ${expected}`);
+  const bytes=fs.readFileSync(file);
+  assert.equal(bytes.length,metadata.bytes,`${expected}: byte count differs from manifest`);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),metadata.sha256,`${expected}: SHA-256 differs from manifest`);
+  if(kind==='movie')assert.equal(bytes.subarray(4,8).toString('ascii'),'ftyp',`${expected}: missing MP4 header`);
+  else assert.ok(bytes.length>3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff,`${expected}: missing JPEG header`);
+  permittedMotionFiles.add(expected);
+}
 for(const clip of motion.clips){
   exactKeys(clip,['scene','robot','duration_seconds','fps','speed','actual_planar_displacement_m','movie','poster'],clip.scene);
   assert.equal(clip.robot,'alohamini2');
@@ -55,23 +70,30 @@ for(const clip of motion.clips){
   assert.equal(clip.speed,1,`${clip.scene}: the page describes 1× simulation speed`);
   assert.ok(Number.isFinite(clip.actual_planar_displacement_m)&&clip.actual_planar_displacement_m>0,`${clip.scene}: movement evidence is missing`);
   for(const [kind,extension] of [['movie','mp4'],['poster','jpg']]){
-    const metadata=clip[kind];exactKeys(metadata,['file','sha256','bytes'],`${clip.scene} ${kind}`);
-    const expected=`${clip.scene.toLowerCase()}-mini2-motion.${extension}`;
-    assert.equal(metadata.file,expected);
-    assert.match(metadata.sha256,/^[0-9a-f]{64}$/);
-    assert.ok(Number.isSafeInteger(metadata.bytes)&&metadata.bytes>0);
-    const file=path.join(motionRoot,expected);
-    assert.ok(fs.existsSync(file),`Missing motion asset: ${expected}`);
-    assert.ok(fs.lstatSync(file).isFile(),`Motion assets must be regular files: ${expected}`);
-    const bytes=fs.readFileSync(file);
-    assert.equal(bytes.length,metadata.bytes,`${expected}: byte count differs from manifest`);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),metadata.sha256,`${expected}: SHA-256 differs from manifest`);
-    if(kind==='movie')assert.equal(bytes.subarray(4,8).toString('ascii'),'ftyp',`${expected}: missing MP4 header`);
-    else assert.ok(bytes.length>3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff,`${expected}: missing JPEG header`);
-    permittedMotionFiles.add(expected);
+    verifyMotionAsset(clip[kind],`${clip.scene.toLowerCase()}-mini2-motion.${extension}`,kind);
   }
 }
-assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sort(),'Only the twelve MP4/JPEG pairs and public manifest belong in assets/motion; exclude private traces and provenance');
+const gridManifest=path.join(motionRoot,'grid-manifest.json');
+assert.ok(fs.existsSync(gridManifest),'Missing public composite motion manifest');
+const grid=JSON.parse(fs.readFileSync(gridManifest,'utf8'));
+exactKeys(grid,['schema','scope','width','height','duration_seconds','fps','speed','encoded_frames','audio','codec','pixel_format','layout','sources','movie','poster'],'motion grid manifest');
+assert.equal(grid.schema,'arc-motion-grid-v1');
+assert.ok(typeof grid.scope==='string'&&grid.scope.length>0);
+for(const [field,value] of Object.entries({width:2560,height:1080,duration_seconds:10,fps:25,speed:1,encoded_frames:250,audio:false,codec:'H.264',pixel_format:'yuv420p'}))assert.equal(grid[field],value,`motion grid: unexpected ${field}`);
+exactKeys(grid.layout,['rows','columns','order','cell_width','cell_height','labels'],'motion grid layout');
+assert.deepEqual(grid.layout,{rows:3,columns:4,order:'row-major',cell_width:640,cell_height:360,labels:'scene-id'});
+assert.ok(Array.isArray(grid.sources));assert.equal(grid.sources.length,12);
+for(const [index,source] of grid.sources.entries()){
+  exactKeys(source,['scene','row','column','file','sha256','bytes'],`motion grid source ${index}`);
+  assert.equal(source.scene,catalog[index].id,'The composite must place RF01–RF12 in row-major order');
+  assert.equal(source.row,Math.floor(index/4));assert.equal(source.column,index%4);
+  const original=motion.clips.find(clip=>clip.scene===source.scene).movie;
+  for(const field of ['file','sha256','bytes'])assert.equal(source[field],original[field],`${source.scene}: composite source differs from verified scene clip`);
+}
+verifyMotionAsset(grid.movie,'arc-12-scenes-grid.mp4','movie');
+verifyMotionAsset(grid.poster,'arc-12-scenes-grid.jpg','poster');
+permittedMotionFiles.add('grid-manifest.json');
+assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sort(),'Only the twelve MP4/JPEG pairs, composite pair and two public manifests belong in assets/motion; exclude private traces and provenance');
 for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
-console.log(`Site checks passed: ${catalog.length*4} task configurations, two tracks, ${motion.clips.length} motion clips with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
+console.log(`Site checks passed: ${catalog.length*4} task configurations, two tracks, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);

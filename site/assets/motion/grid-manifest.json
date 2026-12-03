@@ -1,0 +1,129 @@
+{
+  "schema": "arc-motion-grid-v1",
+  "scope": "candidate simulation motion demonstrations; no task completion claim",
+  "width": 2560,
+  "height": 1080,
+  "duration_seconds": 10,
+  "fps": 25,
+  "speed": 1,
+  "encoded_frames": 250,
+  "audio": false,
+  "codec": "H.264",
+  "pixel_format": "yuv420p",
+  "layout": {
+    "rows": 3,
+    "columns": 4,
+    "order": "row-major",
+    "cell_width": 640,
+    "cell_height": 360,
+    "labels": "scene-id"
+  },
+  "sources": [
+    {
+      "scene": "RF01",
+      "row": 0,
+      "column": 0,
+      "file": "rf01-mini2-motion.mp4",
+      "sha256": "1fec9fb36cc125e407f7242a1480e8add390c4fbeb97fac9b5c144cbf7a6a1b5",
+      "bytes": 339771
+    },
+    {
+      "scene": "RF02",
+      "row": 0,
+      "column": 1,
+      "file": "rf02-mini2-motion.mp4",
+      "sha256": "e7a2533e8708d5e8c52a6fca805b6bd6d079970c12bac3b396343550e87ebaf7",
+      "bytes": 160464
+    },
+    {
+      "scene": "RF03",
+      "row": 0,
+      "column": 2,
+      "file": "rf03-mini2-motion.mp4",
+      "sha256": "8788323611e1c2032915b44f17ea03335e894c847913ae0074b0084e32b5f1c6",
+      "bytes": 188881
+    },
+    {
+      "scene": "RF04",
+      "row": 0,
+      "column": 3,
+      "file": "rf04-mini2-motion.mp4",
+      "sha256": "47508c95a8ac6b271f89ad5ced3e4351c394521078d361dc0e4e5ce2aa652fa6",
+      "bytes": 166179
+    },
+    {
+      "scene": "RF05",
+      "row": 1,
+      "column": 0,
+      "file": "rf05-mini2-motion.mp4",
+      "sha256": "cee6e6780f0f182b56944ebe34caa9b77014c858c485a4fd7985f9a897fc4a3a",
+      "bytes": 198033
+    },
+    {
+      "scene": "RF06",
+      "row": 1,
+      "column": 1,
+      "file": "rf06-mini2-motion.mp4",
+      "sha256": "37360ae4737ecfdd54d9d2d44244484a78f05b127fb2d47c572421e234c6a664",
+      "bytes": 169443
+    },
+    {
+      "scene": "RF07",
+      "row": 1,
+      "column": 2,
+      "file": "rf07-mini2-motion.mp4",
+      "sha256": "d230336745ac867eaecddaa1705b3e5355161f19abe022f6dbf005639a6478fe",
+      "bytes": 282231
+    },
+    {
+      "scene": "RF08",
+      "row": 1,
+      "column": 3,
+      "file": "rf08-mini2-motion.mp4",
+      "sha256": "12efa54dc75f96dbf977c463e69d13e177164e113949ff7f51937b5aa22303b7",
+      "bytes": 177130
+    },
+    {
+      "scene": "RF09",
+      "row": 2,
+      "column": 0,
+      "file": "rf09-mini2-motion.mp4",
+      "sha256": "c9a61435e7066d96692396b42544c19092c131ed75e6c09dda6dc4553ac0f4f6",
+      "bytes": 135672
+    },
+    {
+      "scene": "RF10",
+      "row": 2,
+      "column": 1,
+      "file": "rf10-mini2-motion.mp4",
+      "sha256": "7bba835b47b540208bca060ab34fdf38dde68c314d5b40b0544fa352bf76529e",
+      "bytes": 222313
+    },
+    {
+      "scene": "RF11",
+      "row": 2,
+      "column": 2,
+      "file": "rf11-mini2-motion.mp4",
+      "sha256": "e00aba8359a7fd4ad52beb795034b71eb76ee58b45d1c26e9a6b3de9d16a39e1",
+      "bytes": 355849
+    },
+    {
+      "scene": "RF12",
+      "row": 2,
+      "column": 3,
+      "file": "rf12-mini2-motion.mp4",
+      "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662",
+      "bytes": 149268
+    }
+  ],
+  "movie": {
+    "file": "arc-12-scenes-grid.mp4",
+    "sha256": "b07da37241a9ff5749a0a32bbf0d08b8203d14ba3a0e8c78102fc0ba832fdff7",
+    "bytes": 1533351
+  },
+  "poster": {
+    "file": "arc-12-scenes-grid.jpg",
+    "sha256": "5414590bcf271c10d199fab8709c9b7a1c118fb329e79ff169fbd69843345318",
+    "bytes": 402729
+  }
+}
