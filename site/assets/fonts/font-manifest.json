@@ -1,0 +1,62 @@
+{
+  "schema": "arc-site-fonts-v1",
+  "source_site": "https://supermimic.github.io/",
+  "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+  "scope": "Unmodified Latin-subset Google Fonts WOFF2 files. CJK glyphs use system fallback fonts. Each family retains its own SIL OFL 1.1 copyright and license.",
+  "files": [
+    {
+      "file": "inter-latin.woff2",
+      "family": "Inter",
+      "style": "normal",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "subset": "latin",
+      "source_url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+      "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4",
+      "bytes": 48432,
+      "license": "SIL-OFL-1.1",
+      "license_file": "OFL-inter.txt",
+      "license_source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt",
+      "license_sha256": "fe615b85e9654e293ec2fdb29e772eb57c8a6d1e7c0f92359890ef20e58949d7",
+      "license_bytes": 4366
+    },
+    {
+      "file": "inter-tight-latin.woff2",
+      "family": "Inter Tight",
+      "style": "normal",
+      "weights": [
+        600
+      ],
+      "subset": "latin",
+      "source_url": "https://fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mj0QiaWy5SgqoUP_C5.woff2",
+      "sha256": "3d7ded53a37a9342ea24321baed0c8462735c02086825de5a9731ff4195b96d9",
+      "bytes": 22760,
+      "license": "SIL-OFL-1.1",
+      "license_file": "OFL-inter-tight.txt",
+      "license_source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/intertight/OFL.txt",
+      "license_sha256": "6d389553ed70253e7808674d8e4b8445bef8244397e46b353e20f702a345efea",
+      "license_bytes": 4372
+    },
+    {
+      "file": "jetbrains-mono-latin.woff2",
+      "family": "JetBrains Mono",
+      "style": "normal",
+      "weights": [
+        400,
+        500
+      ],
+      "subset": "latin",
+      "source_url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "sha256": "2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4",
+      "bytes": 31340,
+      "license": "SIL-OFL-1.1",
+      "license_file": "OFL-jetbrains-mono.txt",
+      "license_source_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt",
+      "license_sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "license_bytes": 4399
+    }
+  ]
+}

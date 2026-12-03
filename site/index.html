@@ -5,13 +5,13 @@
   <meta name="description" content="ARC-AGI-3D studies task execution from abstract goals in interactive 3D environments. Explore 12 scenes, 48 tasks, and the evaluation release.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="A benchmark for task execution from abstract goals in simulated 3D environments.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="site-header"><div class="header-inner">
     <a class="brand" href="#"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC<span class="brand-muted">–AGI–3D</span></span></a>
-    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="guide.html" data-i18n="nav.docs">Docs</a></nav>
+    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="#demo" class="nav-demo" data-i18n="nav.demo">Try it</a></nav>
     <button id="language" class="language" type="button" aria-label="Switch to Chinese">中文</button>
   </div></header>
   <main id="main">
@@ -19,8 +19,9 @@
       <section class="hero section-width" aria-labelledby="hero-title">
         <div class="hero-copy">
 
-          <h1 id="hero-title">ARC<span>–AGI–3D</span></h1>
-          <p class="hero-deck" data-i18n-html="hero.title">Task execution<br>from abstract goals.</p>
+          <p class="project-name">ARC–AGI–3D</p>
+          <h1 id="hero-title" data-i18n-html="hero.title">Task execution.<br>From abstract goals.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">A benchmark for reasoning and action in interactive 3D environments.</p>
 
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="guide.html" data-i18n="hero.guide">Evaluation guide</a></div>
           <p class="release-note" id="release-status">Public release in preparation</p>
@@ -55,6 +56,14 @@
       <p class="results-note" data-i18n="results.protocol">Paper tables 2, 5 &amp; 6 · frozen G1/F · seed 42 · one run per condition. Overall includes 96 independent tasks and 24 transfer-target L3 trials.</p>
       <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">G1 / F</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">AlohaMini2</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
+    <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
+      <div class="section-heading"><p class="eyebrow">Web demo</p><h2 id="demo-title" data-i18n="demo.title">Your turn.</h2><p data-i18n="demo.intro">Take control of G1 and try a level with your keyboard.</p></div>
+      <div class="demo-card">
+        <div class="demo-preview"><img id="demo-poster" src="assets/paper/rf02-cutaway.png" width="960" height="540" loading="lazy" alt="Library scene preview"><span class="demo-badge">G1 / F · L1</span></div>
+        <div class="demo-controls"><div><label for="demo-scene" data-i18n="demo.choose">Choose a scene</label><select id="demo-scene" class="result-select"><option value="rf02-L1">Library</option><option value="rf01-L1">Industrial park</option><option value="rf12-L1">Parcel station</option></select></div><a id="demo-launch" class="button primary" href="http://82.157.251.121:4217/?play=rf02-L1&amp;seed=42" target="_blank" rel="noopener noreferrer" data-i18n="demo.launch">Play in a new tab</a></div>
+        <p id="demo-help" class="demo-help" data-i18n="demo.help">Desktop keyboard: WASD to move · Q/E to turn · F to interact.</p>
+      </div>
+    </section>
     <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
       <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
       <div class="scene-explorer" id="scene-explorer">
@@ -90,4 +99,6 @@
   <script type="module" src="app.js"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
+  <script type="module" src="demo.js"></script>
+  <script type="module" src="reveal.js"></script>
 </body></html>

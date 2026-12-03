@@ -1,5 +1,12 @@
 # Changelog
 
+## Website presentation and live demos — 2026-12-03
+
+- Added self-hosted Inter, Inter Tight and JetBrains Mono fonts, larger typography, a floating navigation bar and more open spacing.
+- Added one-time scroll reveals with reduced-motion, print and keyboard-focus fallbacks.
+- Added bilingual G1/F L1 demo links for the library, industrial park and parcel station. Demos open the existing simulation service in a new tab; the static homepage does not run task rules or embed the HTTP service.
+- Preserved paper result data, the interactive scene explorer and the twelve-scene motion montage.
+
 ## Website paper experiments — 2026-12-03
 
 - Removed the homepage task directory and moved paper results ahead of scene previews.

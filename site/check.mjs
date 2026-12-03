@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
@@ -47,6 +48,17 @@ for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0'
 assert.equal(release.schema,'arc-public-site-v1');
 for(const field of ['repository','runtime','paper','submission','demo_video']){if(release[field]!==null){assert.equal(typeof release[field],'string');assert.ok(['http:','https:'].includes(new URL(release[field]).protocol));}}
 const pages=new Map(['index.html','guide.html'].map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
+function attributes(tag){
+  return Object.fromEntries([...tag.matchAll(/\b([\w-]+)\s*=\s*(['"])(.*?)\2/g)].map(([,key,,value])=>[key.toLowerCase(),value.replaceAll('&amp;','&')]));
+}
+function localResource(reference,from){
+  const url=new URL(reference,`https://arc.invalid/${path.relative(root,from)}`);
+  assert.equal(url.origin,'https://arc.invalid',`${path.basename(from)}: browser resources must be self-hosted`);
+  const file=path.resolve(root,decodeURIComponent(url.pathname.slice(1)));
+  assert.ok(file.startsWith(root+path.sep),`${path.basename(from)}: resource escapes the site directory`);
+  assert.ok(fs.existsSync(file)&&fs.lstatSync(file).isFile(),`${path.basename(from)}: missing regular resource ${reference}`);
+  return file;
+}
 const pageIds=new Map();
 for(const [file,source] of pages){
   const ids=[...source.matchAll(/\sid\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
@@ -56,6 +68,7 @@ for(const [file,source] of pages){
 for(const [file,source] of pages){
   for(const match of source.matchAll(/\s(href|src|poster)\s*=\s*['"]([^'"]+)['"]/g)){
     const url=new URL(match[2],`https://arc.invalid/${file}`);
+    if(match[1]!=='href')assert.notEqual(url.protocol,'http:',`${file}: HTTP content must open as a link, not an embedded resource`);
     if(url.origin!=='https://arc.invalid')continue;
     const local=decodeURIComponent(url.pathname.slice(1)),target=path.resolve(root,local);
     assert.ok(target.startsWith(root+path.sep),`${file}: local resource escapes site directory`);
@@ -85,7 +98,134 @@ function checkModule(file){
     checkModule(dependency);
   }
 }
-for(const file of ['app.js','motion.js','scene-viewer.js'])checkModule(path.join(root,file));
+const checkedStyles=new Set(),moduleEntries=new Set();
+function checkStylesheet(file){
+  if(checkedStyles.has(file))return;
+  checkedStyles.add(file);
+  const source=fs.readFileSync(file,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  const dependencies=[...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)].map(match=>match[1]??match[2]??match[3]);
+  dependencies.push(...[...source.matchAll(/@import\s+(['"])([^'"]+)\1/gi)].map(match=>match[2]));
+  for(const reference of dependencies){
+    if(reference.startsWith('data:')||reference.startsWith('#'))continue;
+    const dependency=localResource(reference.trim(),file);
+    if(path.extname(dependency)==='.css')checkStylesheet(dependency);
+  }
+}
+for(const [file,source] of pages){
+  const styles=[];
+  for(const [tag] of source.matchAll(/<link\b[^>]*>/gi)){
+    const attr=attributes(tag);
+    if(!attr.rel?.split(/\s+/).includes('stylesheet'))continue;
+    const style=localResource(attr.href,path.join(root,file));styles.push(path.basename(style));checkStylesheet(style);
+  }
+  for(const required of ['fonts.css','presentation.css'])assert.ok(styles.includes(required),`${file}: missing ${required}`);
+  for(const [tag] of source.matchAll(/<script\b[^>]*>/gi)){
+    const attr=attributes(tag);if(attr.type!=='module')continue;
+    assert.ok(attr.src,`${file}: browser module entries must be separate local files`);
+    const module=localResource(attr.src,path.join(root,file));moduleEntries.add(path.basename(module));checkModule(module);
+  }
+}
+for(const required of ['app.js','motion.js','scene-viewer.js','guide.js','demo.js','reveal.js'])assert.ok(moduleEntries.has(required),`Missing browser module entry: ${required}`);
+
+// Font provenance is checked against the delivered files, without a network
+// dependency or claiming the normalized license text is an original HTTP body.
+const fontRoot=path.join(root,'assets/fonts');
+const fonts=JSON.parse(fs.readFileSync(path.join(fontRoot,'font-manifest.json'),'utf8'));
+assert.equal(fonts.schema,'arc-site-fonts-v1');
+assert.equal(fonts.source_site,'https://supermimic.github.io/');
+const fontCssSource=new URL(fonts.google_fonts_css_url);
+assert.equal(fontCssSource.origin,'https://fonts.googleapis.com');assert.equal(fontCssSource.pathname,'/css2');
+const expectedFonts=new Map([
+  ['inter-latin.woff2',{family:'Inter',weights:[400,500,600],directory:'inter',license:'OFL-inter.txt'}],
+  ['inter-tight-latin.woff2',{family:'Inter Tight',weights:[600],directory:'intertight',license:'OFL-inter-tight.txt'}],
+  ['jetbrains-mono-latin.woff2',{family:'JetBrains Mono',weights:[400,500],directory:'jetbrainsmono',license:'OFL-jetbrains-mono.txt'}]
+]);
+assert.ok(Array.isArray(fonts.files));assert.equal(fonts.files.length,expectedFonts.size);
+assert.deepEqual(fonts.files.map(font=>font.file).sort(),[...expectedFonts.keys()].sort());
+const permittedFontFiles=new Set(['font-manifest.json']);
+function verifyFontFile(file,size,hash){
+  assert.equal(path.basename(file),file,'Font manifest paths must be direct filenames');
+  assert.ok(Number.isSafeInteger(size)&&size>0&&size<=3*1024*1024);assert.match(hash,/^[0-9a-f]{64}$/);
+  const target=path.join(fontRoot,file);assert.ok(fs.lstatSync(target).isFile(),`${file}: regular files only`);
+  const bytes=fs.readFileSync(target);assert.equal(bytes.length,size,`${file}: byte count differs from manifest`);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,`${file}: SHA-256 differs from manifest`);
+  permittedFontFiles.add(file);return bytes;
+}
+for(const font of fonts.files){
+  const expected=expectedFonts.get(font.file);
+  assert.equal(font.family,expected.family);assert.deepEqual(font.weights,expected.weights);
+  assert.equal(font.style,'normal');assert.equal(font.subset,'latin');assert.equal(font.license,'SIL-OFL-1.1');
+  const source=new URL(font.source_url);
+  assert.equal(source.origin,'https://fonts.gstatic.com');assert.ok(source.pathname.startsWith(`/s/${expected.directory}/`)&&source.pathname.endsWith('.woff2'));
+  assert.equal(source.username+source.password+source.search+source.hash,'');
+  assert.equal(font.license_file,expected.license);
+  assert.equal(font.license_source_url,`https://raw.githubusercontent.com/google/fonts/main/ofl/${expected.directory}/OFL.txt`);
+  const bytes=verifyFontFile(font.file,font.bytes,font.sha256);
+  assert.ok(bytes.length>=48);assert.equal(bytes.subarray(0,4).toString('ascii'),'wOF2',`${font.file}: missing WOFF2 header`);
+  assert.equal(bytes.readUInt32BE(8),bytes.length,`${font.file}: invalid WOFF2 declared length`);
+  assert.ok(bytes.readUInt16BE(12)>0);assert.equal(bytes.readUInt16BE(14),0);
+  assert.ok(bytes.readUInt32BE(20)>0&&bytes.readUInt32BE(20)<=bytes.length-48,`${font.file}: invalid WOFF2 compressed size`);
+  const license=verifyFontFile(font.license_file,font.license_bytes,font.license_sha256).toString('utf8');
+  assert.match(license,/Copyright.*Project Authors/);
+  assert.match(license,/SIL OPEN FONT LICENSE\s+Version 1\.1 - 26 February 2007/);
+  for(const section of ['PREAMBLE','DEFINITIONS','PERMISSION & CONDITIONS','TERMINATION','DISCLAIMER'])assert.ok(license.includes(section),`${font.license_file}: incomplete OFL text`);
+}
+assert.deepEqual(fs.readdirSync(fontRoot).sort(),[...permittedFontFiles].sort(),'Only declared fonts and their licenses belong in assets/fonts');
+const declaredFaces=new Set();
+for(const [,body] of fs.readFileSync(path.join(root,'fonts.css'),'utf8').matchAll(/@font-face\s*\{([^}]+)\}/g)){
+  const declarations=Object.fromEntries(body.split(';').map(line=>line.trim()).filter(Boolean).map(line=>{const colon=line.indexOf(':');return [line.slice(0,colon),line.slice(colon+1).trim()];}));
+  const family=declarations['font-family']?.replace(/^(['"])(.*)\1$/,'$2');
+  const font=fonts.files.find(item=>item.family===family);assert.ok(font,`Unmanifested font face: ${family}`);
+  const weight=Number(declarations['font-weight']);assert.ok(font.weights.includes(weight));
+  assert.equal(declarations['font-style'],font.style);assert.equal(declarations['font-display'],'swap');
+  const source=declarations.src?.match(/^url\(\s*(['"]?)([^'"\s)]+)\1\s*\)\s+format\(['"]woff2['"]\)$/);
+  assert.ok(source,`${family}: font source must be one local WOFF2 file`);
+  assert.equal(localResource(source[2],path.join(root,'fonts.css')),path.join(fontRoot,font.file));
+  const key=`${family}:${weight}`;assert.ok(!declaredFaces.has(key),`Duplicate font face: ${key}`);declaredFaces.add(key);
+}
+assert.deepEqual([...declaredFaces].sort(),fonts.files.flatMap(font=>font.weights.map(weight=>`${font.family}:${weight}`)).sort());
+
+// The live HTTP demo is a deliberate new-tab navigation from an HTTPS site.
+// Execute its six actual language/scene paths without contacting the service.
+const demoIds=['rf02-L1','rf01-L1','rf12-L1'];
+for(const id of ['demo','demo-scene','demo-launch','demo-poster'])assert.ok(homeIds.has(id),`Missing demo interface: ${id}`);
+const demoSection=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert.ok(demoSection);
+assert.doesNotMatch(demoSection,/<(?:iframe|object|embed)\b/i,'The HTTP demo must not be embedded in the HTTPS page');
+const launchTag=[...demoSection.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(attr=>attr.id==='demo-launch');
+assert.equal(launchTag.target,'_blank');
+for(const rel of ['noopener','noreferrer'])assert.ok(launchTag.rel.split(/\s+/).includes(rel));
+const selectBody=demoSection.match(/<select\b[^>]*\bid="demo-scene"[^>]*>([\s\S]*?)<\/select>/)?.[1];assert.ok(selectBody);
+assert.deepEqual([...selectBody.matchAll(/<option\b[^>]*>/g)].map(([tag])=>attributes(tag).value),demoIds);
+function checkDemoTarget(href,language,scene){
+  const url=new URL(href);
+  assert.equal(url.protocol,'http:');assert.equal(url.hostname,'82.157.251.121');
+  assert.equal(url.port,language==='zh'?'4215':'4217');assert.equal(url.pathname,'/');
+  assert.equal(url.username+url.password+url.hash,'');
+  assert.deepEqual(url.searchParams.getAll('play'),[scene]);assert.ok(demoIds.includes(scene));
+  assert.ok([...url.searchParams.keys()].every(key=>key==='play'||key==='seed'));
+  if(url.searchParams.has('seed'))assert.deepEqual(url.searchParams.getAll('seed'),['42']);
+}
+checkDemoTarget(launchTag.href,'en','rf02-L1');
+const demoSource=fs.readFileSync(path.join(root,'demo.js'),'utf8');
+assert.doesNotMatch(demoSource,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|Worker)\b/,'Demo navigation must not initiate background service requests');
+const demoHandlers=new Map(),languageObservers=[];
+const choice={value:'rf02-L1',replaceChildren(...options){this.options=options;this.value=options[0]?.value;},addEventListener(event,handler){demoHandlers.set(event,handler);}};
+const launch={...launchTag},poster={};const documentElement={lang:'en'};
+runInNewContext(demoSource,{
+  URL,
+  document:{documentElement,querySelector(selector){const node={'#demo-scene':choice,'#demo-launch':launch,'#demo-poster':poster}[selector];assert.ok(node,`Unexpected demo dependency: ${selector}`);return node;},createElement(tag){assert.equal(tag,'option');return {}; }},
+  MutationObserver:class{constructor(callback){this.callback=callback;}observe(target,options){assert.equal(target,documentElement);assert.ok(options.attributes&&options.attributeFilter.includes('lang'));languageObservers.push(this.callback);}}
+},{timeout:1000});
+assert.ok(demoHandlers.has('change')&&languageObservers.length>0,'Demo must react to scene and language changes');
+for(const language of ['en','zh']){
+  documentElement.lang=language;for(const notify of languageObservers)notify();
+  for(const scene of demoIds){
+    choice.value=scene;demoHandlers.get('change')();checkDemoTarget(launch.href,language,scene);
+    assert.equal(choice.value,scene);assert.deepEqual(Array.from(choice.options,option=>option.value),demoIds);
+    assert.equal(launch.target,'_blank');for(const rel of ['noopener','noreferrer'])assert.ok(launch.rel.split(/\s+/).includes(rel));
+    localResource(poster.src,path.join(root,'index.html'));assert.ok(typeof poster.alt==='string'&&poster.alt.length>0);
+  }
+}
 
 // Public motion media are finished renders only. Keep private replay inputs and
 // detailed capture provenance outside this directory and outside the Git tree.

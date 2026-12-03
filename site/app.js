@@ -1,13 +1,14 @@
 import {createPaperCharts, validPaperResults} from './paper-charts.js';
 const zh = {
-  'nav.scenes':'场景',
+  'nav.scenes':'场景','nav.demo':'试玩',
+  'demo.title':'亲手试一试。','demo.intro':'用键盘控制 G1，体验真实关卡。','demo.choose':'选择场景','demo.launch':'开始试玩 · 新窗口','demo.help':'电脑键盘：WASD 移动 · Q/E 转向 · F 交互。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'场景预览',
   'motion.caption':'Mini2 · 运动演示 · 1×',
   'motion.title':'十二场景动态展示',
 
   'motion.download':'下载视频','motion.fallback':'浏览器无法播放此视频，可通过下方链接下载。',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'测评','nav.results':'结果','nav.docs':'文档',
-  'hero.title':'从抽象目标<br>到实际行动。',
+  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'在可交互的三维环境中，测评智能体的理解与执行能力。',
   'hero.guide':'阅读测评指南',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站','overview.title':'观察、理解、行动。','overview.text':'ARC-AGI-3D 测评智能体如何在三维环境中观察、理解抽象目标并执行任务。',
   'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.conditions':'指令条件',
@@ -51,7 +52,7 @@ function setLanguage(){
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Explore the results','查看实验结果'),'#leaderboard','button primary'),link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));
+  heroLinks.replaceChildren(link(t('Explore the results','查看实验结果'),'#leaderboard','button primary'),link(t('Try the demo','试玩 Demo'),'#demo'));
   const repository=safeLink(release.repository);
   if(repository)heroLinks.append(link(t('Code on GitHub','GitHub 代码'),repository));
   const paper=safeLink(release.paper);
