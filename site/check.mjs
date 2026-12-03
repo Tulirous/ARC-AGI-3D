@@ -17,6 +17,14 @@ assert.deepEqual(paper.human_reference,{participants:20,completed:846,evaluated:
 const provenance=JSON.parse(fs.readFileSync(path.join(root,'assets/paper-provenance.json'),'utf8'));
 assert.match(paper.source.sha256,/^[0-9a-f]{64}$/);
 assert.equal(paper.source.sha256,provenance.source_sha256,'Figures and results must use the same manuscript');
+const teaser=provenance.assets.find(asset=>asset.file==='teaser.png');
+assert.ok(teaser,'The paper teaser must have extraction provenance');
+assert.equal(teaser.figure,1);assert.equal(teaser.page,1);
+const teaserBytes=fs.readFileSync(path.join(root,'assets/paper',teaser.file));
+assert.equal(teaserBytes.length,teaser.bytes);
+assert.equal(createHash('sha256').update(teaserBytes).digest('hex'),teaser.sha256,'The displayed teaser differs from the extracted paper figure');
+assert.equal(teaserBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+assert.deepEqual([teaserBytes.readUInt32BE(16),teaserBytes.readUInt32BE(20)],teaser.size);
 assert.equal(analysis.source.file,paper.source.file);
 assert.deepEqual(paper.source.tables,[2,5,6]);assert.deepEqual(analysis.source.tables,[2,5]);
 assert.equal(analysis.protocol.comparisons,'descriptive');
@@ -77,6 +85,9 @@ for(const [file,source] of pages){
   }
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
+const teaserImage=attributes(homepage.match(/<img\b[^>]*\bid="paper-teaser"[^>]*>/)?.[0]||'');
+assert.equal(teaserImage.src,`assets/paper/${teaser.file}`);
+assert.deepEqual([Number(teaserImage.width),Number(teaserImage.height)],teaser.size,'Reserve the true teaser aspect ratio before lazy loading');
 for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');

@@ -1,5 +1,11 @@
 # Changelog
 
+## Website teaser and motion background — 2026-12-03
+
+- Replaced the four-scene hero strip with the complete Figure 1 teaser from the author-provided paper, with extraction provenance.
+- Used the existing twelve-scene montage as a muted, looping first-screen background with a bilingual pause/play button. Offscreen and hidden-page playback pauses; reduced-motion preferences disable automatic playback.
+- Retained the complete 3 × 4 video player below the scene explorer; the background crops responsively to fill the screen.
+
 ## Website presentation and live demos — 2026-12-03
 
 - Added self-hosted Inter, Inter Tight and JetBrains Mono fonts, larger typography, a floating navigation bar and more open spacing.

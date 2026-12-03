@@ -15,7 +15,8 @@
     <button id="language" class="language" type="button" aria-label="Switch to Chinese">中文</button>
   </div></header>
   <main id="main">
-    <div class="hero-surface">
+    <div class="hero-surface hero-motion">
+      <video id="hero-video" class="hero-background" width="2560" height="1080" muted loop playsinline preload="none" poster="assets/motion/arc-12-scenes-grid.jpg" src="assets/motion/arc-12-scenes-grid.mp4" aria-hidden="true" tabindex="-1"></video>
       <section class="hero section-width" aria-labelledby="hero-title">
         <div class="hero-copy">
 
@@ -26,17 +27,13 @@
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="guide.html" data-i18n="hero.guide">Evaluation guide</a></div>
           <p class="release-note" id="release-status">Public release in preparation</p>
         </div>
-        <figure class="hero-figure">
-          <div class="hero-worlds">
-            <div><img src="assets/paper/rf02-cutaway.png" width="291" height="242" alt="" /><span data-i18n="world.library">RF02 · Public library</span></div>
-            <div><img src="assets/paper/rf04-cutaway.png" width="302" height="242" alt="" /><span data-i18n="world.hotel">RF04 · Hotel room</span></div>
-            <div><img src="assets/paper/rf08-cutaway.png" width="267" height="242" alt="" /><span data-i18n="world.kitchen">RF08 · Home kitchen</span></div>
-            <div><img src="assets/paper/rf12-cutaway.png" width="269" height="242" alt="" /><span data-i18n="world.parcel">RF12 · Parcel station</span></div>
-          </div>
 
-        </figure>
       </section>
+      <button id="hero-motion-toggle" class="hero-motion-toggle" type="button" aria-controls="hero-video" hidden>Play background</button>
     </div>
+    <figure class="hero-figure paper-teaser section-width">
+      <a href="assets/paper/teaser.png" target="_blank" rel="noopener"><img id="paper-teaser" src="assets/paper/teaser.png" width="2064" height="1099" loading="lazy" alt="ARC benchmark teaser from Figure 1 of the paper"></a>
+    </figure>
     <section id="benchmark" class="section-width section-space overview" aria-labelledby="overview-title">
       <div class="section-heading"><h2 id="overview-title" data-i18n="overview.title">Observe, interpret, act.</h2><p data-i18n="overview.text">ARC-AGI-3D benchmarks how agents observe, interpret abstract goals and act in interactive 3D environments.</p></div>
       <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.conditions">instruction conditions</span></div></div>

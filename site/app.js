@@ -46,6 +46,7 @@ function setLanguage(){
     ['.board-tabs','Leaderboard track','排行榜赛道'],
     ['.result-metrics','Completion metric','完成率统计口径']
   ])document.querySelector(selector).setAttribute('aria-label',t(en,cn));
+  document.querySelector('#paper-teaser').alt=t('ARC benchmark teaser from Figure 1 of the paper','论文图 1：ARC 基准概览');
   document.querySelector('.paper-figure img').alt=t('Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores','任务执行与评估流程：理解抽象目标、观察与行动，以及能力指标示例');
   document.querySelector('.camera-figure img').alt=t('Archived Mini2 interface showing five robot camera views and a scene observer','Mini2 归档界面：五路机器人相机与场景观察镜头');
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);

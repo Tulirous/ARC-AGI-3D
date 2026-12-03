@@ -4,6 +4,25 @@
   "scope": "Historical G1/F paper figures, not Mini2 acceptance or new official rerun evidence",
   "assets": [
     {
+      "file": "teaser.png",
+      "page": 1,
+      "figure": 1,
+      "extraction": "Rendered figure region, excluding caption and page furniture; original figure labels and values preserved",
+      "crop_pdf_points": [
+        58.32,
+        218.64,
+        553.68,
+        482.4
+      ],
+      "resolution_dpi": 300,
+      "size": [
+        2064,
+        1099
+      ],
+      "sha256": "b8ae3f59719b97213d53ccf3d7a609fd3d453b36a599f18b21b27cd9ce039390",
+      "bytes": 927550
+    },
+    {
       "file": "rf01-cutaway.png",
       "page": 21,
       "figure": 10,
