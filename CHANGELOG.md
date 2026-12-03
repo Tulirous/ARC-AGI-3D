@@ -1,5 +1,11 @@
 # Changelog
 
+## Multi-robot hero and appendix experiments — 2026-12-03
+
+- Recut the hero background to include G1 and the three mobile Quanta embodiments alongside Mini2 scene footage. Removed its pause button; visibility and reduced-motion playback handling remain.
+- Added bilingual appendix charts for episode outcomes, model calls and token use, and execution time, with metric selection and an outcome-count table.
+- Preserved the paper's 120-unit outcome and 96-trial efficiency/timing denominators, missing CLI data, and undefined token-per-completion values. These remain historical G1/F results, separate from the new robot visuals.
+
 ## Website teaser and motion background — 2026-12-03
 
 - Replaced the four-scene hero strip with the complete Figure 1 teaser from the author-provided paper, with extraction provenance.

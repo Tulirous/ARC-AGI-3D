@@ -1,0 +1,164 @@
+{
+  "schema": "arc-hero-motion-v1",
+  "width": 1280,
+  "height": 720,
+  "duration_seconds": 30,
+  "fps": 25,
+  "encoded_frames": 750,
+  "speed": 1,
+  "audio": false,
+  "codec": "H.264",
+  "pixel_format": "yuv420p",
+  "scope": "SDK-commanded simulation motion; no task completion, WALL policy inference or real-hardware claim. Original scene/robot visuals; G1 and Quanta rendered offline with different lighting.",
+  "robots": [
+    "g1",
+    "quanta_x1",
+    "quanta_x2_lite",
+    "quanta_x2_pro",
+    "alohamini2"
+  ],
+  "segments": [
+    {
+      "start_seconds": 0,
+      "duration_seconds": 6,
+      "robot": "g1",
+      "scene": "RF01",
+      "label": "Unitree G1",
+      "source_start_seconds": 1,
+      "source_sha256": "f21af7d0b074e6ee40473f7e5d23925c96b6a76499bc73033878cfc58f7b94cf"
+    },
+    {
+      "start_seconds": 6,
+      "duration_seconds": 6,
+      "robot": "quanta_x1",
+      "scene": "RF02",
+      "label": "Quanta X1 Pro",
+      "source_start_seconds": 1,
+      "source_sha256": "c4fcdec5aaff8e62a6f8f8983ae3401dc4bebe55afb3160f93771bf72cf908ca"
+    },
+    {
+      "start_seconds": 12,
+      "duration_seconds": 6,
+      "robot": "quanta_x2_lite",
+      "scene": "RF07",
+      "label": "Quanta X2 Lite",
+      "source_start_seconds": 1,
+      "source_sha256": "8c46bf998bb0c9b0db43c6d6570ca5a3fbc4e0adf891eda37bf98d4f5101623c"
+    },
+    {
+      "start_seconds": 18,
+      "duration_seconds": 6,
+      "robot": "quanta_x2_pro",
+      "scene": "RF12",
+      "label": "Quanta X2 Pro",
+      "source_start_seconds": 1,
+      "source_sha256": "12ab4f651e9f54f7363d51b48452229316b35b368ac08adabef811ca669c6bfe"
+    },
+    {
+      "start_seconds": 24,
+      "duration_seconds": 2,
+      "robot": "alohamini2",
+      "scenes": [
+        "RF01",
+        "RF02",
+        "RF03",
+        "RF04"
+      ],
+      "label": "Mini2",
+      "source_start_seconds": 1,
+      "source_sha256": "61c3a5c58cdaec42e4710053cb5e5d571c910ef6e14b024ba64ab986b3821d86",
+      "sources": [
+        {
+          "scene": "RF01",
+          "sha256": "1fec9fb36cc125e407f7242a1480e8add390c4fbeb97fac9b5c144cbf7a6a1b5"
+        },
+        {
+          "scene": "RF02",
+          "sha256": "e7a2533e8708d5e8c52a6fca805b6bd6d079970c12bac3b396343550e87ebaf7"
+        },
+        {
+          "scene": "RF03",
+          "sha256": "8788323611e1c2032915b44f17ea03335e894c847913ae0074b0084e32b5f1c6"
+        },
+        {
+          "scene": "RF04",
+          "sha256": "47508c95a8ac6b271f89ad5ced3e4351c394521078d361dc0e4e5ce2aa652fa6"
+        }
+      ]
+    },
+    {
+      "start_seconds": 26,
+      "duration_seconds": 2,
+      "robot": "alohamini2",
+      "scenes": [
+        "RF05",
+        "RF06",
+        "RF07",
+        "RF08"
+      ],
+      "label": "Mini2",
+      "source_start_seconds": 1,
+      "source_sha256": "3f793e07dbbd3fcc14b43b41bbd7476dae6ab6199ed9436440d36325c536844d",
+      "sources": [
+        {
+          "scene": "RF05",
+          "sha256": "cee6e6780f0f182b56944ebe34caa9b77014c858c485a4fd7985f9a897fc4a3a"
+        },
+        {
+          "scene": "RF06",
+          "sha256": "37360ae4737ecfdd54d9d2d44244484a78f05b127fb2d47c572421e234c6a664"
+        },
+        {
+          "scene": "RF07",
+          "sha256": "d230336745ac867eaecddaa1705b3e5355161f19abe022f6dbf005639a6478fe"
+        },
+        {
+          "scene": "RF08",
+          "sha256": "12efa54dc75f96dbf977c463e69d13e177164e113949ff7f51937b5aa22303b7"
+        }
+      ]
+    },
+    {
+      "start_seconds": 28,
+      "duration_seconds": 2,
+      "robot": "alohamini2",
+      "scenes": [
+        "RF09",
+        "RF10",
+        "RF11",
+        "RF12"
+      ],
+      "label": "Mini2",
+      "source_start_seconds": 1,
+      "source_sha256": "6802ab7edaa2f6caf492ebd53dca936ff932df8cb16f74fe81d3cf1abd2730bc",
+      "sources": [
+        {
+          "scene": "RF09",
+          "sha256": "c9a61435e7066d96692396b42544c19092c131ed75e6c09dda6dc4553ac0f4f6"
+        },
+        {
+          "scene": "RF10",
+          "sha256": "7bba835b47b540208bca060ab34fdf38dde68c314d5b40b0544fa352bf76529e"
+        },
+        {
+          "scene": "RF11",
+          "sha256": "e00aba8359a7fd4ad52beb795034b71eb76ee58b45d1c26e9a6b3de9d16a39e1"
+        },
+        {
+          "scene": "RF12",
+          "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662"
+        }
+      ]
+    }
+  ],
+  "movie": {
+    "file": "arc-robots-hero.mp4",
+    "sha256": "196b193d9b596ef321a5f265827c535142cdbc705ebc41ec7c4bc7408b4faadb",
+    "bytes": 1440067
+  },
+  "poster": {
+    "file": "arc-robots-hero.jpg",
+    "sha256": "6ef47c3ae61caf88886bb2e3cc7b925a1f27ebe6bea992757f0e314bae6a08aa",
+    "bytes": 138060
+  }
+}

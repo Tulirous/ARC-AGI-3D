@@ -1,4 +1,5 @@
 import {createPaperCharts, validPaperResults} from './paper-charts.js';
+import {createAppendixCharts} from './appendix-charts.js';
 const zh = {
   'nav.scenes':'场景','nav.demo':'试玩',
   'demo.title':'亲手试一试。','demo.intro':'用键盘控制 G1，体验真实关卡。','demo.choose':'选择场景','demo.launch':'开始试玩 · 新窗口','demo.help':'电脑键盘：WASD 移动 · Q/E 转向 · F 交互。',
@@ -24,6 +25,7 @@ const zh = {
 };
 let lang='en', track='g1', release={}, paperResults=null, paperAnalysis=null;
 const paperCharts=createPaperCharts();
+const appendixCharts=createAppendixCharts();
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
 if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
@@ -115,3 +117,7 @@ try{
   paperAnalysis=await response.json();
 }catch{paperAnalysis=null;}
 paperCharts.update(paperResults,paperAnalysis);
+try{
+  const response=await fetch('paper-appendix.json');if(!response.ok)throw Error();
+  appendixCharts.update(paperResults,await response.json());
+}catch{appendixCharts.update(paperResults,null);}

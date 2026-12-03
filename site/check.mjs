@@ -6,13 +6,18 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
+import {validPaperAppendix} from './appendix-charts.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
 const paper=JSON.parse(fs.readFileSync(path.join(root,'paper-results.json'),'utf8'));
 const analysis=JSON.parse(fs.readFileSync(path.join(root,'paper-analysis.json'),'utf8'));
+const appendix=JSON.parse(fs.readFileSync(path.join(root,'paper-appendix.json'),'utf8'));
 assert.equal(validPaperResults(paper),true,'Paper counts, reported percentages and protocol must agree');
 assert.equal(validPaperAnalysis(analysis,paper),true,'Difficulty and transfer results must agree with the main paper table');
+assert.equal(validPaperAppendix(appendix,paper),true,'Appendix outcomes, resource use and timings must keep their original denominators and missing values');
+assert.deepEqual(appendix.source.tables,[7,8,9]);
+assert.deepEqual(appendix.source.physical_pages,[18,22]);
 assert.deepEqual(paper.human_reference,{participants:20,completed:846,evaluated:960,percent_reported:'88.13'});
 const provenance=JSON.parse(fs.readFileSync(path.join(root,'assets/paper-provenance.json'),'utf8'));
 assert.match(paper.source.sha256,/^[0-9a-f]{64}$/);
@@ -50,6 +55,14 @@ const validateAnalysis=value=>validPaperAnalysis(value,paper);
 rejects(analysis,data=>{data.difficulty.rows[0]=null;},validateAnalysis,'Null analysis row');
 rejects(analysis,data=>{data.difficulty.rows[0].completed='8630';},validateAnalysis,'String difficulty counts');
 rejects(analysis,data=>{data.transfer.rows[0].after_l2_l3+=1;},validateAnalysis,'Mismatched transfer counts');
+const validateAppendix=value=>validPaperAppendix(value,paper);
+rejects(appendix,data=>{data.termination.rows[0].outcomes.energy_depleted+=1;},validateAppendix,'Outcomes exceed denominator');
+rejects(appendix,data=>{data.efficiency.rows.find(row=>row.id==='codex-astra').tokens_per_call_k=0;},validateAppendix,'Missing CLI usage must not become zero');
+rejects(appendix,data=>{data.efficiency.rows.find(row=>row.id==='qwen36-h0').tokens_per_success_m=0;},validateAppendix,'Zero successes have undefined amortized tokens');
+rejects(appendix,data=>{data.runtime.evaluated_per_configuration=120;},validateAppendix,'Runtime uses independent trials');
+rejects(appendix,data=>{data.runtime.rows[0].simulation_ms_per_env_step='34';},validateAppendix,'Timings must be finite numbers');
+rejects(appendix,data=>{data.runtime.metrics[0].unit='ms';},validateAppendix,'Timing units cannot silently change scale');
+rejects(appendix,data=>{data.efficiency.metrics[2].decimals=0;},validateAppendix,'Token precision must match the source table');
 for(let i=1;i<=12;i++)assert.ok(fs.existsSync(path.join(root,`assets/paper/rf${String(i).padStart(2,'0')}-cutaway.png`)));
 assert.equal(catalog.length,12);assert.equal(new Set(catalog.map(s=>s.id)).size,12);
 for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0')}`);for(const field of ['en','zh','summary_en','summary_zh','event_en','event_zh'])assert.ok(catalog[i][field]);}
@@ -88,7 +101,8 @@ const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
 const teaserImage=attributes(homepage.match(/<img\b[^>]*\bid="paper-teaser"[^>]*>/)?.[0]||'');
 assert.equal(teaserImage.src,`assets/paper/${teaser.file}`);
 assert.deepEqual([Number(teaserImage.width),Number(teaserImage.height)],teaser.size,'Reserve the true teaser aspect ratio before lazy loading');
-for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
+for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','paper-appendix','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
+assert.ok(!homeIds.has('hero-motion-toggle'),'The requested decorative background has no pause button');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
 const metrics=[...homepage.matchAll(/\sdata-result-metric\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
@@ -302,6 +316,48 @@ verifyMotionAsset(grid.movie,'arc-12-scenes-grid.mp4','movie');
 verifyMotionAsset(grid.poster,'arc-12-scenes-grid.jpg','poster');
 permittedMotionFiles.add('grid-manifest.json');
 assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sort(),'Only the twelve MP4/JPEG pairs, composite pair and two public manifests belong in assets/motion; exclude private traces and provenance');
+// The hero is a separate finished render, with explicit source clips and no
+// private pose traces, robot models or simulation data in its public directory.
+const heroRoot=path.join(root,'assets/hero-motion');
+const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
+exactKeys(hero,['schema','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster'],'hero motion manifest');
+assert.equal(hero.schema,'arc-hero-motion-v1');
+for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:30,fps:25,encoded_frames:750,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p'}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
+assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
+assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
+assert.ok(Array.isArray(hero.segments));assert.equal(hero.segments.length,7);
+let heroDuration=0;const miniScenes=[];
+for(const [index,segment] of hero.segments.entries()){
+  const isGrid=index>=4;
+  exactKeys(segment,['start_seconds','duration_seconds','robot',...(isGrid?['scenes','sources']:['scene']),'label','source_start_seconds','source_sha256'],`hero segment ${index}`);
+  assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isGrid?2:6);heroDuration+=segment.duration_seconds;
+  assert.equal(segment.robot,isGrid?'alohamini2':hero.robots[index]);
+  assert.ok(typeof segment.label==='string'&&segment.label.length>0);
+  assert.equal(segment.source_start_seconds,1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
+  if(isGrid){
+    assert.deepEqual(segment.scenes,catalog.slice((index-4)*4,(index-3)*4).map(row=>row.id));
+    assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
+    for(const [position,source] of segment.sources.entries()){
+      exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
+      assert.equal(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
+    }
+  }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][index]);
+}
+assert.equal(heroDuration,hero.duration_seconds);assert.deepEqual(miniScenes,catalog.map(scene=>scene.id));
+for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
+  exactKeys(hero[kind],['file','sha256','bytes'],`hero ${kind}`);assert.equal(hero[kind].file,name);
+  const file=path.join(heroRoot,name);assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink());
+  const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=3*1024*1024);
+  assert.equal(bytes.length,hero[kind].bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),hero[kind].sha256);
+  if(kind==='movie')assert.equal(bytes.subarray(4,8).toString(),'ftyp');else assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
+}
+assert.deepEqual(fs.readdirSync(heroRoot).sort(),['arc-robots-hero.jpg','arc-robots-hero.mp4','manifest.json']);
+const heroTag=homepage.match(/<video\b[^>]*\bid="hero-video"[^>]*>/)?.[0];assert.ok(heroTag);
+const heroAttributes=attributes(heroTag);
+assert.equal(heroAttributes.src,`assets/hero-motion/${hero.movie.file}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}`);
+assert.deepEqual([Number(heroAttributes.width),Number(heroAttributes.height)],[hero.width,hero.height]);
+for(const flag of ['muted','loop','playsinline'])assert.match(heroTag,new RegExp(`\\s${flag}(?=\\s|>)`));
+assert.doesNotMatch(heroTag,/\scontrols(?=\s|>)/);
 // Share the publication boundary parser with the tracked-tree check. It checks
 // the GLB JSON/BIN contents, not just the extension or manifest claims.
 const previews=spawnSync('python3',[path.join(root,'../scripts/check_public_tree.py'),'--scene-previews-only'],{encoding:'utf8'});

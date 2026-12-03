@@ -1,0 +1,567 @@
+{
+  "schema": "arc-paper-appendix-v1",
+  "result_kind": "historical_paper_reported",
+  "official_rerun": false,
+  "source": {
+    "file": "3DARC-11.pdf",
+    "sha256": "ee819c597457583373535ee7681e2060e8975b94bf2afad54fa04b7a456b2b04",
+    "tables": [
+      7,
+      8,
+      9
+    ],
+    "physical_pages": [
+      18,
+      22
+    ],
+    "context_physical_pages": [
+      20,
+      25
+    ]
+  },
+  "protocol": {
+    "track": "G1/F",
+    "seed": 42,
+    "scored_runs_per_condition": 1,
+    "independent_conditions": 96,
+    "transfer_target_l3_trials": 24,
+    "overall_scoring_units": 120,
+    "comparisons": "descriptive",
+    "note": {
+      "en": "Historical G1/F paper experiments, seed 42, one scored run per condition; not new SDK or WALL-X policy results.",
+      "zh": "论文中的 G1/F 历史实验，seed 42，每条件一次计分运行；不是新 SDK 或 WALL-X 策略成绩。"
+    }
+  },
+  "termination": {
+    "title": {
+      "en": "How episodes end",
+      "zh": "任务为何结束"
+    },
+    "source": {
+      "table": 7,
+      "physical_page": 18,
+      "printed_page": "S8"
+    },
+    "evaluated_per_configuration": 120,
+    "categories": [
+      {
+        "id": "success",
+        "paper_abbreviation": "Succ",
+        "label": {
+          "en": "Completed",
+          "zh": "任务完成"
+        }
+      },
+      {
+        "id": "energy_depleted",
+        "paper_abbreviation": "Nrg",
+        "label": {
+          "en": "Energy depleted",
+          "zh": "能量耗尽"
+        }
+      },
+      {
+        "id": "rule_hazard",
+        "paper_abbreviation": "Fail",
+        "label": {
+          "en": "Rule / hazard violation",
+          "zh": "规则或危险事件失败"
+        }
+      },
+      {
+        "id": "step_cap",
+        "paper_abbreviation": "Step",
+        "label": {
+          "en": "150-step cap",
+          "zh": "150 步上限"
+        }
+      },
+      {
+        "id": "model_stop",
+        "paper_abbreviation": "Stop",
+        "label": {
+          "en": "Voluntary model stop",
+          "zh": "模型主动停止"
+        }
+      },
+      {
+        "id": "invalid_output",
+        "paper_abbreviation": "Outp",
+        "label": {
+          "en": "Invalid structured output",
+          "zh": "结构化输出无效"
+        }
+      },
+      {
+        "id": "time_cap",
+        "paper_abbreviation": "Time",
+        "label": {
+          "en": "Game / wall time cap",
+          "zh": "游戏或墙钟时间上限"
+        }
+      },
+      {
+        "id": "fall",
+        "paper_abbreviation": "Fall",
+        "label": {
+          "en": "Physical instability",
+          "zh": "物理失稳"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "id": "astra-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 20,
+          "energy_depleted": 63,
+          "rule_hazard": 18,
+          "step_cap": 19,
+          "model_stop": 0,
+          "invalid_output": 0,
+          "time_cap": 0,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.453,
+        "goal_final_reported": 0.415
+      },
+      {
+        "id": "deepseek-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 3,
+          "energy_depleted": 79,
+          "rule_hazard": 22,
+          "step_cap": 10,
+          "model_stop": 0,
+          "invalid_output": 5,
+          "time_cap": 1,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.265,
+        "goal_final_reported": 0.231
+      },
+      {
+        "id": "fable-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 16,
+          "energy_depleted": 49,
+          "rule_hazard": 19,
+          "step_cap": 24,
+          "model_stop": 0,
+          "invalid_output": 0,
+          "time_cap": 12,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.417,
+        "goal_final_reported": 0.387
+      },
+      {
+        "id": "opus-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 10,
+          "energy_depleted": 48,
+          "rule_hazard": 25,
+          "step_cap": 32,
+          "model_stop": 0,
+          "invalid_output": 4,
+          "time_cap": 1,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.373,
+        "goal_final_reported": 0.336
+      },
+      {
+        "id": "qwen35-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 1,
+          "energy_depleted": 74,
+          "rule_hazard": 15,
+          "step_cap": 1,
+          "model_stop": 0,
+          "invalid_output": 29,
+          "time_cap": 0,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.204,
+        "goal_final_reported": 0.184
+      },
+      {
+        "id": "qwen36-h0",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 0,
+          "energy_depleted": 63,
+          "rule_hazard": 24,
+          "step_cap": 5,
+          "model_stop": 0,
+          "invalid_output": 25,
+          "time_cap": 0,
+          "fall": 3
+        },
+        "goal_peak_reported": 0.197,
+        "goal_final_reported": 0.172
+      },
+      {
+        "id": "codex-astra",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 46,
+          "energy_depleted": 52,
+          "rule_hazard": 17,
+          "step_cap": 0,
+          "model_stop": 4,
+          "invalid_output": 0,
+          "time_cap": 1,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.664,
+        "goal_final_reported": 0.63
+      },
+      {
+        "id": "claude-code-opus",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 30,
+          "energy_depleted": 12,
+          "rule_hazard": 15,
+          "step_cap": 2,
+          "model_stop": 53,
+          "invalid_output": 2,
+          "time_cap": 6,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.543,
+        "goal_final_reported": 0.514
+      },
+      {
+        "id": "vista-astra",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 56,
+          "energy_depleted": 38,
+          "rule_hazard": 16,
+          "step_cap": 0,
+          "model_stop": 8,
+          "invalid_output": 0,
+          "time_cap": 1,
+          "fall": 1
+        },
+        "goal_peak_reported": 0.749,
+        "goal_final_reported": 0.724
+      },
+      {
+        "id": "continual-astra",
+        "evaluated": 120,
+        "outcomes": {
+          "success": 24,
+          "energy_depleted": 47,
+          "rule_hazard": 18,
+          "step_cap": 30,
+          "model_stop": 0,
+          "invalid_output": 0,
+          "time_cap": 1,
+          "fall": 0
+        },
+        "goal_peak_reported": 0.47,
+        "goal_final_reported": 0.447
+      }
+    ],
+    "aggregate": {
+      "evaluated": 1200,
+      "outcomes": {
+        "success": 206,
+        "energy_depleted": 525,
+        "rule_hazard": 189,
+        "step_cap": 123,
+        "model_stop": 65,
+        "invalid_output": 65,
+        "time_cap": 23,
+        "fall": 4
+      },
+      "goal_peak_reported": 0.433,
+      "goal_final_reported": 0.404
+    },
+    "note": {
+      "en": "120 scoring units per configuration: 96 independent trials + 24 transfer-target L3 trials. All outcomes sum to the denominator.",
+      "zh": "每配置 120 个计分单元：96 个独立实验 + 24 个迁移目标 L3 实验。所有终止类别合计为该分母。"
+    },
+    "progress_note": {
+      "en": "Peak and final progress are mean retained-milestone fractions across all 120 trials, rounded as printed. They are not task completion rates or the 96-trial progress in Table 5.",
+      "zh": "峰值及最终进度是 120 个实验的平均里程碑完成比例，保留论文舍入值；不等于任务完成率，也不同于表 5 的 96 实验进度。"
+    }
+  },
+  "efficiency": {
+    "title": {
+      "en": "Calls and token use",
+      "zh": "模型调用与 token 用量"
+    },
+    "source": {
+      "table": 8,
+      "physical_page": 22,
+      "printed_page": "S12"
+    },
+    "evaluated_per_configuration": 96,
+    "metrics": [
+      {
+        "id": "calls_per_task",
+        "label": {
+          "en": "Calls / task",
+          "zh": "调用次数 / 任务"
+        },
+        "unit": "calls",
+        "decimals": 2
+      },
+      {
+        "id": "tokens_per_call_k",
+        "label": {
+          "en": "Tokens / call",
+          "zh": "Token / 调用"
+        },
+        "unit": "K tokens",
+        "decimals": 2
+      },
+      {
+        "id": "tokens_per_success_m",
+        "label": {
+          "en": "Tokens / completed task",
+          "zh": "Token / 完成任务"
+        },
+        "unit": "M tokens",
+        "decimals": 3
+      }
+    ],
+    "rows": [
+      {
+        "id": "astra-h0",
+        "completed": 17,
+        "evaluated": 96,
+        "calls_per_task": 98.9,
+        "tokens_per_call_k": 3.83,
+        "tokens_per_success_m": 2.142,
+        "missing": {}
+      },
+      {
+        "id": "deepseek-h0",
+        "completed": 3,
+        "evaluated": 96,
+        "calls_per_task": 81.46,
+        "tokens_per_call_k": 8.95,
+        "tokens_per_success_m": 23.342,
+        "missing": {}
+      },
+      {
+        "id": "fable-h0",
+        "completed": 15,
+        "evaluated": 96,
+        "calls_per_task": 86.58,
+        "tokens_per_call_k": 6.85,
+        "tokens_per_success_m": 3.795,
+        "missing": {}
+      },
+      {
+        "id": "opus-h0",
+        "completed": 10,
+        "evaluated": 96,
+        "calls_per_task": 85.82,
+        "tokens_per_call_k": 6.0,
+        "tokens_per_success_m": 4.946,
+        "missing": {}
+      },
+      {
+        "id": "qwen35-h0",
+        "completed": 1,
+        "evaluated": 96,
+        "calls_per_task": 29.73,
+        "tokens_per_call_k": 7.68,
+        "tokens_per_success_m": 21.906,
+        "missing": {}
+      },
+      {
+        "id": "qwen36-h0",
+        "completed": 0,
+        "evaluated": 96,
+        "calls_per_task": 43.5,
+        "tokens_per_call_k": 4.56,
+        "tokens_per_success_m": null,
+        "missing": {
+          "tokens_per_success_m": "zero_completed_tasks"
+        }
+      },
+      {
+        "id": "codex-astra",
+        "completed": 39,
+        "evaluated": 96,
+        "calls_per_task": null,
+        "tokens_per_call_k": null,
+        "tokens_per_success_m": null,
+        "missing": {
+          "calls_per_task": "native_mcp_not_reported_in_table_8",
+          "tokens_per_call_k": "native_mcp_not_reported_in_table_8",
+          "tokens_per_success_m": "native_mcp_not_reported_in_table_8"
+        }
+      },
+      {
+        "id": "claude-code-opus",
+        "completed": 24,
+        "evaluated": 96,
+        "calls_per_task": null,
+        "tokens_per_call_k": null,
+        "tokens_per_success_m": null,
+        "missing": {
+          "calls_per_task": "native_mcp_not_reported_in_table_8",
+          "tokens_per_call_k": "native_mcp_not_reported_in_table_8",
+          "tokens_per_success_m": "native_mcp_not_reported_in_table_8"
+        }
+      },
+      {
+        "id": "vista-astra",
+        "completed": 44,
+        "evaluated": 96,
+        "calls_per_task": 65.7,
+        "tokens_per_call_k": 24.93,
+        "tokens_per_success_m": 3.574,
+        "missing": {}
+      },
+      {
+        "id": "continual-astra",
+        "completed": 23,
+        "evaluated": 96,
+        "calls_per_task": 162.9,
+        "tokens_per_call_k": 10.04,
+        "tokens_per_success_m": 6.824,
+        "missing": {}
+      }
+    ],
+    "note": {
+      "en": "96 independent trials. Token counts include only the final provider attempt per logical call; tokens per completed task also include failed-episode usage.",
+      "zh": "96 个独立实验。Token 仅计每次逻辑调用的最后一次供应商尝试；每个完成任务的摊销量也包含失败实验消耗。"
+    },
+    "missing_notes": {
+      "native_mcp_not_reported_in_table_8": {
+        "en": "Table 8 reports native MCP/subprocess execution without comparable per-call provider token logs. Missing values are not zero.",
+        "zh": "表 8 将 CLI 记为原生 MCP/子进程执行，无可比的逐调用供应商 token 日志；缺失值不是零。"
+      },
+      "zero_completed_tasks": {
+        "en": "No completed task; amortized tokens per completed task is undefined.",
+        "zh": "无任务完成；每个完成任务的摊销 token 量无定义。"
+      }
+    },
+    "reported_precision_note": {
+      "en": "Values retain the printed precision; do not reconstruct exact token totals from rounded means.",
+      "zh": "数值保持论文精度；不能由舍入后的平均值反推精确 token 总量。"
+    }
+  },
+  "runtime": {
+    "title": {
+      "en": "Execution time",
+      "zh": "执行耗时"
+    },
+    "source": {
+      "table": 9,
+      "physical_page": 22,
+      "printed_page": "S12"
+    },
+    "evaluated_per_configuration": 96,
+    "rows": [
+      {
+        "id": "astra-h0",
+        "label_as_printed": "Base H0",
+        "wall_seconds_per_trial": 2539.4,
+        "model_calls_per_trial": 98.9,
+        "wall_seconds_per_call": 25.7,
+        "simulation_ms_per_env_step": 34,
+        "main_overhead": {
+          "en": "Model API",
+          "zh": "模型 API"
+        }
+      },
+      {
+        "id": "codex-astra",
+        "label_as_printed": "Codex CLI",
+        "wall_seconds_per_trial": 2860.2,
+        "model_calls_per_trial": 74.2,
+        "wall_seconds_per_call": 38.5,
+        "simulation_ms_per_env_step": 35,
+        "main_overhead": {
+          "en": "Subprocess",
+          "zh": "子进程"
+        }
+      },
+      {
+        "id": "continual-astra",
+        "label_as_printed": "Continual",
+        "wall_seconds_per_trial": 4384.9,
+        "model_calls_per_trial": 162.9,
+        "wall_seconds_per_call": 26.9,
+        "simulation_ms_per_env_step": 36,
+        "main_overhead": {
+          "en": "Model API",
+          "zh": "模型 API"
+        }
+      },
+      {
+        "id": "vista-astra",
+        "label_as_printed": "VISTA",
+        "wall_seconds_per_trial": 3884.5,
+        "model_calls_per_trial": 65.7,
+        "wall_seconds_per_call": 59.1,
+        "simulation_ms_per_env_step": 35,
+        "main_overhead": {
+          "en": "Memory RPC",
+          "zh": "记忆 RPC"
+        }
+      }
+    ],
+    "metrics": [
+      {
+        "id": "wall_seconds_per_trial",
+        "label": {
+          "en": "Wall time / trial",
+          "zh": "墙钟耗时 / 实验"
+        },
+        "unit": "s",
+        "decimals": 1
+      },
+      {
+        "id": "model_calls_per_trial",
+        "label": {
+          "en": "Model calls / trial",
+          "zh": "模型调用 / 实验"
+        },
+        "unit": "calls",
+        "decimals": 1
+      },
+      {
+        "id": "wall_seconds_per_call",
+        "label": {
+          "en": "Wall time / model call",
+          "zh": "墙钟耗时 / 模型调用"
+        },
+        "unit": "s",
+        "decimals": 1
+      },
+      {
+        "id": "simulation_ms_per_env_step",
+        "label": {
+          "en": "Physics + rendering / environment step",
+          "zh": "物理与渲染 / 环境步"
+        },
+        "unit": "ms",
+        "decimals": 0
+      }
+    ],
+    "note": {
+      "en": "96 independent trials. Per-call wall time and per-environment-step simulation time have different denominators; they are not additive components of one timing bar.",
+      "zh": "96 个独立实验。逐模型调用墙钟耗时与逐环境步仿真耗时的分母不同，不能作为同一条柱的可相加部分。"
+    },
+    "label_note": {
+      "en": "Table 9 labels its first column Base H0; its 98.9 calls match Astra H0 in Table 8. Codex call counts here are reported separately from the missing Table 8 token-log fields.",
+      "zh": "表 9 第一列原名为 Base H0，其 98.9 次调用与表 8 的 Astra H0 一致；本表 Codex 调用次数单独报告，不填补表 8 缺失的 token 日志项。"
+    }
+  }
+}
