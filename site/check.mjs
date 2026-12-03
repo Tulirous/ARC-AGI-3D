@@ -4,32 +4,71 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
 const paper=JSON.parse(fs.readFileSync(path.join(root,'paper-results.json'),'utf8'));
-assert.equal(paper.schema,'arc-paper-results-v1');
-assert.equal(paper.result_kind,'historical_paper_reported');
-assert.equal(paper.official_rerun,false);
-assert.equal(paper.rows.length,10);
-assert.equal(new Set(paper.rows.map(r=>r.id)).size,10);
-for(const row of paper.rows){
-  for(const [key,total] of Object.entries({standard:48,abstract:48,independent:96,transfer_target_l3:24,overall:120})){
-    const score=row[key];assert.equal(score.evaluated,total);
-    assert.ok(Number.isInteger(score.completed)&&score.completed>=0&&score.completed<=total);
-    if(score.percent_reported!==undefined)assert.ok(Math.abs(Number(score.percent_reported)-100*score.completed/total)<=0.051,`${row.id}: inconsistent ${key} percentage`);
-  }
-  assert.equal(row.standard.completed+row.abstract.completed,row.independent.completed);
-  assert.equal(row.independent.completed+row.transfer_target_l3.completed,row.overall.completed);
+const analysis=JSON.parse(fs.readFileSync(path.join(root,'paper-analysis.json'),'utf8'));
+assert.equal(validPaperResults(paper),true,'Paper counts, reported percentages and protocol must agree');
+assert.equal(validPaperAnalysis(analysis,paper),true,'Difficulty and transfer results must agree with the main paper table');
+assert.deepEqual(paper.human_reference,{participants:20,completed:846,evaluated:960,percent_reported:'88.13'});
+const provenance=JSON.parse(fs.readFileSync(path.join(root,'assets/paper-provenance.json'),'utf8'));
+assert.match(paper.source.sha256,/^[0-9a-f]{64}$/);
+assert.equal(paper.source.sha256,provenance.source_sha256,'Figures and results must use the same manuscript');
+assert.equal(analysis.source.file,paper.source.file);
+assert.deepEqual(paper.source.tables,[2,5,6]);assert.deepEqual(analysis.source.tables,[2,5]);
+assert.equal(analysis.protocol.comparisons,'descriptive');
+assert.equal(analysis.difficulty.evaluated_per_level,24);
+assert.equal(analysis.transfer.evaluated_per_condition,24);
+assert.deepEqual(analysis.transfer.display_ids,['astra-h0','codex-astra','vista-astra','continual-astra']);
+for(const id of analysis.transfer.display_ids)assert.equal(paper.rows.find(row=>row.id===id).backbone,'GPT-6 Astra');
+for(const row of analysis.transfer.rows){
+  assert.ok(Number.isFinite(row.delta_pp));
+  assert.ok(Math.abs(row.delta_pp-100*(row.after_l2_l3-row.independent_l3)/24)<1e-10,`${row.id}: transfer difference must use exact counts`);
 }
-assert.equal(paper.human_reference.evaluated,960);
-assert.equal(paper.human_reference.participants,20);
+// Network JSON can be malformed even when the static dataset is valid. Keep
+// these focused rejection checks tied to wrong denominators and broken rows.
+function rejects(base,mutate,validate,label){
+  const value=structuredClone(base);mutate(value);let accepted;
+  assert.doesNotThrow(()=>{accepted=validate(value);},`${label}: malformed data must not throw`);
+  assert.equal(accepted,false,`${label}: malformed data must be rejected`);
+}
+rejects(paper,data=>{data.rows[0].independent.percent_reported='NaN';},validPaperResults,'Non-numeric model percentage');
+rejects(paper,data=>{data.human_reference.percent_reported='88.1';},validPaperResults,'Incorrect human percentage precision');
+rejects(paper,data=>{data.rows[0].overall.evaluated=96;},validPaperResults,'Mixed independent/overall denominator');
+const validateAnalysis=value=>validPaperAnalysis(value,paper);
+rejects(analysis,data=>{data.difficulty.rows[0]=null;},validateAnalysis,'Null analysis row');
+rejects(analysis,data=>{data.difficulty.rows[0].completed='8630';},validateAnalysis,'String difficulty counts');
+rejects(analysis,data=>{data.transfer.rows[0].after_l2_l3+=1;},validateAnalysis,'Mismatched transfer counts');
 for(let i=1;i<=12;i++)assert.ok(fs.existsSync(path.join(root,`assets/paper/rf${String(i).padStart(2,'0')}-cutaway.png`)));
 assert.equal(catalog.length,12);assert.equal(new Set(catalog.map(s=>s.id)).size,12);
 for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0')}`);for(const field of ['en','zh','summary_en','summary_zh','event_en','event_zh'])assert.ok(catalog[i][field]);}
 assert.equal(release.schema,'arc-public-site-v1');
 for(const field of ['repository','runtime','paper','submission','demo_video']){if(release[field]!==null){assert.equal(typeof release[field],'string');assert.ok(['http:','https:'].includes(new URL(release[field]).protocol));}}
-for(const file of ['index.html','guide.html']){const source=fs.readFileSync(path.join(root,file),'utf8');for(const match of source.matchAll(/(?:href|src|poster)="([^"]+)"/g)){const url=match[1];if(/^(https?:|#|mailto:)/.test(url))continue;const local=url.split(/[?#]/)[0];assert.ok(fs.existsSync(path.join(root,local)),`${file}: missing ${local}`);}}
+const pages=new Map(['index.html','guide.html'].map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
+const pageIds=new Map();
+for(const [file,source] of pages){
+  const ids=[...source.matchAll(/\sid\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
+  assert.equal(new Set(ids).size,ids.length,`${file}: duplicate element IDs`);
+  pageIds.set(file,new Set(ids));
+}
+for(const [file,source] of pages){
+  for(const match of source.matchAll(/\s(href|src|poster)\s*=\s*['"]([^'"]+)['"]/g)){
+    const url=new URL(match[2],`https://arc.invalid/${file}`);
+    if(url.origin!=='https://arc.invalid')continue;
+    const local=decodeURIComponent(url.pathname.slice(1)),target=path.resolve(root,local);
+    assert.ok(target.startsWith(root+path.sep),`${file}: local resource escapes site directory`);
+    assert.ok(fs.existsSync(target),`${file}: missing ${local}`);
+    if(match[1]==='href'&&url.hash&&pageIds.has(local))assert.ok(pageIds.get(local).has(decodeURIComponent(url.hash.slice(1))),`${file}: missing anchor ${local}${url.hash}`);
+  }
+}
+const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
+for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
+for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
+assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
+const metrics=[...homepage.matchAll(/\sdata-result-metric\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
+assert.deepEqual(metrics.sort(),['abstract','independent','overall','standard']);
 // Follow local module imports as well as HTML resources, so a missing vendored
 // viewer dependency cannot pass just because scene-viewer.js itself exists.
 const checkedModules=new Set();

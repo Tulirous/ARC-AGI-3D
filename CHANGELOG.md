@@ -1,5 +1,11 @@
 # Changelog
 
+## Website paper experiments — 2026-12-03
+
+- Removed the homepage task directory and moved paper results ahead of scene previews.
+- Added completion-metric switching, difficulty breakdowns and Astra-harness experience-transfer comparisons from the supplied paper, with counts and denominators preserved.
+- Kept the human reference separate, retained the full results table, and added cross-table data and malformed-input checks.
+
 ## Website scene explorer — 2026-12-03
 
 - Added bilingual, on-demand 3D scene previews with orbit, pan, zoom, top view, reset and full-screen controls.

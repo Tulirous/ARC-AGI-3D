@@ -22,6 +22,8 @@ The project owner authorized use of figures and table data from the supplied `3D
 - `paper/task-pipeline.png` renders the Figure 2 region (physical page 4), excluding the caption and page furniture. Its image labels retain the original English; the webpage provides translated captions and alternative text.
 - `paper-provenance.json` records the supplied PDF hash, figure/page references and extraction bounds. The full review PDF is not included in this repository.
 - `../paper-results.json` transcribes the published-in-manuscript counts and precision from Tables 2, 5 and 6. It is separate from the new official-rerun records in `../release.json`.
+- `../paper-analysis.json` adds Table 2's L1–L4 counts and independent-L3 versus post-L2 target-L3 counts for all ten configurations, cross-checked against Table 5 and Figure 6(c). Each level and each side of the transfer comparison has 24 trials. The homepage's same-backbone transfer panel uses the four Astra configurations; each harness retains experience under its own protocol, and L2 success is not required. These are aggregate descriptive comparisons, not per-task transition counts or causal estimates.
+- Completion charts, difficulty plots and headline differences are calculated from these files. Human results remain a separate reference with 20 participants and 960 independent trials; model Overall uses 120 scoring units. The original paper PDF and private extraction/audit material are not included.
 
 Paper figures remain project research material; the SDK code license does not grant rights to underlying third-party scene assets. These illustrations establish no Mini2 acceptance or new release rerun score.
 

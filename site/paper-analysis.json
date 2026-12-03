@@ -1,0 +1,286 @@
+{
+  "schema": "arc-paper-analysis-v1",
+  "result_kind": "historical_paper_reported",
+  "official_rerun": false,
+  "source": {
+    "file": "3DARC-11.pdf",
+    "sha256": "ee819c597457583373535ee7681e2060e8975b94bf2afad54fa04b7a456b2b04",
+    "tables": [
+      2,
+      5
+    ],
+    "physical_pages": [
+      6,
+      12
+    ],
+    "corroborating_figure": {
+      "number": 6,
+      "panel": "c",
+      "physical_page": 13,
+      "printed_page": "S3"
+    },
+    "protocol_section": "4.5",
+    "protocol_physical_page": 7,
+    "transfer_text": {
+      "section": "A.3",
+      "physical_page": 14,
+      "printed_page": "S4"
+    }
+  },
+  "protocol": {
+    "track": "G1/F",
+    "seed": 42,
+    "scored_runs_per_condition": 1,
+    "independent_conditions": 96,
+    "transfer_target_l3_trials": 24,
+    "overall_scoring_units": 120,
+    "comparisons": "descriptive",
+    "note": {
+      "en": "Historical paper results use the G1/F interface. They are not Mini2 raw-joint results or a new official rerun.",
+      "zh": "这些是论文报告的 G1/F 历史结果，不是 Mini2 原始关节控制结果或新官方复跑。"
+    }
+  },
+  "difficulty": {
+    "title": {
+      "en": "Completion by difficulty",
+      "zh": "不同难度的任务完成率"
+    },
+    "levels": [
+      "L1",
+      "L2",
+      "L3",
+      "L4"
+    ],
+    "evaluated_per_level": 24,
+    "source": {
+      "table": 2,
+      "physical_page": 6,
+      "printed_page": "6"
+    },
+    "note": {
+      "en": "Each level contains 24 independent trials: 12 scenes × 2 instruction conditions.",
+      "zh": "每个难度包含 24 个独立实验：12 个场景 × 2 种描述条件。"
+    },
+    "rows": [
+      {
+        "id": "astra-h0",
+        "completed": [
+          8,
+          6,
+          3,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "deepseek-h0",
+        "completed": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "fable-h0",
+        "completed": [
+          10,
+          3,
+          1,
+          1
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "opus-h0",
+        "completed": [
+          5,
+          4,
+          1,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "qwen35-h0",
+        "completed": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "qwen36-h0",
+        "completed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "codex-astra",
+        "completed": [
+          16,
+          16,
+          6,
+          1
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "claude-code-opus",
+        "completed": [
+          11,
+          10,
+          3,
+          0
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "vista-astra",
+        "completed": [
+          19,
+          16,
+          8,
+          1
+        ],
+        "evaluated_per_level": 24
+      },
+      {
+        "id": "continual-astra",
+        "completed": [
+          11,
+          7,
+          4,
+          1
+        ],
+        "evaluated_per_level": 24
+      }
+    ]
+  },
+  "transfer": {
+    "title": {
+      "en": "L3 completion after L2 experience",
+      "zh": "经历 L2 后的 L3 完成率"
+    },
+    "evaluated_per_condition": 24,
+    "source": {
+      "table": 2,
+      "physical_page": 6,
+      "figure": "6(c)",
+      "figure_physical_page": 13
+    },
+    "display_ids": [
+      "astra-h0",
+      "codex-astra",
+      "vista-astra",
+      "continual-astra"
+    ],
+    "labels": {
+      "independent_l3": {
+        "en": "Independent L3",
+        "zh": "独立 L3"
+      },
+      "after_l2_l3": {
+        "en": "L3 after L2",
+        "zh": "L2 经验后 L3"
+      }
+    },
+    "note": {
+      "en": "Each condition has 24 L3 trials. L2 success is not required; transferred information differs by harness.",
+      "zh": "两种条件各包含 24 个 L3 实验。L2 不要求成功；各框架传递的信息不同。"
+    },
+    "protocol_notes": {
+      "en": [
+        "Model, scene, instruction condition, and seed are held fixed. The physical L3 scene and energy budget are reset.",
+        "H0 carries the final L2 note into a fresh conversation; CLI agents retain dialogue and workspace files; VISTA preserves visual memory; Continual Harness retains adapted skills and subagents.",
+        "Counts compare aggregate L3 completion under two protocols; they do not identify which individual task outcomes changed.",
+        "Percentage-point differences are computed from exact counts, not rounded percentages."
+      ],
+      "zh": [
+        "模型、场景、描述条件和种子保持一致；L3 物理场景与能量预算重置。",
+        "H0 将最终 L2 笔记带入新对话；CLI 保留对话与工作区文件；VISTA 保留视觉记忆；Continual Harness 保留适应后的技能与子代理。",
+        "这些计数比较两种协议下的 L3 总体完成情况，不能推出具体哪些任务的结果发生变化。",
+        "百分点变化由精确计数计算，不由四舍五入后的百分比相减。"
+      ]
+    },
+    "rows": [
+      {
+        "id": "astra-h0",
+        "independent_l3": 3,
+        "after_l2_l3": 3,
+        "evaluated_per_condition": 24,
+        "delta_pp": 0.0
+      },
+      {
+        "id": "deepseek-h0",
+        "independent_l3": 0,
+        "after_l2_l3": 0,
+        "evaluated_per_condition": 24,
+        "delta_pp": 0.0
+      },
+      {
+        "id": "fable-h0",
+        "independent_l3": 1,
+        "after_l2_l3": 1,
+        "evaluated_per_condition": 24,
+        "delta_pp": 0.0
+      },
+      {
+        "id": "opus-h0",
+        "independent_l3": 1,
+        "after_l2_l3": 0,
+        "evaluated_per_condition": 24,
+        "delta_pp": -4.166666666666667
+      },
+      {
+        "id": "qwen35-h0",
+        "independent_l3": 0,
+        "after_l2_l3": 0,
+        "evaluated_per_condition": 24,
+        "delta_pp": 0.0
+      },
+      {
+        "id": "qwen36-h0",
+        "independent_l3": 0,
+        "after_l2_l3": 0,
+        "evaluated_per_condition": 24,
+        "delta_pp": 0.0
+      },
+      {
+        "id": "codex-astra",
+        "independent_l3": 6,
+        "after_l2_l3": 7,
+        "evaluated_per_condition": 24,
+        "delta_pp": 4.166666666666667
+      },
+      {
+        "id": "claude-code-opus",
+        "independent_l3": 3,
+        "after_l2_l3": 6,
+        "evaluated_per_condition": 24,
+        "delta_pp": 12.5
+      },
+      {
+        "id": "vista-astra",
+        "independent_l3": 8,
+        "after_l2_l3": 12,
+        "evaluated_per_condition": 24,
+        "delta_pp": 16.666666666666668
+      },
+      {
+        "id": "continual-astra",
+        "independent_l3": 4,
+        "after_l2_l3": 1,
+        "evaluated_per_condition": 24,
+        "delta_pp": -12.5
+      }
+    ]
+  }
+}
