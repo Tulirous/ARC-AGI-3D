@@ -1,5 +1,11 @@
 # Changelog
 
+## Website scene explorer — 2026-12-03
+
+- Added bilingual, on-demand 3D scene previews with orbit, pan, zoom, top view, reset and full-screen controls.
+- Retained the synchronized 3 × 4 robot-motion video. The scene explorer is a static visual preview, separate from benchmark execution and agent observations.
+- Added a pinned local Three.js viewer, embedded scene resources, and checks for the public preview boundary.
+
 ## 0.1.0a1 — public release candidate preparation — 2026-12-02
 
 - Added public client and single-episode evaluation tooling, with separate G1/F and Mini2 track identifiers.

@@ -16,6 +16,12 @@ checkpoints/
 weights/
 private/
 scenes/
+# Only reviewed static homepage previews may enter this public repository.
+!site/assets/scenes/
+site/assets/scenes/*
+!site/assets/scenes/rf0[1-9].glb
+!site/assets/scenes/rf1[0-2].glb
+!site/assets/scenes/scene-manifest.json
 deploy/
 local_controller/
 *.onnx

@@ -1,0 +1,78 @@
+{
+  "schema": "arc-scene-preview-v1",
+  "scope": "Static visual scene previews only; no task rules, physics, hidden state or robot. Full geometry is preserved; preview-only cutaways follow the source overview and visual-context policies.",
+  "previews": [
+    {
+      "scene": "RF01",
+      "file": "rf01.glb",
+      "sha256": "903c160462b58013b93c203a45f33c2ad16bad6707b177791cfecd72dc19a62e",
+      "bytes": 15670996
+    },
+    {
+      "scene": "RF02",
+      "file": "rf02.glb",
+      "sha256": "906fffd1a304c1a5baf1f120de1f1a6b9ba313414abc158c1ea44860ed24c8c1",
+      "bytes": 6868124
+    },
+    {
+      "scene": "RF03",
+      "file": "rf03.glb",
+      "sha256": "7b66d8c4ad35015d765fab04e176028ec6798d56aaa9ef3c1b3476a8ce26fde6",
+      "bytes": 10006628
+    },
+    {
+      "scene": "RF04",
+      "file": "rf04.glb",
+      "sha256": "e53f6c5715d0dac180ad93800ce5cc2f78f51dc1a676b4ee987a5ecf5336ab2f",
+      "bytes": 4976904
+    },
+    {
+      "scene": "RF05",
+      "file": "rf05.glb",
+      "sha256": "d6eb78627d23b005b209a3c96126cd6ca90dbcd913728c6f842e9f2fbb827267",
+      "bytes": 2046688
+    },
+    {
+      "scene": "RF06",
+      "file": "rf06.glb",
+      "sha256": "faf2790fd03dd0e05c83da2b9e364bda812ef102d01a215437c5c0ef50151bf2",
+      "bytes": 13355072
+    },
+    {
+      "scene": "RF07",
+      "file": "rf07.glb",
+      "sha256": "e2206b607e919b826da44c79bd19fb74c24bcbd7ca60937e56b2b02554f680a3",
+      "bytes": 7307140
+    },
+    {
+      "scene": "RF08",
+      "file": "rf08.glb",
+      "sha256": "0b213d9a124402d61dad04ade531e3cfd0a23bcff7d490c393648d3022404ebb",
+      "bytes": 5641348
+    },
+    {
+      "scene": "RF09",
+      "file": "rf09.glb",
+      "sha256": "45a6b068b43706b7b6a4bc0d2f467a52cbbbb02a3c99e68cbfb93c5a0f2d4430",
+      "bytes": 7300448
+    },
+    {
+      "scene": "RF10",
+      "file": "rf10.glb",
+      "sha256": "84c2efe76f6434182a3ba423f1dad7c9f0b87107fd263cf5cc0bc87d6e71ea7c",
+      "bytes": 8552684
+    },
+    {
+      "scene": "RF11",
+      "file": "rf11.glb",
+      "sha256": "bc9a605070e3b15b1aa3cfef689bbca8fae4a240d54b11334bb72f2a440add86",
+      "bytes": 7696548
+    },
+    {
+      "scene": "RF12",
+      "file": "rf12.glb",
+      "sha256": "50b6d474aeffd44e30e6f58fc5ff62df5df59789bfed9345b4ded2f66933df2c",
+      "bytes": 2610840
+    }
+  ]
+}

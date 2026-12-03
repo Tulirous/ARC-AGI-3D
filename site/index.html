@@ -11,7 +11,7 @@
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="site-header"><div class="header-inner">
     <a class="brand" href="#"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC<span class="brand-muted">–AGI–3D</span></span></a>
-    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="guide.html" data-i18n="nav.docs">Docs</a></nav>
+    <nav aria-label="Main navigation"><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="guide.html" data-i18n="nav.docs">Docs</a></nav>
     <button id="language" class="language" type="button" aria-label="Switch to Chinese">中文</button>
   </div></header>
   <main id="main">
@@ -36,6 +36,22 @@
         </figure>
       </section>
     </div>
+    <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
+      <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
+      <div class="scene-explorer" id="scene-explorer">
+        <div class="scene-toolbar">
+          <label class="scene-picker"><span class="sr-only" data-i18n="explore.choose">Choose a scene</span><select id="scene-choice" aria-label="Choose a scene"><option value="RF02">RF02 · Library</option></select></label>
+          <div class="scene-actions"><button type="button" id="scene-top" disabled data-i18n="explore.top">Top view</button><button type="button" id="scene-reset" disabled data-i18n="explore.reset">Reset</button><button type="button" id="scene-fullscreen" data-i18n="explore.fullscreen">Full screen</button></div>
+        </div>
+        <div class="scene-stage" id="scene-stage" aria-busy="false">
+          <img class="scene-placeholder" src="assets/paper/rf02-cutaway.png" width="291" height="242" alt="">
+          <div class="scene-start"><button type="button" id="scene-start" class="button primary" data-i18n="explore.start">Explore in 3D</button></div>
+          <p id="scene-status" role="status" aria-live="polite"></p>
+          <div class="scene-zoom" hidden><button type="button" id="scene-zoom-in" aria-label="Zoom in">+</button><button type="button" id="scene-zoom-out" aria-label="Zoom out">−</button></div>
+        </div>
+        <div class="scene-foot"><span id="scene-help">Drag to rotate · Right-drag to pan · Scroll to zoom</span><span data-i18n="explore.preview">Scene preview</span></div>
+      </div>
+    </section>
     <section id="motion" class="section-width section-space motion-section" aria-labelledby="motion-title">
       <div class="section-heading"><h2 id="motion-title" data-i18n="motion.title">Twelve scenes in motion.</h2></div>
       <figure class="motion-clip">
@@ -67,4 +83,5 @@
   <noscript><p class="noscript">Enable JavaScript to browse the task catalog and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
   <script type="module" src="app.js"></script>
   <script type="module" src="motion.js"></script>
+  <script type="module" src="scene-viewer.js"></script>
 </body></html>

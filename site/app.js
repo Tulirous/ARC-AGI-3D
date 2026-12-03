@@ -1,4 +1,6 @@
 const zh = {
+  'nav.scenes':'场景',
+  'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'场景预览',
   'motion.caption':'Mini2 · 运动演示 · 1×',
   'motion.title':'十二场景动态展示',
 

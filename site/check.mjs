@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
@@ -29,6 +30,23 @@ for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0'
 assert.equal(release.schema,'arc-public-site-v1');
 for(const field of ['repository','runtime','paper','submission','demo_video']){if(release[field]!==null){assert.equal(typeof release[field],'string');assert.ok(['http:','https:'].includes(new URL(release[field]).protocol));}}
 for(const file of ['index.html','guide.html']){const source=fs.readFileSync(path.join(root,file),'utf8');for(const match of source.matchAll(/(?:href|src|poster)="([^"]+)"/g)){const url=match[1];if(/^(https?:|#|mailto:)/.test(url))continue;const local=url.split(/[?#]/)[0];assert.ok(fs.existsSync(path.join(root,local)),`${file}: missing ${local}`);}}
+// Follow local module imports as well as HTML resources, so a missing vendored
+// viewer dependency cannot pass just because scene-viewer.js itself exists.
+const checkedModules=new Set();
+function checkModule(file){
+  if(checkedModules.has(file))return;
+  checkedModules.add(file);
+  assert.ok(fs.existsSync(file),`Missing browser module: ${path.relative(root,file)}`);
+  const syntax=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});
+  assert.equal(syntax.status,0,`Invalid browser module: ${syntax.stderr}`);
+  const source=fs.readFileSync(file,'utf8');
+  for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"\n]+)\1/g)){
+    const dependency=path.resolve(path.dirname(file),match[2]);
+    assert.ok(dependency.startsWith(root+path.sep),'Browser module import escapes site directory');
+    checkModule(dependency);
+  }
+}
+for(const file of ['app.js','motion.js','scene-viewer.js'])checkModule(path.join(root,file));
 
 // Public motion media are finished renders only. Keep private replay inputs and
 // detailed capture provenance outside this directory and outside the Git tree.
@@ -94,6 +112,31 @@ verifyMotionAsset(grid.movie,'arc-12-scenes-grid.mp4','movie');
 verifyMotionAsset(grid.poster,'arc-12-scenes-grid.jpg','poster');
 permittedMotionFiles.add('grid-manifest.json');
 assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sort(),'Only the twelve MP4/JPEG pairs, composite pair and two public manifests belong in assets/motion; exclude private traces and provenance');
+// Share the publication boundary parser with the tracked-tree check. It checks
+// the GLB JSON/BIN contents, not just the extension or manifest claims.
+const previews=spawnSync('python3',[path.join(root,'../scripts/check_public_tree.py'),'--scene-previews-only'],{encoding:'utf8'});
+assert.equal(previews.status,0,`Scene preview checks failed: ${previews.error?.message||previews.stderr||previews.stdout}`);
+// A metadata-valid compressed buffer must also decode with the exact decoder
+// shipped to visitors. This does not require a browser or a WebGL context.
+let meshDecoder;
+for(const scene of catalog){
+  const file=path.join(root,'assets/scenes',`${scene.id.toLowerCase()}.glb`);
+  const bytes=fs.readFileSync(file),jsonLength=bytes.readUInt32LE(12);
+  const model=JSON.parse(bytes.subarray(20,20+jsonLength).toString('utf8'));
+  const binStart=28+jsonLength;
+  for(const view of model.bufferViews||[]){
+    const compressed=view.extensions?.EXT_meshopt_compression;
+    if(!compressed)continue;
+    if(!meshDecoder){
+      meshDecoder=(await import('./vendor/scene-three.js')).MeshoptDecoder;
+      assert.ok(meshDecoder?.supported,'The bundled meshopt decoder is unavailable');
+      await meshDecoder.ready;
+    }
+    const source=bytes.subarray(binStart+(compressed.byteOffset||0),binStart+(compressed.byteOffset||0)+compressed.byteLength);
+    const target=new Uint8Array(view.byteLength);
+    assert.doesNotThrow(()=>meshDecoder.decodeGltfBuffer(target,compressed.count,compressed.byteStride,source,compressed.mode,compressed.filter||'NONE'),`${scene.id}: compressed visual buffer cannot be decoded`);
+  }
+}
 for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
-console.log(`Site checks passed: ${catalog.length*4} task configurations, two tracks, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
+console.log(`Site checks passed: ${catalog.length*4} task configurations, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
