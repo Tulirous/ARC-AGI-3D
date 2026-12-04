@@ -8,7 +8,7 @@ These unmodified images are copied from ARC project QA captures dated 2026-11-26
 |---|---|
 | `parcel-station.png` | robot-cameras QA, browser-matrix-final-v3, alohamini2-RF12-en-standard, before-chest.png |
 | `industrial-yard.png` | robot-cameras QA, public-4215-mini2-v1, alohamini2-RF01-zh-standard, before-chest.png |
-| `mini2-cameras.png` | robot-cameras QA, browser-matrix-final-v3, alohamini2-RF12-en-standard, before-full.png |
+| `mini2-cameras.png` (archived; not displayed on the homepage) | robot-cameras QA, browser-matrix-final-v3, alohamini2-RF12-en-standard, before-full.png |
 
 They illustrate archived simulation views, not task completion or physical-robot validation. The webpage uses CSS to fit the two scene images; the image files are unchanged. `mark.svg` is a code-authored project mark created for this release candidate.
 
@@ -45,7 +45,7 @@ Each clip presents ten seconds at 25 frames per second and 1× simulation speed,
 | `actual_planar_displacement_m` | Measured base displacement in the recorded motion |
 | `movie`, `poster` | Public filename, byte count and SHA-256 for each finished asset |
 
-The homepage's `motion/arc-12-scenes-grid.mp4` and matching JPEG poster compose those same twelve recordings into three rows and four columns, ordered RF01–RF12 from left to right, then top to bottom. Each source is scaled to 640×360 without added scene or robot text; the 2560×1080 composite retains the original ten-second duration, 25 fps and 1× playback speed. [`motion/grid-manifest.json`](motion/grid-manifest.json), schema `arc-motion-grid-v1`, binds the ordered source filenames and hashes to the composite files. This layout adds no new simulation trajectory or task-completion evidence.
+The archived `motion/arc-12-scenes-grid.mp4` and matching JPEG poster compose those same twelve recordings into three rows and four columns, ordered RF01–RF12 from left to right, then top to bottom. Each source is scaled to 640×360 without added scene or robot text; the 2560×1080 composite retains the original ten-second duration, 25 fps and 1× playback speed. [`motion/grid-manifest.json`](motion/grid-manifest.json), schema `arc-motion-grid-v1`, binds the ordered source filenames and hashes to the composite files. This layout adds no new simulation trajectory or task-completion evidence. The standalone montage section has been removed from the homepage; these files remain as archived media and source provenance for the hero footage.
 
 The motion directory contains only the twelve MP4/JPEG pairs, the composite MP4/JPEG pair and the two public manifests. Do not copy private `.provenance.json` files, raw frames, `trajectory.json`, `initial.json`, actions, task state or WorldSpec data into it. These media are demonstrations of robot movement, not learned-policy baselines, successful task trajectories, official evaluation results or physical-robot validation.
 

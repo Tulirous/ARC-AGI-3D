@@ -1,5 +1,5 @@
-// The decorative hero autoplays when visible; the full montage keeps native controls.
-const clips=[...document.querySelectorAll('.motion-clip video, #hero-video')];
+// The decorative hero autoplays when visible.
+const clips=[...document.querySelectorAll('#hero-video')];
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const states=new Map(clips.map(video=>[video,{visible:false,userPaused:false,automaticPauses:0}]));
 
@@ -16,7 +16,7 @@ function updatePlayback(video){
     return;
   }
   if(!reducedMotion.matches&&!state.userPaused&&video.paused){
-    video.play().catch(()=>{/* Autoplay may be blocked; the poster and controls remain. */});
+    video.play().catch(()=>{/* Autoplay may be blocked; the poster remains. */});
   }
 }
 

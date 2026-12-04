@@ -4,17 +4,17 @@ const zh = {
   'nav.scenes':'场景','nav.demo':'试玩',
   'demo.title':'亲手试一试。','demo.intro':'用键盘控制 G1，体验真实关卡。','demo.choose':'选择场景','demo.launch':'开始试玩 · 新窗口','demo.help':'电脑键盘：WASD 移动 · Q/E 转向 · F 交互。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'场景预览',
-  'motion.caption':'Mini2 · 运动演示 · 1×',
-  'motion.title':'十二场景动态展示',
-
-  'motion.download':'下载视频','motion.fallback':'浏览器无法播放此视频，可通过下方链接下载。',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'测评','nav.results':'结果','nav.docs':'文档',
   'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'在可交互的三维环境中，测评智能体的理解与执行能力。',
   'hero.guide':'阅读测评指南',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站','overview.title':'观察、理解、行动。','overview.text':'ARC-AGI-3D 测评智能体如何在三维环境中观察、理解抽象目标并执行任务。',
   'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.conditions':'指令条件',
-  'tracks.title':'两种机器人，两套动作空间。','tracks.paper':'论文赛道','tracks.robot':'机器人 SDK 赛道',
-  'tracks.g1':'通过离散移动与 F 交互控制人形机器人。','tracks.mini2':'移动双臂控制，支持关节、夹爪、升降、机器人相机和 XPolicyLab 策略接入。','tracks.interface':'接口','tracks.release':'公开运行包',
+  'actions.title':'两套动作空间。','actions.intro':'从任务级指令，到机器人原生控制。',
+  'actions.high.title':'高层动作空间','actions.high.description':'指定移动距离、转向与观察角度，通过 F 触发上下文交互。',
+  'actions.native.title':'原生控制空间','actions.native.description':'根据相机和本体反馈输出控制目标，可用控制轴、单位和限位由各机器人定义。',
+  'actions.commands':'动作','actions.execution':'执行方式','actions.focus':'侧重点',
+  'actions.high.commands':'移动 · 转向 · 观察 · 交互 · 等待','actions.high.execution':'环境封装的动作原语','actions.high.focus':'目标理解、空间推理与动作顺序',
+  'actions.native.commands':'关节目标 · 底盘速度 · 夹爪与升降（按本体支持）','actions.native.execution':'执行器控制与物理接触','actions.native.focus':'感知、运动协调与物体操作',
 
   'eval.title':'测评你的策略。','eval.intro':'接入策略、本地测评，提交官方复跑。',
   'eval.step1title':'安装运行环境','eval.step1':'安装已发布的 Linux 运行包与配套 SDK。','eval.step2title':'连接你的策略','eval.step2':'通过 XPolicyLab 或 G1/F EVAL 接口连接策略。','eval.step3title':'记录并提交','eval.step3':'提交策略版本、模型访问方式、配置和报告。','eval.step4title':'官方复跑','eval.step4':'维护者复跑策略，发布已验证成绩。',
@@ -31,15 +31,13 @@ if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
 const originals=new Map([...document.querySelectorAll('[data-i18n],[data-i18n-html]')].map(el=>[el,el.innerHTML]));
 const t=(en,cn)=>lang==='zh'?cn:en;
-const statuses={preparing:['Preparing','准备中'],published:['Released','已发布'],ready:['Released','已发布'],blocked:['Acceptance pending','待完成验收'],candidate:['Candidate','候选版']};
-function statusText(status){const p=statuses[status]||['Not released','未发布'];return p[lang==='zh'?1:0];}
 function safeLink(value){if(typeof value!=='string')return null;try{const u=new URL(value,location.href);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function link(label,url,cls='button secondary'){const a=el('a',cls,label);a.href=url;return a;}
 function setLanguage(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
-  const description=t('ARC-AGI-3D studies task execution from abstract goals in interactive 3D environments. Explore 12 scenes, 48 tasks, and the evaluation release.','ARC-AGI-3D 研究交互式三维环境中的抽象目标执行，包含 12 个场景、48 个任务配置与两条机器人测评赛道。');
+  const description=t('ARC-AGI-3D studies task execution from abstract goals in interactive 3D environments. Explore 12 scenes, 48 tasks, and the evaluation release.','ARC-AGI-3D 研究交互式三维环境中的抽象目标执行，包含 12 个场景、48 个任务配置与两套动作空间。');
   document.querySelector('meta[name="description"]').content=description;
   document.querySelector('meta[property="og:title"]').content=document.title;
   document.querySelector('meta[property="og:description"]').content=description;
@@ -50,7 +48,6 @@ function setLanguage(){
   ])document.querySelector(selector).setAttribute('aria-label',t(en,cn));
   document.querySelector('#paper-teaser').alt=t('ARC benchmark teaser from Figure 1 of the paper','论文图 1：ARC 基准概览');
   document.querySelector('.paper-figure img').alt=t('Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores','任务执行与评估流程：理解抽象目标、观察与行动，以及能力指标示例');
-  document.querySelector('.camera-figure img').alt=t('Archived Mini2 interface showing five robot camera views and a scene observer','Mini2 归档界面：五路机器人相机与场景观察镜头');
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
@@ -61,7 +58,7 @@ function renderRelease(){
   const paper=safeLink(release.paper);
   if(paper)heroLinks.append(link(t('Paper','论文'),paper));
   else heroLinks.append(el('span','button resource-pending',t('Paper · soon','论文 · 待发布')));
-  document.getElementById('release-status').textContent=release.status==='published'?t('Public release available','公开版本已发布'):t('Public release in preparation','公开版本准备中');for(const id of ['g1','mini2'])document.getElementById(`${id}-status`).textContent=statusText(release.tracks?.[id]?.status);const links=document.getElementById('resource-links');links.replaceChildren(link(t('Read documentation','阅读文档'),`guide.html?lang=${lang}`,'button primary'));for(const [field,label,cn] of [['repository','SDK repository','SDK 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
+  document.getElementById('release-status').textContent=release.status==='published'?t('Public release available','公开版本已发布'):t('Public release in preparation','公开版本准备中');const links=document.getElementById('resource-links');links.replaceChildren(link(t('Read documentation','阅读文档'),`guide.html?lang=${lang}`,'button primary'));for(const [field,label,cn] of [['repository','SDK repository','SDK 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 function renderPaperResults(){
   const host=document.getElementById('paper-results');host.replaceChildren();
   if(!paperResults){

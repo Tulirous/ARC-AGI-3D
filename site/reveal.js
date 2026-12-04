@@ -1,6 +1,6 @@
 // Reveal once on entry. No scroll interception or animation dependencies.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const selector = '.hero-copy,.hero-figure,.section-heading,.stats,.paper-figure,.paper-highlight,.results-comparison,.finding-panel,.results-detail,.appendix-heading,.appendix-panel,.scene-explorer,.motion-clip,.tracks,.camera-figure,.evaluation-steps,.resource-panel,.paper-section,.demo-card';
+const selector = '.hero-copy,.hero-figure,.section-heading,.stats,.paper-figure,.paper-highlight,.results-comparison,.finding-panel,.results-detail,.appendix-heading,.appendix-panel,.scene-explorer,.action-spaces,.evaluation-steps,.resource-panel,.paper-section,.demo-card';
 const seen = new WeakSet();
 let observer;
 function reveal(node) {

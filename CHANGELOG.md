@@ -1,5 +1,11 @@
 # Changelog
 
+## Action-space overview — 2026-12-04
+
+- Removed the standalone twelve-scene montage section; the task-first hero video remains.
+- Replaced the two-robot introduction and camera screenshot with a bilingual comparison of high-level actions and native robot control. Available controls are defined per robot.
+- Removed the retired UI dependencies while keeping source media and historical evaluation protocols intact.
+
 ## Task-first hero cut — 2026-12-04
 
 - Moved the chair and cart operations to the beginning of the hero video.

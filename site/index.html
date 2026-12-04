@@ -77,14 +77,29 @@
         <div class="scene-foot"><span id="scene-help">Drag to rotate · Right-drag to pan · Scroll to zoom</span><span data-i18n="explore.preview">Scene preview</span></div>
       </div>
     </section>
-    <section id="motion" class="section-width section-space motion-section" aria-labelledby="motion-title">
-      <div class="section-heading"><h2 id="motion-title" data-i18n="motion.title">Twelve scenes in motion.</h2></div>
-      <figure class="motion-clip">
-        <video id="motion-video" width="2560" height="1080" controls muted loop playsinline preload="none" src="assets/motion/arc-12-scenes-grid.mp4" poster="assets/motion/arc-12-scenes-grid.jpg" aria-labelledby="motion-title" aria-describedby="motion-caption"><span data-i18n="motion.fallback">Your browser cannot play this video. Download it below.</span></video>
-        <figcaption id="motion-caption"><span data-i18n="motion.caption">Mini2 · Motion demo · 1×</span><a href="assets/motion/arc-12-scenes-grid.mp4" download data-i18n="motion.download">Download video</a></figcaption>
-      </figure>
-    </section>
-    <section class="soft-section" id="robots"><div class="section-width section-space"><div class="section-heading"><div><h2 data-i18n="tracks.title">Two robots. Two action spaces.</h2></div></div><div class="tracks"><article><div class="track-title"><h3>G1 / F</h3><span data-i18n="tracks.paper">Paper track</span></div><p data-i18n="tracks.g1">Humanoid control through discrete movement and F interaction.</p><dl><div><dt data-i18n="tracks.interface">Interface</dt><dd>EVAL / legacy F</dd></div><div><dt data-i18n="tracks.release">Public runtime</dt><dd id="g1-status">Preparing</dd></div></dl></article><article><div class="track-title"><h3>AlohaMini2</h3><span data-i18n="tracks.robot">Robot SDK track</span></div><p data-i18n="tracks.mini2">Mobile dual-arm control through joints, grippers and lift, with robot cameras and XPolicyLab policy support.</p><dl><div><dt data-i18n="tracks.interface">Interface</dt><dd>ARC SDK / XPolicyLab</dd></div><div><dt data-i18n="tracks.release">Public runtime</dt><dd id="mini2-status">Preparing</dd></div></dl></article></div><figure class="camera-figure"><img src="assets/mini2-cameras.png" width="1500" height="1000" loading="lazy" alt="Archived Mini2 interface showing five robot camera views and a scene observer"></figure></div></section>
+    <section class="soft-section" id="action-spaces" aria-labelledby="actions-title"><div class="section-width section-space">
+      <div class="section-heading"><h2 id="actions-title" data-i18n="actions.title">Two action spaces.</h2><p data-i18n="actions.intro">From task-level commands to native robot control.</p></div>
+      <div class="action-spaces">
+        <article aria-labelledby="high-level-title">
+          <div class="action-space-title"><h3 id="high-level-title" data-i18n="actions.high.title">High-level actions</h3></div>
+          <p data-i18n="actions.high.description">Specify movement distances, turns and viewpoint adjustments, then trigger contextual interactions with F.</p>
+          <dl>
+            <div><dt data-i18n="actions.commands">Commands</dt><dd data-i18n="actions.high.commands">Move · Turn · Look · Interact · Wait</dd></div>
+            <div><dt data-i18n="actions.execution">Execution</dt><dd data-i18n="actions.high.execution">Environment-defined action primitives</dd></div>
+            <div><dt data-i18n="actions.focus">Focus</dt><dd data-i18n="actions.high.focus">Goal interpretation, spatial reasoning and action sequencing</dd></div>
+          </dl>
+        </article>
+        <article aria-labelledby="native-title">
+          <div class="action-space-title"><h3 id="native-title" data-i18n="actions.native.title">Native robot control</h3></div>
+          <p data-i18n="actions.native.description">Use camera and proprioceptive feedback to command the robot. Available controls, units and limits are defined per robot.</p>
+          <dl>
+            <div><dt data-i18n="actions.commands">Commands</dt><dd data-i18n="actions.native.commands">Joint targets · Base velocity · Grippers and lift where supported</dd></div>
+            <div><dt data-i18n="actions.execution">Execution</dt><dd data-i18n="actions.native.execution">Actuator control and physical contact</dd></div>
+            <div><dt data-i18n="actions.focus">Focus</dt><dd data-i18n="actions.native.focus">Perception, motion coordination and object manipulation</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div></section>
     <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title"><div class="section-heading"><div><h2 id="evaluate-title" data-i18n="eval.title">Evaluate your policy.</h2></div><p data-i18n="eval.intro">Connect your policy, evaluate locally and submit for an official rerun.</p></div>
       <ol class="evaluation-steps"><li><h3 data-i18n="eval.step1title">Set up the runtime</h3><p data-i18n="eval.step1">Install a released Linux runtime and matching SDK.</p></li><li><h3 data-i18n="eval.step2title">Connect your policy</h3><p data-i18n="eval.step2">Connect through XPolicyLab or the G1/F EVAL interface.</p></li><li><h3 data-i18n="eval.step3title">Record and submit</h3><p data-i18n="eval.step3">Submit the exact policy version, model access, configuration and report.</p></li><li><h3 data-i18n="eval.step4title">Official rerun</h3><p data-i18n="eval.step4">Maintainers rerun the policy and publish verified results.</p></li></ol>
       <div class="resource-panel"><div><h3 data-i18n="resources.title">Evaluation guide</h3></div><div id="resource-links" class="resource-links"><a class="button primary" href="guide.html" data-i18n="resources.docs">Read documentation</a></div></div>
