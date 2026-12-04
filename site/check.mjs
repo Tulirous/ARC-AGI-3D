@@ -98,9 +98,6 @@ for(const [file,source] of pages){
   }
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
-const teaserImage=attributes(homepage.match(/<img\b[^>]*\bid="paper-teaser"[^>]*>/)?.[0]||'');
-assert.equal(teaserImage.src,`assets/paper/${teaser.file}`);
-assert.deepEqual([Number(teaserImage.width),Number(teaserImage.height)],teaser.size,'Reserve the true teaser aspect ratio before lazy loading');
 for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','paper-appendix','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
 assert.ok(!homeIds.has('hero-motion-toggle'),'The requested decorative background has no pause button');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);

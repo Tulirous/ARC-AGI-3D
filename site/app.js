@@ -46,7 +46,6 @@ function setLanguage(){
     ['.board-tabs','Leaderboard track','排行榜赛道'],
     ['.result-metrics','Completion metric','完成率统计口径']
   ])document.querySelector(selector).setAttribute('aria-label',t(en,cn));
-  document.querySelector('#paper-teaser').alt=t('ARC benchmark teaser from Figure 1 of the paper','论文图 1：ARC 基准概览');
   document.querySelector('.paper-figure img').alt=t('Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores','任务执行与评估流程：理解抽象目标、观察与行动，以及能力指标示例');
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
