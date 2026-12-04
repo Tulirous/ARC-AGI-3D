@@ -2,13 +2,13 @@
 
 **在三维仿真环境中评测从抽象目标到任务执行的能力**
 
-[English](README.md) · [快速开始](docs/quickstart.md) · [评测协议](docs/protocol.md) · [正式提交](docs/submissions.md) · [发布状态](docs/release-status.md)
+[项目主页](https://tulirous.github.io/ARC-AGI-3D/?lang=zh) · [English](README.md) · [快速开始](docs/quickstart.md) · [评测协议](docs/protocol.md) · [正式提交](docs/submissions.md) · [发布状态](docs/release-status.md)
 
 ARC-AGI-3D 研究智能体如何理解目标、观察环境、操作物体并完成多步骤任务。基准包含 12 个场景 × 4 个难度，共 48 个任务配置；配合 Standard / Abstract 两种描述条件，共 96 个独立条件任务。
 
 此仓库提供公开 Python 客户端、评测工具、策略示例、XPolicyLab 适配器及项目主页。关卡实现源码不在公开仓库中，环境将以独立的固定版本运行包分发。
 
-> **当前为发布准备阶段。** SDK 与主页属于候选发布材料，完整闭源运行包、干净机器安装验收及 Mini2 全部 48 个任务通关验收尚未获得认证。当前仓库没有正式运行包下载、arXiv 编号或官方排行榜成绩。请先查看[发布状态](docs/release-status.md)。
+> **测评版本仍在发布准备阶段。** 中英项目主页已公开，SDK 仍为候选版本。完整闭源运行包、干净机器安装验收及 Mini2 全部 48 个任务通关验收尚未获得认证。当前仓库没有正式运行包下载、arXiv 编号或官方排行榜成绩。请先查看[发布状态](docs/release-status.md)。
 
 ## 两条独立赛道
 

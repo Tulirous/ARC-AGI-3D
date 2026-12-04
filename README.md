@@ -2,13 +2,13 @@
 
 **Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments**
 
-[中文](README.zh-CN.md) · [Getting started](docs/quickstart.md) · [Evaluation protocol](docs/protocol.md) · [Official submissions](docs/submissions.md) · [Release status](docs/release-status.md)
+[Project website](https://tulirous.github.io/ARC-AGI-3D/) · [中文](README.zh-CN.md) · [Getting started](docs/quickstart.md) · [Evaluation protocol](docs/protocol.md) · [Official submissions](docs/submissions.md) · [Release status](docs/release-status.md)
 
 ARC-AGI-3D studies how agents interpret goals, observe a 3D world, interact with objects and complete multi-step tasks. The benchmark contains 12 scenes × 4 difficulty levels, paired with Standard and Abstract descriptions: 48 task configurations and 96 independent condition tasks.
 
 This repository contains the public Python client, evaluation utilities, policy examples, XPolicyLab adapter and project website. Scene implementation source is not distributed here. The environment is intended to be supplied as a separate, versioned runtime.
 
-> **Release status: preparation.** The SDK and site are candidate release materials. The full closed-source runtime, clean-machine acceptance and Mini2 48-task completion gate have not been certified. There is no released runtime download, arXiv identifier or official leaderboard score in this checkout. See [release status](docs/release-status.md) before attempting an evaluation.
+> **Benchmark release status: preparation.** The bilingual project website is public; the SDK remains a candidate release. The full closed-source runtime, clean-machine acceptance and Mini2 48-task completion gate have not been certified. There is no released runtime download, arXiv identifier or official leaderboard score in this checkout. See [release status](docs/release-status.md) before attempting an evaluation.
 
 ## Two separate tracks
 

@@ -1,6 +1,8 @@
 # Public release status
 
-Status recorded on **2026-12-02**: **preparation / not a certified full benchmark release**.
+Status recorded on **2026-12-04**: **website published; benchmark preparation / not a certified full benchmark release**.
+
+The bilingual [project website](https://tulirous.github.io/ARC-AGI-3D/) is now hosted on GitHub Pages. Its publication does not change the runtime and protocol acceptance requirements below.
 
 The public SDK and project website can be published while private runtime acceptance continues. A GitHub repository, public website or successful unit test does not imply that the runtime has been distributed or that all robot tasks are solved.
 
