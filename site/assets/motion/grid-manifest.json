@@ -16,7 +16,7 @@
     "order": "row-major",
     "cell_width": 640,
     "cell_height": 360,
-    "labels": "scene-id"
+    "labels": "none"
   },
   "sources": [
     {
@@ -118,12 +118,12 @@
   ],
   "movie": {
     "file": "arc-12-scenes-grid.mp4",
-    "sha256": "b07da37241a9ff5749a0a32bbf0d08b8203d14ba3a0e8c78102fc0ba832fdff7",
-    "bytes": 1533351
+    "sha256": "f7d65e5b2d63b284be8120ed635573be59034ffdc06487a996df13296ecec3da",
+    "bytes": 1510425
   },
   "poster": {
     "file": "arc-12-scenes-grid.jpg",
-    "sha256": "5414590bcf271c10d199fab8709c9b7a1c118fb329e79ff169fbd69843345318",
-    "bytes": 402729
+    "sha256": "f99558756ef1af39a54a81f3df207599774bc3a7b681d0ddca5dda45be1e7dff",
+    "bytes": 389809
   }
 }

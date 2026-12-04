@@ -1,5 +1,11 @@
 # Changelog
 
+## Task-operation footage without text overlays — 2026-12-04
+
+- Removed added scene IDs and robot names from the hero footage and twelve-scene composite.
+- Extended the hero with G1/F chair grip, movement and release, plus Mini2 contact pushing a cart. These are scripted simulation operations, not full-task completions or model-policy results.
+- Kept the previous labeled renders and task-operation evidence in the private production archive.
+
 ## Multi-robot hero and appendix experiments — 2026-12-03
 
 - Recut the hero background to include G1 and the three mobile Quanta embodiments alongside Mini2 scene footage. Removed its pause button; visibility and reduced-motion playback handling remain.

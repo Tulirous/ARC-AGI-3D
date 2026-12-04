@@ -2,14 +2,15 @@
   "schema": "arc-hero-motion-v1",
   "width": 1280,
   "height": 720,
-  "duration_seconds": 30,
+  "duration_seconds": 50,
   "fps": 25,
-  "encoded_frames": 750,
+  "encoded_frames": 1250,
   "speed": 1,
   "audio": false,
   "codec": "H.264",
   "pixel_format": "yuv420p",
-  "scope": "SDK-commanded simulation motion; no task completion, WALL policy inference or real-hardware claim. Original scene/robot visuals; G1 and Quanta rendered offline with different lighting.",
+  "labels": false,
+  "scope": "Scripted simulation motion and partial task operations: legacy G1/F chair grip-move-release and Mini2 SDK cart contact pushing. No full task completion, model-policy inference or real-hardware claim. Original visuals; G1 and Quanta rendered offline with different lighting.",
   "robots": [
     "g1",
     "quanta_x1",
@@ -25,7 +26,7 @@
       "scene": "RF01",
       "label": "Unitree G1",
       "source_start_seconds": 1,
-      "source_sha256": "f21af7d0b074e6ee40473f7e5d23925c96b6a76499bc73033878cfc58f7b94cf"
+      "source_sha256": "51bb16ceb5161c6855c1eb0b80426022293046ee182ee1464362f991ba1498f8"
     },
     {
       "start_seconds": 6,
@@ -34,7 +35,7 @@
       "scene": "RF02",
       "label": "Quanta X1 Pro",
       "source_start_seconds": 1,
-      "source_sha256": "c4fcdec5aaff8e62a6f8f8983ae3401dc4bebe55afb3160f93771bf72cf908ca"
+      "source_sha256": "9dd9a735e44ad35abeb45c093427d90f2fbdf1c908abb1aa8b41cb62fd40b737"
     },
     {
       "start_seconds": 12,
@@ -43,7 +44,7 @@
       "scene": "RF07",
       "label": "Quanta X2 Lite",
       "source_start_seconds": 1,
-      "source_sha256": "8c46bf998bb0c9b0db43c6d6570ca5a3fbc4e0adf891eda37bf98d4f5101623c"
+      "source_sha256": "356dbe8a33eaba50cc5b95151dbd87318ef5c2888d4c861d6722e529fb746808"
     },
     {
       "start_seconds": 18,
@@ -52,7 +53,7 @@
       "scene": "RF12",
       "label": "Quanta X2 Pro",
       "source_start_seconds": 1,
-      "source_sha256": "12ab4f651e9f54f7363d51b48452229316b35b368ac08adabef811ca669c6bfe"
+      "source_sha256": "941ae0009aba5591d8443e60f6f8005cd3b85e11b393490a87aa570a654519d8"
     },
     {
       "start_seconds": 24,
@@ -66,7 +67,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "61c3a5c58cdaec42e4710053cb5e5d571c910ef6e14b024ba64ab986b3821d86",
+      "source_sha256": "c4970d970ab894268fd4424f473c584e5515db6a052850cfdd396747cc029a06",
       "sources": [
         {
           "scene": "RF01",
@@ -98,7 +99,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "3f793e07dbbd3fcc14b43b41bbd7476dae6ab6199ed9436440d36325c536844d",
+      "source_sha256": "1be9671feb4f6854204dacac7b65cf7e6ee5206137cd37d610ac64eaf7a57ae3",
       "sources": [
         {
           "scene": "RF05",
@@ -130,7 +131,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "6802ab7edaa2f6caf492ebd53dca936ff932df8cb16f74fe81d3cf1abd2730bc",
+      "source_sha256": "20853b66b9cf892535d25c6cddcd4137aed3fa42fb8976884de3bd7a3e5c0845",
       "sources": [
         {
           "scene": "RF09",
@@ -149,16 +150,42 @@
           "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662"
         }
       ]
+    },
+    {
+      "start_seconds": 30,
+      "duration_seconds": 16,
+      "robot": "g1",
+      "scene": "RF02",
+      "label": "G1/F chair operation",
+      "source_start_seconds": 9.24,
+      "source_sha256": "8ac89d35d3dc3e468e2fd724fa0cf79d34dc969aad851c23dc1786c9b3a653dc",
+      "kind": "task_operation",
+      "protocol": "G1/F",
+      "operation": "chair_grip_move_release",
+      "full_task_completion": false
+    },
+    {
+      "start_seconds": 46,
+      "duration_seconds": 4,
+      "robot": "alohamini2",
+      "scene": "RF11",
+      "label": "Mini2 cart contact operation",
+      "source_start_seconds": 4.4,
+      "source_sha256": "7c0e450474bb88dd7a4f72c2ef13a1f56d39e51bbcbe4055e65e5bd13d25d5f1",
+      "kind": "task_operation",
+      "protocol": "Mini2 SDK",
+      "operation": "contact_push_cart",
+      "full_task_completion": false
     }
   ],
   "movie": {
     "file": "arc-robots-hero.mp4",
-    "sha256": "196b193d9b596ef321a5f265827c535142cdbc705ebc41ec7c4bc7408b4faadb",
-    "bytes": 1440067
+    "sha256": "930d07d65980f1e1697a0444847ab682b8e3aa426fd261fbe73f2c260da33c27",
+    "bytes": 2236056
   },
   "poster": {
     "file": "arc-robots-hero.jpg",
-    "sha256": "6ef47c3ae61caf88886bb2e3cc7b925a1f27ebe6bea992757f0e314bae6a08aa",
-    "bytes": 138060
+    "sha256": "96523b5bde218f1bf3777fb714c8b96d88408a82129dc70224430d2f4c3f236c",
+    "bytes": 134657
   }
 }
