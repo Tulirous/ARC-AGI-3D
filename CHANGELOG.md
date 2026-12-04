@@ -1,5 +1,11 @@
 # Changelog
 
+## Task-first hero cut — 2026-12-04
+
+- Moved the chair and cart operations to the beginning of the hero video.
+- Extended each four-screen scene montage from two to six seconds of continuous footage at the original speed; the full video is now 62 seconds.
+- Updated the opening poster and preserved the previous 50-second cut in the private archive.
+
 ## Task-operation footage without text overlays — 2026-12-04
 
 - Removed added scene IDs and robot names from the hero footage and twelve-scene composite.

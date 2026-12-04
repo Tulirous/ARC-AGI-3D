@@ -2,9 +2,9 @@
   "schema": "arc-hero-motion-v1",
   "width": 1280,
   "height": 720,
-  "duration_seconds": 50,
+  "duration_seconds": 62,
   "fps": 25,
-  "encoded_frames": 1250,
+  "encoded_frames": 1550,
   "speed": 1,
   "audio": false,
   "codec": "H.264",
@@ -21,6 +21,32 @@
   "segments": [
     {
       "start_seconds": 0,
+      "duration_seconds": 16,
+      "robot": "g1",
+      "scene": "RF02",
+      "label": "G1/F chair operation",
+      "source_start_seconds": 9.24,
+      "source_sha256": "8ac89d35d3dc3e468e2fd724fa0cf79d34dc969aad851c23dc1786c9b3a653dc",
+      "kind": "task_operation",
+      "protocol": "G1/F",
+      "operation": "chair_grip_move_release",
+      "full_task_completion": false
+    },
+    {
+      "start_seconds": 16,
+      "duration_seconds": 4,
+      "robot": "alohamini2",
+      "scene": "RF11",
+      "label": "Mini2 cart contact operation",
+      "source_start_seconds": 4.4,
+      "source_sha256": "7c0e450474bb88dd7a4f72c2ef13a1f56d39e51bbcbe4055e65e5bd13d25d5f1",
+      "kind": "task_operation",
+      "protocol": "Mini2 SDK",
+      "operation": "contact_push_cart",
+      "full_task_completion": false
+    },
+    {
+      "start_seconds": 20,
       "duration_seconds": 6,
       "robot": "g1",
       "scene": "RF01",
@@ -29,7 +55,7 @@
       "source_sha256": "51bb16ceb5161c6855c1eb0b80426022293046ee182ee1464362f991ba1498f8"
     },
     {
-      "start_seconds": 6,
+      "start_seconds": 26,
       "duration_seconds": 6,
       "robot": "quanta_x1",
       "scene": "RF02",
@@ -38,7 +64,7 @@
       "source_sha256": "9dd9a735e44ad35abeb45c093427d90f2fbdf1c908abb1aa8b41cb62fd40b737"
     },
     {
-      "start_seconds": 12,
+      "start_seconds": 32,
       "duration_seconds": 6,
       "robot": "quanta_x2_lite",
       "scene": "RF07",
@@ -47,7 +73,7 @@
       "source_sha256": "356dbe8a33eaba50cc5b95151dbd87318ef5c2888d4c861d6722e529fb746808"
     },
     {
-      "start_seconds": 18,
+      "start_seconds": 38,
       "duration_seconds": 6,
       "robot": "quanta_x2_pro",
       "scene": "RF12",
@@ -56,8 +82,8 @@
       "source_sha256": "941ae0009aba5591d8443e60f6f8005cd3b85e11b393490a87aa570a654519d8"
     },
     {
-      "start_seconds": 24,
-      "duration_seconds": 2,
+      "start_seconds": 44,
+      "duration_seconds": 6,
       "robot": "alohamini2",
       "scenes": [
         "RF01",
@@ -67,7 +93,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "c4970d970ab894268fd4424f473c584e5515db6a052850cfdd396747cc029a06",
+      "source_sha256": "d32933d41380d1420a29dfcead114636e976764f471304ffeafe11f61c9f493b",
       "sources": [
         {
           "scene": "RF01",
@@ -88,8 +114,8 @@
       ]
     },
     {
-      "start_seconds": 26,
-      "duration_seconds": 2,
+      "start_seconds": 50,
+      "duration_seconds": 6,
       "robot": "alohamini2",
       "scenes": [
         "RF05",
@@ -99,7 +125,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "1be9671feb4f6854204dacac7b65cf7e6ee5206137cd37d610ac64eaf7a57ae3",
+      "source_sha256": "ce423abc7bba0048cdf2fd87db844b66fc57a1cb00c14fce318402eb38a56686",
       "sources": [
         {
           "scene": "RF05",
@@ -120,8 +146,8 @@
       ]
     },
     {
-      "start_seconds": 28,
-      "duration_seconds": 2,
+      "start_seconds": 56,
+      "duration_seconds": 6,
       "robot": "alohamini2",
       "scenes": [
         "RF09",
@@ -131,7 +157,7 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "20853b66b9cf892535d25c6cddcd4137aed3fa42fb8976884de3bd7a3e5c0845",
+      "source_sha256": "c7915b6d4b280e0b3edbceca4e8683fcffdf4ba0e5547000513462f50ba3a601",
       "sources": [
         {
           "scene": "RF09",
@@ -150,42 +176,16 @@
           "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662"
         }
       ]
-    },
-    {
-      "start_seconds": 30,
-      "duration_seconds": 16,
-      "robot": "g1",
-      "scene": "RF02",
-      "label": "G1/F chair operation",
-      "source_start_seconds": 9.24,
-      "source_sha256": "8ac89d35d3dc3e468e2fd724fa0cf79d34dc969aad851c23dc1786c9b3a653dc",
-      "kind": "task_operation",
-      "protocol": "G1/F",
-      "operation": "chair_grip_move_release",
-      "full_task_completion": false
-    },
-    {
-      "start_seconds": 46,
-      "duration_seconds": 4,
-      "robot": "alohamini2",
-      "scene": "RF11",
-      "label": "Mini2 cart contact operation",
-      "source_start_seconds": 4.4,
-      "source_sha256": "7c0e450474bb88dd7a4f72c2ef13a1f56d39e51bbcbe4055e65e5bd13d25d5f1",
-      "kind": "task_operation",
-      "protocol": "Mini2 SDK",
-      "operation": "contact_push_cart",
-      "full_task_completion": false
     }
   ],
   "movie": {
     "file": "arc-robots-hero.mp4",
-    "sha256": "930d07d65980f1e1697a0444847ab682b8e3aa426fd261fbe73f2c260da33c27",
-    "bytes": 2236056
+    "sha256": "5cb8e127192a3e1b776b38b8cfddc331084e70a7c974f6338fd4d37e8c542940",
+    "bytes": 2443964
   },
   "poster": {
     "file": "arc-robots-hero.jpg",
-    "sha256": "96523b5bde218f1bf3777fb714c8b96d88408a82129dc70224430d2f4c3f236c",
-    "bytes": 134657
+    "sha256": "baefa4bd008a2b7f5391b44a91a8c92bbf968205deaeabdb569e777193ffd028",
+    "bytes": 108567
   }
 }

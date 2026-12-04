@@ -322,20 +322,20 @@ const heroRoot=path.join(root,'assets/hero-motion');
 const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
 exactKeys(hero,['schema','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
 assert.equal(hero.schema,'arc-hero-motion-v1');
-for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:50,fps:25,encoded_frames:1250,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
+for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:62,fps:25,encoded_frames:1550,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
 assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
 assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
 assert.ok(Array.isArray(hero.segments));assert.equal(hero.segments.length,9);
 let heroDuration=0;const miniScenes=[];
 for(const [index,segment] of hero.segments.entries()){
-  const isGrid=index>=4&&index<7,isTask=index>=7;
+  const isGrid=index>=6,isTask=index<2,motionIndex=index-2,gridIndex=index-6;
   exactKeys(segment,['start_seconds','duration_seconds','robot',...(isGrid?['scenes','sources']:['scene']),'label','source_start_seconds','source_sha256',...(isTask?['kind','protocol','operation','full_task_completion']:[])],`hero segment ${index}`);
-  assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isTask?(index===7?16:4):(isGrid?2:6));heroDuration+=segment.duration_seconds;
-  assert.equal(segment.robot,isTask?(index===7?'g1':'alohamini2'):(isGrid?'alohamini2':hero.robots[index]));
+  assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isTask?(index===0?16:4):6);heroDuration+=segment.duration_seconds;
+  assert.equal(segment.robot,isTask?(index===0?'g1':'alohamini2'):(isGrid?'alohamini2':hero.robots[motionIndex]));
   assert.ok(typeof segment.label==='string'&&segment.label.length>0);
-  assert.equal(segment.source_start_seconds,isTask?(index===7?9.24:4.4):1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
+  assert.equal(segment.source_start_seconds,isTask?(index===0?9.24:4.4):1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
   if(isGrid){
-    assert.deepEqual(segment.scenes,catalog.slice((index-4)*4,(index-3)*4).map(row=>row.id));
+    assert.deepEqual(segment.scenes,catalog.slice(gridIndex*4,(gridIndex+1)*4).map(row=>row.id));
     assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
     for(const [position,source] of segment.sources.entries()){
       exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
@@ -343,9 +343,9 @@ for(const [index,segment] of hero.segments.entries()){
     }
   }else if(isTask){
     assert.equal(segment.kind,'task_operation');assert.equal(segment.full_task_completion,false);
-    assert.equal(segment.scene,index===7?'RF02':'RF11');assert.equal(segment.protocol,index===7?'G1/F':'Mini2 SDK');
-    assert.equal(segment.operation,index===7?'chair_grip_move_release':'contact_push_cart');
-  }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][index]);
+    assert.equal(segment.scene,index===0?'RF02':'RF11');assert.equal(segment.protocol,index===0?'G1/F':'Mini2 SDK');
+    assert.equal(segment.operation,index===0?'chair_grip_move_release':'contact_push_cart');
+  }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][motionIndex]);
 }
 assert.equal(heroDuration,hero.duration_seconds);assert.deepEqual(miniScenes,catalog.map(scene=>scene.id));
 for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
