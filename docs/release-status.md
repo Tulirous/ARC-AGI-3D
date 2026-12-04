@@ -2,7 +2,7 @@
 
 Status recorded on **2026-12-02**: **preparation / not a certified full benchmark release**.
 
-The public SDK and website are being assembled alongside the private runtime work. A GitHub repository, preview website or successful unit test does not imply that the runtime has been distributed or that all robot tasks are solved.
+The public SDK and project website can be published while private runtime acceptance continues. A GitHub repository, public website or successful unit test does not imply that the runtime has been distributed or that all robot tasks are solved.
 
 ## Required release evidence
 
@@ -26,8 +26,8 @@ The static site reads `site/release.json`. Keep unreleased links `null`; the sit
 
 Historical paper figures and tables are available as preview content, with provenance and separate scoring denominators. They are independent of the release certification state. English and Chinese versions of the homepage and guide use `?lang=en` and `?lang=zh`; switching languages updates the URL and preserves the selected language across page navigation and refresh.
 
-Do not change `status` to `published` or set a track to `published` just to make the deployment workflow pass. A published state must be backed by the acceptance evidence above. The included Pages workflow is manually dispatched and requires published metadata; SDK/site preparation can continue without deploying it.
+Do not change `status` to `published` or set a track to `published` just to publish the website. A published benchmark state must be backed by the acceptance evidence above. The manually dispatched Pages workflow checks the public repository boundary and static website, so the project homepage can be published independently with truthful preparation statuses and unavailable links hidden. `node site/check.mjs --release` retains the separate full benchmark publication checks.
 
 ## 中文要点
 
-当前不是完整正式发行。源码闭源打包、干净机器验证、G1 行为一致性、Mini2 48 任务与双描述的完整验收、官方复跑和分发许可均是发布门槛。`site/release.json` 只记录有证据支持的状态；未发布链接保持 `null`，不能为了部署通过而改成已发布。
+当前不是完整正式发行。主页可先独立公开，源码闭源打包、干净机器验证、G1 行为一致性、Mini2 48 任务与双描述的完整验收、官方复跑和分发许可仍是完整发行门槛。`site/release.json` 只记录有证据支持的状态；未发布链接保持 `null`，不能为了部署主页而改成已发布。

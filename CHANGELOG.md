@@ -1,5 +1,10 @@
 # Changelog
 
+## Independent homepage publication — 2026-12-04
+
+- Allow the project website to be published after public-boundary and site checks while retaining the separate full-benchmark release gate.
+- Keep runtime and paper availability truthful; distinguish benchmark preparation from website publication.
+
 ## Native evaluation flow — 2026-12-04
 
 - Replaced the paper pipeline image with a responsive, bilingual episode flow: goal, initial plan, observation/action loop, and outcome scoring.

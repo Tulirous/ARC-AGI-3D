@@ -36,7 +36,7 @@ function language() {
     ? text('Exit full screen', '退出全屏') : text('Full screen', '全屏');
   if (renderer) renderer.domElement.ariaLabel = `${choice.selectedOptions[0]?.textContent}. ${text('3D scene. Drag to orbit. Arrow keys pan; plus and minus zoom; Home resets.', '三维场景。拖动旋转，方向键平移，加减键缩放，Home 重置。')}`;
   if (busy) message.textContent = text('Loading scene…', '正在加载场景…');
-  else if (error) message.textContent = text('3D preview unavailable. Try again or watch the video below.', '三维预览暂不可用，可重试或观看下方视频。');
+  else if (error) message.textContent = text('3D preview unavailable. Please try again.', '三维预览暂不可用，请重试。');
 }
 new MutationObserver(language).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 language();
