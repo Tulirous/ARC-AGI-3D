@@ -9,6 +9,15 @@ const zh = {
   'hero.guide':'阅读测评指南',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站','overview.title':'观察、理解、行动。','overview.text':'ARC-AGI-3D 测评智能体如何在三维环境中观察、理解抽象目标并执行任务。',
   'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.conditions':'指令条件',
+  'flow.title':'论文评测流程。',
+  'flow.goal.title':'接收目标','flow.goal.text':'从具体或抽象的任务指令与初始场景出发。',
+  'flow.plan.title':'首轮规划','flow.plan.text':'在首轮输出中说明所需步骤，自主决定如何推进任务。',
+  'flow.loop.title':'观察与行动','flow.loop.text':'获取信息、执行动作，再次观察，根据场景变化持续调整。','flow.loop.repeat':'在回合中持续循环',
+  'flow.score.title':'记录与评分','flow.score.text':'记录任务完成状态、终止原因和过程轨迹，再计算过程诊断指标。',
+  'flow.metrics':'过程诊断指标',
+  'flow.t.title':'任务进度','flow.t.text':'完成时为 100；否则根据过程进度计分。',
+  'flow.u.title':'首轮步骤覆盖','flow.u.text':'首轮输出提及的参考必要步骤比例。',
+  'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
   'actions.title':'两套动作空间。','actions.intro':'从任务级指令，到机器人原生控制。',
   'actions.high.title':'高层动作空间','actions.high.description':'指定移动距离、转向与观察角度，通过 F 触发上下文交互。',
   'actions.native.title':'原生控制空间','actions.native.description':'根据相机和本体反馈输出控制目标，可用控制轴、单位和限位由各机器人定义。',
@@ -46,7 +55,6 @@ function setLanguage(){
     ['.board-tabs','Leaderboard track','排行榜赛道'],
     ['.result-metrics','Completion metric','完成率统计口径']
   ])document.querySelector(selector).setAttribute('aria-label',t(en,cn));
-  document.querySelector('.paper-figure img').alt=t('Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores','任务执行与评估流程：理解抽象目标、观察与行动，以及能力指标示例');
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){

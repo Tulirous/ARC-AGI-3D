@@ -1,5 +1,10 @@
 # Changelog
 
+## Native evaluation flow — 2026-12-04
+
+- Replaced the paper pipeline image with a responsive, bilingual episode flow: goal, initial plan, observation/action loop, and outcome scoring.
+- Summarized the paper’s T/U/C metrics in native text styled consistently with the homepage.
+
 ## Action-space overview — 2026-12-04
 
 - Removed the standalone twelve-scene montage section and the paper teaser below the hero; the task-first hero video remains.

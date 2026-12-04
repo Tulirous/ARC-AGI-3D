@@ -33,7 +33,21 @@
     <section id="benchmark" class="section-width section-space overview" aria-labelledby="overview-title">
       <div class="section-heading"><h2 id="overview-title" data-i18n="overview.title">Observe, interpret, act.</h2><p data-i18n="overview.text">ARC-AGI-3D benchmarks how agents observe, interpret abstract goals and act in interactive 3D environments.</p></div>
       <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.conditions">instruction conditions</span></div></div>
-      <figure class="paper-figure"><a href="assets/paper/task-pipeline.png" target="_blank" rel="noopener"><img src="assets/paper/task-pipeline.png" width="1585" height="636" loading="lazy" alt="Task execution and evaluation pipeline: interpreting an abstract goal, observing and acting, and measuring capability scores"></a></figure>
+      <div class="benchmark-flow" aria-labelledby="flow-title">
+        <h3 id="flow-title" data-i18n="flow.title">Paper evaluation flow.</h3>
+        <ol class="flow-steps">
+          <li><span class="flow-step-number" aria-hidden="true">01</span><h4 data-i18n="flow.goal.title">Receive the goal</h4><p data-i18n="flow.goal.text">Start from a concrete or abstract instruction and the initial scene.</p></li>
+          <li><span class="flow-step-number" aria-hidden="true">02</span><h4 data-i18n="flow.plan.title">Make an initial plan</h4><p data-i18n="flow.plan.text">State the necessary steps in the first response, then choose how to proceed.</p></li>
+          <li class="flow-loop"><span class="flow-step-number" aria-hidden="true">03</span><h4 data-i18n="flow.loop.title">Observe and act</h4><p data-i18n="flow.loop.text">Gather information, execute an action and observe again. Adapt as the scene changes.</p><span class="flow-loop-label" data-i18n="flow.loop.repeat">Repeat throughout the episode</span></li>
+          <li><span class="flow-step-number" aria-hidden="true">04</span><h4 data-i18n="flow.score.title">Record and score</h4><p data-i18n="flow.score.text">Record task completion, termination reasons and the execution trace, then compute process diagnostics.</p></li>
+        </ol>
+        <div class="flow-metric-heading" data-i18n="flow.metrics">Process diagnostics</div>
+        <dl class="flow-metrics">
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">T</span><span data-i18n="flow.t.title">Task progress</span></dt><dd data-i18n="flow.t.text">100 for completion; otherwise, scored by process progress.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">U</span><span data-i18n="flow.u.title">First-response coverage</span></dt><dd data-i18n="flow.u.text">The share of reference steps stated in the first response.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">C</span><span data-i18n="flow.c.title">View-time consistency</span></dt><dd data-i18n="flow.c.text">The share of valid game time spent on task-relevant cameras.</dd></div>
+        </dl>
+      </div>
     </section>
     <section id="leaderboard" class="results-section"><div class="section-width section-space">
       <div class="section-heading"><h2 data-i18n="results.title">Benchmark results.</h2><p data-i18n="results.intro">Ten model and harness configurations, evaluated on the frozen G1/F benchmark.</p></div>

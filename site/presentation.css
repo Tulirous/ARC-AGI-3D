@@ -34,3 +34,21 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 
 .action-spaces{margin-bottom:0}.action-spaces dl{font-size:16px;line-height:1.55}.action-spaces dt{flex:0 0 78px}.action-spaces dd{min-width:0}.action-space-title h3{font-size:30px}
 @media(max-width:734px){.action-spaces{grid-template-columns:1fr;gap:36px}.action-spaces article+article{border-top:1px solid var(--line);padding-top:32px}.action-spaces dt{flex-basis:68px}.action-space-title h3{font-size:27px}}
+
+/* Native episode flow: the same type, spacing and blue accent as the results. */
+.benchmark-flow{margin-top:64px;padding:36px;border-radius:28px;background:var(--wash)}
+.benchmark-flow>h3{font-size:28px;text-align:center;margin:0 0 36px}
+.flow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.flow-steps>li{position:relative;min-width:0;padding:24px 20px;background:#fff;border-radius:20px}
+.flow-step-number{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#e8f2ff;color:var(--accent);font:500 14px var(--mono);margin-bottom:24px}
+.flow-steps h4{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin:0 0 14px}
+.flow-steps p{font-size:16px;line-height:1.6;color:var(--muted);margin:0}
+.flow-steps .flow-loop{background:#edf5ff}
+.flow-loop-label{display:block;margin-top:18px;font-size:14px;line-height:1.4;color:var(--accent)}
+.flow-metric-heading{margin:32px 0 20px;font-size:16px;font-weight:600}
+.flow-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:0}
+.flow-metrics>div{min-width:0}.flow-metrics dt{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;line-height:1.4}
+.flow-metric-symbol{color:var(--accent);font:500 20px var(--mono)}
+.flow-metrics dd{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--muted)}
+@media(max-width:1050px){.flow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-step-number{margin-bottom:18px}}
+@media(max-width:734px){.benchmark-flow{margin-top:44px;padding:24px 18px;border-radius:24px}.benchmark-flow>h3{font-size:25px;margin-bottom:28px}.flow-steps{grid-template-columns:1fr;gap:12px}.flow-steps>li{padding:22px}.flow-step-number{margin-bottom:16px}.flow-metrics{grid-template-columns:1fr;gap:22px}.flow-metrics>div+div{border-top:1px solid var(--line);padding-top:22px}.flow-metric-heading{margin-top:28px}}
