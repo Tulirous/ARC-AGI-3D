@@ -1,8 +1,8 @@
 # Public release status
 
-Status recorded on **2026-12-04**: **website published; benchmark preparation / not a certified full benchmark release**.
+Status recorded on **2026-12-11**: **website & paper public first; evaluation code and MuJoCo 4.1 runtime packages coming in a follow-up release**.
 
-The bilingual [project website](https://tulirous.github.io/ARC-AGI-3D/) is now hosted on GitHub Pages. Its publication does not change the runtime and protocol acceptance requirements below.
+The bilingual [project website](https://tulirous.github.io/ARC-AGI-3D/) is hosted on GitHub Pages, and the paper manuscript is being finalized with ARC-AGI-3D v2 full-physics and native robot-control documentation (all 48 MuJoCo 4.1 task configurations audited for physical properties and resting stability). Full evaluation code, closed-source runtime distribution, 48-task legal-action completion certification, and official leaderboard reruns will open in a subsequent release. Its website publication does not change the runtime and protocol acceptance requirements below.
 
 The public SDK and project website can be published while private runtime acceptance continues. A GitHub repository, public website or successful unit test does not imply that the runtime has been distributed or that all robot tasks are solved.
 
@@ -32,4 +32,4 @@ Do not change `status` to `published` or set a track to `published` just to publ
 
 ## 中文要点
 
-当前不是完整正式发行。主页可先独立公开，源码闭源打包、干净机器验证、G1 行为一致性、Mini2 48 任务与双描述的完整验收、官方复跑和分发许可仍是完整发行门槛。`site/release.json` 只记录有证据支持的状态；未发布链接保持 `null`，不能为了部署主页而改成已发布。
+当前优先公开项目主页与论文（已补充 ARC-AGI-3D v2 的 MuJoCo 4.1 真实物理与全本体连续控制说明，48 关物理实体与稳态审计已通过），完整评测代码与闭源运行包将在后续版本开放。源码闭源打包、干净机器验证、G1 行为一致性、全 48 任务合法动作通关验收、官方复跑和分发许可仍是完整发行门槛。`site/release.json` 只记录有证据支持的状态；未发布链接保持 `null`，不能为了部署主页而改成已发布。

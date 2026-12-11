@@ -8,9 +8,11 @@ ARC-AGI-3D studies how agents interpret goals, observe a 3D world, interact with
 
 This repository contains the public Python client, evaluation utilities, policy examples, XPolicyLab adapter and project website. Scene implementation source is not distributed here. The environment is intended to be supplied as a separate, versioned runtime.
 
-> **Benchmark release status: preparation.** The bilingual project website is public; the SDK remains a candidate release. The full closed-source runtime, clean-machine acceptance and Mini2 48-task completion gate have not been certified. There is no released runtime download, arXiv identifier or official leaderboard score in this checkout. See [release status](docs/release-status.md) before attempting an evaluation.
+> **Public release scope (2026-12-11): Project website & paper first; full evaluation code and runtime packages coming soon.** The bilingual [project website](https://tulirous.github.io/ARC-AGI-3D/) is live, and the manuscript (updated with **ARC-AGI-3D v2** continuous MuJoCo 4.1 physics and full native robot control) is being prepared for arXiv release. The complete closed-source evaluation runtime, full 48-task legal-action certification, and official leaderboard submissions will open in a subsequent release. See [release status](docs/release-status.md) before attempting an evaluation.
 
-## Two separate tracks
+## ARC-AGI-3D v2 Physics & Two Separate Tracks
+
+ARC-AGI-3D v2 upgrades all 12 scenes × 4 difficulty levels (48 configurations) to **MuJoCo 4.1.0** with rigid-body dynamics and **IPC deformable cloth** in RF03, supporting full continuous native control (joint targets, base velocities, grippers, lift, and whole-body IK via a 50 Hz action-chunk API) across five mobile-manipulator embodiments (Unitree G1+Dex3, AlohaMini2, Quanta X1 Pro/G, Quanta X2 Lite/Pro). All 48 configurations have passed physical-property and resting-stability audits; full end-to-end continuous-control solvability certification remains ongoing. Paper scores remain strictly bound to the frozen `g1-f` high-level track.
 
 | Track | Interface | Result interpretation |
 |---|---|---|
