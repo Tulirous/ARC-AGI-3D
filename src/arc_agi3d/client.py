@@ -13,6 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from .protocol import observation_status
+
 
 class ArcError(RuntimeError):
     pass
@@ -24,11 +26,11 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def validate_config(track, task_id, condition, seed):
-    if track not in {"g1-f", "mini2-sdk"}:
+    if not isinstance(track, str) or track not in {"g1-f", "mini2-sdk"}:
         raise ValueError("track must be g1-f or mini2-sdk")
     if not isinstance(task_id, str) or not re.fullmatch(r"RF(0[1-9]|1[0-2])-L[1-4]", task_id):
         raise ValueError("task_id must be RF01-L1 through RF12-L4")
-    if condition not in {"standard", "abstract"}:
+    if not isinstance(condition, str) or condition not in {"standard", "abstract"}:
         raise ValueError("condition must be standard or abstract")
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("seed must be a uint32 integer")
@@ -109,7 +111,10 @@ class Episode:
 
     @property
     def done(self):
-        return self.observation.get("status") != "running"
+        try:
+            return observation_status(self.observation) != "running"
+        except ValueError as exc:
+            raise ArcError(str(exc)) from None
 
     def close(self):
         result = self.client._request("POST", self._path("/close"), {}, self._token)["result"]

@@ -2,6 +2,29 @@
 SCENES = tuple(f"RF{i:02d}" for i in range(1, 13))
 LEVELS = ("L1", "L2", "L3", "L4")
 CONDITIONS = ("standard", "abstract")
+TERMINAL_STATUSES = frozenset({"success", "failed", "timeout"})
+
+
+def observation_status(observation):
+    """Unknown or missing state is a protocol error, never task completion."""
+    if not isinstance(observation, dict):
+        raise ValueError("Observation must be an object with a known status")
+    status = observation.get("status")
+    if not isinstance(status, str) or status not in TERMINAL_STATUSES | {"running"}:
+        raise ValueError("Observation has no known task status")
+    return status
+
+
+def terminal_result_status(result):
+    """A terminal task outcome has both an explicit status and matching bool."""
+    if not isinstance(result, dict):
+        raise ValueError("Result must be a terminal task outcome")
+    status = result.get("status")
+    if not isinstance(status, str) or status not in TERMINAL_STATUSES:
+        raise ValueError("Result is not a terminal task outcome")
+    if type(result.get("success")) is not bool or result["success"] != (status == "success"):
+        raise ValueError("Result success flag disagrees with its terminal status")
+    return status
 
 
 def matrix(track, seed=42, *, transfer=False):

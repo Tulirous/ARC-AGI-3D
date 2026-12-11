@@ -92,6 +92,7 @@ class MatrixTests(unittest.TestCase):
         attempts=[]
         def episode(client, policy, **kwargs):
             attempts.append(kwargs)
+            policy.begin_episode(kwargs["trial_id"])
             if len(attempts)==2:
                 return {"error":"client_call_limit","result":{"status":"running","success":False}}
             return {"error":None,"result":{"status":"success","success":True}}

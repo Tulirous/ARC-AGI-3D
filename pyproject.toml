@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arc-agi3d"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Public client and evaluation tools for ARC-AGI-3D"
 requires-python = ">=3.10"
 readme = "README.md"

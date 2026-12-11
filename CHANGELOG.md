@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a2 — evaluation record integrity (local candidate) — 2026-12-07
+
+- Reject missing/unknown observation states and inconsistent terminal results instead of treating them as completed episodes.
+- Check manifest, call count, trajectory order and terminal outcome agreement before packaging; checksums remain local consistency evidence, not official verification.
+- Preserve policy trial setup failures and explicit interruptions in episode/suite records and denominators. Client call limits remain incomplete rather than runtime task timeouts.
+- This SDK candidate does not change task physics, scoring predicates, published runtime packages or historical paper results.
+
 ## Independent homepage publication — 2026-12-04
 
 - Allow the project website to be published after public-boundary and site checks while retaining the separate full-benchmark release gate.
