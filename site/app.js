@@ -3,7 +3,6 @@ import {initReplay} from './engine.js';
 import {createPaperCharts, validPaperResults} from './paper-charts.js';
 import {createAppendixCharts} from './appendix-charts.js';
 const zh = {
-  'engine.label':'V2 物理引擎',
   'engine.intro':'看 AlohaMini2 如何夹住 T 恤，把它从架上拉下来，再松开夹爪。刚性夹指通过接触和摩擦带动布料，衣物网格的每个顶点都能自由移动。',
   'engine.contact':'布料如何变形',
   'engine.ipc':'IPC 处理布料自身的接触以及与静态支撑面的接触。运动夹爪与衣物之间采用 MuJoCo 的常规接触约束。',
@@ -49,9 +48,6 @@ const zh = {
   'rollouts.title':'任务回放。','rollouts.intro':'先看 55 秒合辑，或从 11 个场景中选择一条完整回放。44 条影片都记录了机器人从初始位置到完成任务的过程。',
   'rollouts.preview':'11 个场景合辑','rollouts.choose':'按场景选择完整回放','rollouts.speed':'仿真速度','rollouts.play':'播放视频',
   'rollouts.error':'播放失败，可尝试直接打开 MP4 或选择其他回放。',
-  'rollouts.note':'这些 v2.6 工程演示使用了可读取仿真真值的控制器，不计入模型自主评测成绩。',
-  'rollouts.about':'影片如何制作','rollouts.capture':'影片根据记录的机器人姿态、物体位置和设备状态，在三维关卡中重新渲染。外部相机跟随机器人，部分前景做了剖切，部分显示网格经过简化。单关影片在成功帧定格 0.8 秒。',
-  'rollouts.cloth':'单独观看 RF03 布料抓取演示',
 
   'eval.title':'试用 SDK 预览版。','eval.intro':'现在可以在本地查看两条赛道的协议、生成运行计划。公开运行包与正式提交入口尚未开放。',
   'eval.step1title':'安装客户端','eval.step1':'用 Python 3.10 或更高版本创建虚拟环境。','eval.step2title':'检查本机环境','eval.step2':'运行 arc-eval doctor，查看本机环境信息。','eval.step3title':'生成评测计划','eval.step3':'用 arc-eval matrix 查看计划，无需启动仿真。','eval.step4title':'准备策略','eval.step4':'查阅 G1/F 或 Mini2 接口，记录模型与策略版本。',
@@ -87,7 +83,7 @@ function setLanguage(){
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Instructions & control','对比指令与控制'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link(t('v2 physics','v2 物理引擎'),'#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
+  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Instructions & control','对比指令与控制'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link('MuJoCo 4.1.0','#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
   const repository=safeLink(release.repository);
   if(repository)heroLinks.append(link('GitHub',repository));
   const paper=safeLink(release.paper);

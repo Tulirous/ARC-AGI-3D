@@ -5,7 +5,7 @@
   <meta name="description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=inline1">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=trim1">
   <link rel="stylesheet" href="demo.css?v=mu1">
 </head>
 <body>
@@ -104,13 +104,6 @@
           <div id="rollout-levels"></div>
         </div>
       </div>
-      <div class="rollout-notes">
-        <p data-i18n="rollouts.note">These v2.6 engineering demonstrations use a controller with access to simulator ground truth. They are excluded from autonomous model scores.</p>
-        <details><summary data-i18n="rollouts.about">How the videos were made</summary>
-          <p data-i18n="rollouts.capture">An external camera follows the recorded robot, objects and device states in the 3D scenes. Some foreground geometry is cut away and some meshes are simplified for viewing. Full runs hold the final frame for 0.8 seconds.</p>
-          <a href="#v2" data-i18n="rollouts.cloth">See RF03 separately in the cloth grasp demo</a>
-        </details>
-      </div>
     </div></section>
     <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
       <div class="section-heading">
@@ -199,7 +192,6 @@
     </section>
     <section id="v2" class="section-width section-space" aria-labelledby="engine-title">
       <div class="engine-copy">
-        <p class="eyebrow" data-i18n="engine.label">V2 PHYSICS ENGINE</p>
         <h2 id="engine-title">MuJoCo 4.1.0</h2>
         <p data-i18n="engine.intro">Watch AlohaMini2 grip a T-shirt, pull it off the rack and release it. The rigid fingers move the cloth through contact and friction. Every vertex can move freely.</p>
         <h3 data-i18n="engine.contact">How the cloth moves</h3>
@@ -243,7 +235,7 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=mu1"></script>
+  <script type="module" src="app.js?v=trim1"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
   <script type="module" src="demo.js?v=mu1"></script>
