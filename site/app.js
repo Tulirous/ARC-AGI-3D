@@ -140,6 +140,14 @@ function renderBoard(){document.querySelector('.official-results').hidden=!Objec
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';setLanguage();});
 for(const button of document.querySelectorAll('[data-track]'))button.addEventListener('click',()=>{track=button.dataset.track;for(const b of document.querySelectorAll('[data-track]'))b.setAttribute('aria-selected',b===button?'true':'false');renderBoard();});
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
+// The result charts above the demo grow as their data arrive. Only correct an
+// initial deep link while the visitor has not started navigating independently.
+let alignDemo=document.URL.endsWith('#demo');
+if(alignDemo){
+  for(const event of ['wheel','pointerdown','touchstart','keydown']){
+    window.addEventListener(event,()=>{alignDemo=false;},{once:true,passive:true});
+  }
+}
 setLanguage();
 initReplay();
 initRollouts();
@@ -165,3 +173,6 @@ try{
   const response=await fetch('paper-appendix.json');if(!response.ok)throw Error();
   appendixCharts.update(paperResults,await response.json());
 }catch{appendixCharts.update(paperResults,null);}
+if(alignDemo)document.fonts.ready.then(()=>{
+  if(alignDemo && document.URL.endsWith('#demo'))document.getElementById('demo').scrollIntoView({behavior:'instant'});
+});

@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {scenes as demoScenes,keys as demoKeys,instant,aim,movePlayer} from './demo-game.js';
+import {readScene} from './demo-assets.js';
 import {bindControls} from './demo-input.js';
 import {loadModel,release as releaseModel} from './demo-view.js';
 import {THREE as T} from './vendor/scene-three.js';
@@ -243,7 +244,7 @@ const buttons=[...demoSection.matchAll(/<button\b[^>]*>/g)].map(([tag])=>attribu
 for(const id of ['demo-launch','demo-stop'])assert.equal(buttons.find(b=>b.id===id)?.type,'button',id);
 const selectBody=demoSection.match(/<select\b[^>]*\bid="demo-scene"[^>]*>([\s\S]*?)<\/select>/)?.[1];assert.ok(selectBody);
 assert.deepEqual([...selectBody.matchAll(/<option\b[^>]*>/g)].map(([tag])=>attributes(tag).value),demoIds);
-for(const file of ['demo.js','demo-game.js','demo-input.js','demo-view.js',...demoIds.map(id=>'demo-'+id.slice(0,4)+'.js')]){
+for(const file of ['demo.js','demo-game.js','demo-input.js','demo-assets.js','demo-view.js',...demoIds.map(id=>'demo-'+id.slice(0,4)+'.js')]){
   assert.ok(checkedModules.has(path.join(root,file)),`Unreachable demo module: ${file}`);
   const source=fs.readFileSync(path.join(root,file),'utf8');
   assert.doesNotMatch(source,/(?:https?:|['"])\/\/|\b(?:window\.open|location|WebSocket|EventSource|XMLHttpRequest)\b/);
@@ -252,6 +253,29 @@ for(const file of ['demo.js','demo-game.js','demo-input.js','demo-view.js',...de
 const expectedKeys=[...'WASDCQEFR'].map(k=>'Key'+k).concat('ArrowUp','ArrowDown');
 assert.deepEqual(demoKeys.map(k=>k[0]).sort(),expectedKeys.sort());
 assert.deepEqual([...instant].sort(),['KeyC','KeyF','KeyR']);
+
+// Exercise range loading, a truncated response and whole-file-only previews.
+{
+  const scene=fs.readFileSync(path.join(root,'assets/scenes/rf02.glb'));
+  const signal=new AbortController().signal,progress=[],starts=[];
+  const result=await readScene(async ({headers})=>{
+    const [start,end]=headers.Range.slice(6).split('-').map(Number),last=Math.min(end,scene.length-1);
+    starts.push(start);
+    const truncate=start===1048576 && starts.filter(s=>s===start).length===1;
+    return new Response(scene.subarray(start,last+(truncate?0:1)),{status:206,
+      headers:{'Content-Range':'bytes '+start+'-'+last+'/'+scene.length,'ETag':'demo'}});
+  },signal,p=>progress.push(p));
+  assert.ok(scene.equals(Buffer.from(result)));
+  assert.equal(starts.filter(start=>start===0).length,1);
+  assert.equal(starts.filter(start=>start===1048576).length,2);
+  assert.equal(progress.at(-1),100);
+  assert.ok(progress.every((p,i)=>!i || p>progress[i-1]));
+  const whole=await readScene(async()=>new Response(scene),signal,()=>{});
+  assert.ok(scene.equals(Buffer.from(whole)));
+  const aborted=new AbortController();
+  aborted.abort();
+  await assert.rejects(readScene(()=>assert.fail('canceled request'),aborted.signal,()=>{}),{name:'AbortError'});
+}
 
 async function demoModel(scene){
   // Remove texture references only in the in-memory JSON chunk. Positions,

@@ -1,9 +1,11 @@
 import {scenes,aim,limitPitch,movePlayer} from './demo-game.js';
+import {readScene} from './demo-assets.js';
 import {bindControls} from './demo-input.js';
 
 const get=name=>document.getElementById('demo-'+name);
 const host=get('game'),stage=get('stage'),select=get('scene'),poster=get('poster');
 const launch=get('launch'),stop=get('stop'),pad=get('pad');
+const section=document.getElementById('demo'),languageButton=document.getElementById('language');
 const language=()=>document.documentElement.lang.startsWith('zh')?'zh':'en';
 let locale=language();
 const t=(en,zh)=>locale==='zh'?zh:en;
@@ -136,38 +138,35 @@ function failure() {
 async function sceneBytes(id,signal) {
   if(cached?.id===id)return cached.bytes;
   cached=null;
-  const response=await fetch('assets/scenes/'+id.slice(0,4)+'.glb',{signal});
-  if(!response.ok)throw Error('Scene unavailable');
-  const size=Number(response.headers.get('Content-Length'));
-  let bytes;
-  if(response.body && size>0 && size<=16*1024*1024 && !response.headers.get('Content-Encoding')){
-    const reader=response.body.getReader();
-    const buffer=new Uint8Array(size);
-    let offset=0;
-    for(;;){
-      const {done,value}=await reader.read();
-      if(done)break;
-      if(signal.aborted)return;
-      buffer.set(value,offset);
-      offset+=value.length;
-      flash(t('Loading scene','正在加载场景')+' · '+Math.floor(offset/size*100)+'%',0);
-    }
-    if(offset!==size)throw Error('Incomplete scene');
-    bytes=buffer.buffer;
-  }else bytes=await response.arrayBuffer();
+  const bytes=await readScene(
+    options=>fetch('assets/scenes/'+id.slice(0,4)+'.glb',options),
+    signal,percent=>flash(t('Loading scene','正在加载场景')+' · '+percent+'%',0)
+  );
   if(!signal.aborted)cached={id,bytes};
   return bytes;
 }
+function showGame(){
+  stage.focus({preventScroll:true});
+  host.scrollIntoView({block:'start',behavior:'instant'});
+}
+// A second click on Try it should return to the running game even when the
+// address already ends in #demo. Keep ordinary navigation for modified clicks.
+for(const link of document.querySelectorAll('a[href="#demo"]')){
+  link.addEventListener('click',event=>{
+    if(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+       !['playing','complete','loading'].includes(mode()))return;
+    event.preventDefault();
+    if(!document.URL.endsWith('#demo'))history.pushState(history.state,'','#demo');
+    showGame();
+  });
+}
+window.addEventListener('hashchange',()=>{
+  if(document.URL.endsWith('#demo') && ['playing','complete','loading'].includes(mode()))showGame();
+});
 async function start(scroll=false) {
   reset();
   setMode('loading');
-  if(scroll) {
-    // Keep the scene and its controls together below the sticky navigation.
-    stage.focus({preventScroll:true});
-    requestAnimationFrame(()=>{
-      if(document.activeElement===stage)host.scrollIntoView({block:'start',behavior:'instant'});
-    });
-  }
+  if(scroll)showGame();
   flash(t('Loading scene…','正在加载场景…'),0);
   const id=select.value;
   const controller=request=new AbortController();
@@ -186,7 +185,7 @@ async function start(scroll=false) {
     flash('',0);
     setMode('playing');
     draw();
-    if(document.activeElement===document.body || host.contains(document.activeElement)) stage.focus({preventScroll:true});
+    if(host.contains(document.activeElement) || (scroll && document.activeElement===document.body))stage.focus({preventScroll:true});
     wake();
   } catch(error) {
     if(signal.aborted)return;
@@ -195,27 +194,39 @@ async function start(scroll=false) {
   }
 }
 function change(scroll=false) {
-  if(mode()==='idle'||mode()==='error')closeDemo();
+  if(mode()==='idle'||mode()==='error'){
+    closeDemo();
+    if(scroll)requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'instant'}));
+  }
   else start(scroll);
 }
 launch.addEventListener('click',()=>start(true));
 stop.addEventListener('click',()=>{closeDemo();launch.focus({preventScroll:true});});
-select.addEventListener('change',()=>change(true));
-let visibleBeforeTranslation;
-document.getElementById('language').addEventListener('click',()=>{
-  // Capture before app.js reflows the page, even during an anchor scroll.
-  const rect=stage.getBoundingClientRect();
-  visibleBeforeTranslation=rect.bottom>0 && rect.top<window.innerHeight;
+select.addEventListener('change',()=>change(mode()!=='idle'));
+// On phones the section title can be visible before the canvas scrolls in.
+// Check the entire demo before translation changes the height of the results.
+let returnToDemo=false;
+function rememberDemo(){
+  const rect=section.getBoundingClientRect();
+  const middle=window.innerHeight/2;
+  returnToDemo=(rect.top<middle && rect.bottom>middle) || visible;
+}
+languageButton.addEventListener('pointerdown',rememberDemo);
+languageButton.addEventListener('click',event=>{
+  if(!event.detail || !returnToDemo)rememberDemo();
 },{capture:true});
 new MutationObserver(()=>{
   const next=language();
   if(next!==locale){
     locale=next;
-    // The rest of the translated page may have changed height above us.
-    // Only return to the game if it was on screen before the switch.
-    change(visibleBeforeTranslation ?? visible);
+    const align=returnToDemo;
+    change(align);
+    if(align && mode()==='loading')requestAnimationFrame(()=>{
+      // Restore focus after the language button's click and the reflow.
+      if([stage,languageButton,document.body].includes(document.activeElement) && mode()!=='idle')showGame();
+    });
   }
-  visibleBeforeTranslation=undefined;
+  returnToDemo=false;
 }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 new ResizeObserver(()=>wake()).observe(stage);
 new IntersectionObserver(entries=>{
