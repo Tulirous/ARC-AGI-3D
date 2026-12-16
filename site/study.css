@@ -68,10 +68,6 @@
 .st-list{margin:0}
 .st-list div{padding:13px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e7eaed;font-size:15px}
 .st-list dd{margin:0;white-space:nowrap;font-size:18px}
-.st-frames{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
-.st-frames img{border-radius:12px}
-#study .st-frames figcaption{font-weight:600;font-size:15px;color:var(--ink)}
-.st-frames span{float:right;font-weight:400;color:var(--dim);font-size:13px}
 @media(max-width:960px){
   #study{padding-inline:22px}
   .st-split{gap:26px}
@@ -83,7 +79,6 @@
   .st-split{grid-template-columns:minmax(0,1fr);gap:24px}
   .st-plot{height:170px}
   .st-observe figure{max-width:540px;justify-self:center}
-  .st-frames{grid-template-columns:repeat(2,minmax(0,1fr))}
   .st-header{flex-wrap:wrap;gap:12px;margin:22px 0}
 }
 @media(max-width:734px){
@@ -102,5 +97,4 @@
   #study .st-insight{margin-top:20px;padding:12px}
   .st-blocks{gap:2px}
   .st-blocks i{height:10px;border-radius:2px}
-  .st-frames span{float:none;display:block}
 }

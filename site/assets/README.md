@@ -87,9 +87,8 @@ The engineering controller reads simulator ground truth. A third-person camera f
 
 ### Experiments on the homepage
 
-The five panels in `../study.js` use the revised manuscript identified by the SHA-256 in `../study-data.json`. The ten configuration IDs and task totals match the original results above. The new data include only aggregates.
+The four panels in `../study.js` use the revised manuscript identified by the SHA-256 in `../study-data.json`. The ten configuration IDs and task totals match the original results above. The new data include only aggregates.
 
 - Figure 3 covers R1–R150 and a separate endpoint including R151 when available. Coverage is measured on 452 pairs with task-specific public text in both trials. Terminal goals and paired task outcomes use all 480 pairs.
 - Figures 4–5 compare camera use on 96 independent trials per Astra harness. `paper/rf03-trajectories.jpg` reproduces the four paths for one RF03-L3 example.
 - Table 3 counts paired L3 changes, then estimates cost only on initially unmet goals achieved in both trials. Missing savings stay null. Table 4 and Appendix A separate prevention, reporting, action, resolution and whole-task success.
-- `paper/rf03-native-1.jpg` through `-4.jpg` are the four frames from Figure 11. Appendix G reports fixed-start Quanta X1 Pro/G reference replays and cloth mesh checks, separate from the G1/F agent experiments.

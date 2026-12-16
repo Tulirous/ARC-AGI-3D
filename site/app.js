@@ -1,4 +1,4 @@
-import {initStudy} from './study.js';
+import {initStudy} from './study.js?v=3';
 import {instructions} from './instructions.js';
 import {initRollouts} from './rollouts.js';
 import {initReplay} from './engine.js';

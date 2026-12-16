@@ -16,8 +16,7 @@ export function initStudy(study,results,analysis){
     ['Instructions','指令抽象',instructions,true],
     ['Observation','主动观察',observation,false],
     ['Transfer','经验迁移',transfer,true],
-    ['Emergencies','突发事件',emergencies,false],
-    ['Native replay','原生回放',native,false]
+    ['Emergencies','突发事件',emergencies,false]
   ];
   root.innerHTML=`<div class="st-topics" role="group"></div>
     <div class="st-header"><h3 id="study-heading"></h3><select id="study-model"></select></div>
@@ -173,21 +172,6 @@ export function initStudy(study,results,analysis){
         <p class="st-insight">${t('Agents completed four of 240 L4 trials. Three succeeded after resolving an emergency. One succeeded by preventing it. Humans finished 192 of 240.','智能体在 240 局 L4 中完成了 4 局，其中 3 局在解决突发事件后完成主任务，另 1 局提前预防了事件。人类完成了 192 局。')}</p>`,
       source:t('Table 4 & Appendix A · G1/F','表 4、附录 A · G1/F'),
       note:t('Each level pools ten agent configurations × 24 trials and 20 people × 12 first attempts. Two agent runs prevented onset and seven ended early. Report and action counts overlap. An agent can respond without reporting the event.','每级汇总 10 种配置各 24 局，以及 20 名参与者各 12 局首次有效尝试。L4 有 2 局提前预防事件，7 局提前结束。报告与行动可重叠，智能体也可能未报告就直接行动。')
-    };
-  }
-  function native(){
-    const actions=[t('Grasp','抓取'),t('Lift','抬起'),t('Lower','放下'),t('Release','松爪')];
-    const times=['89.62','92.44','123.80','130.04'];
-    return {
-      title:t('Can a passing grasp still distort the cloth?', '任务通过了，布料的形变就合理吗？'),
-      content:`<div class="st-frames">${actions.map((a,i)=>`<figure><img width="539" height="361" src="assets/paper/rf03-native-${i+1}.jpg" alt="${a}"><figcaption>${a} <span>${times[i]} s</span></figcaption></figure>`).join('')}</div>
-        <div class="st-split st-native"><div><h4>${t('RF03 · Four laundry levels','RF03 · 四个洗衣关卡')}</h4>
-        ${comparison([t('Motion','抓取轨迹'),t('Levels passed','关卡通过'),t('Items with inversion','网格翻转衣物')],[[t('Full closure','完全闭合'),ratio(4,4),ratio(14,16)],[t('Revised','调整后'),ratio(4,4),ratio(0,16)]])}</div>
-        <div><h4>${t('Quanta X1 Pro/G · Fixed-start replay','Quanta X1 Pro/G · 固定起点回放')}</h4>
-        <p class="st-copy">${t('Both motions passed every laundry level. With a smaller finger closure and revised approach and withdrawal, no garment showed local mesh inversion in the sampled replay. The frames show the revised RF03-L1 towel transfer.','两组动作都通过了全部洗衣关卡。减小夹爪闭合量，并调整接近与撤离路径后，采样中没有再发现衣物网格局部翻转。上图是调整后 RF03-L1 的毛巾收纳过程。')}</p></div></div>
-        <p class="st-insight">${t('Across the 44 other tasks, physical checks rejected premature success at least once on 31 routes. These reference motions were planned with simulator state and retries. Autonomous Native agents were not scored.','其余 44 关中，有 31 关的任务逻辑过早判定成功，物理检查至少驳回了一次。规划参考动作时使用了仿真真值并允许重试。这里未评测原生控制智能体的自主通关率。')}</p>`,
-      source:t('Appendix G · Fig. 11 & Table 12 · Native · 50 Hz','附录 G · 图 11、表 12 · 原生控制 · 50 Hz'),
-      note:t('Each count includes all 16 pre-rolled garments, two untouched. Inversion means a tetrahedron had non-positive signed volume ratio. All revised ratios were positive even at 400 Hz. This test cannot exclude self-intersection. All 48 reference routes replayed successfully at fixed starts (seed 42 except RF02-L1 at 44).','16 件预卷衣物中有 2 件未被操作。翻转指至少一个四面体的有向体积比非正。调整后按 400 Hz 复查也全部为正，此检查无法排除自相交。48 条参考轨迹均从固定起点回放通过，其中 RF02-L1 使用种子 44，其余使用 42。')
     };
   }
   render();
