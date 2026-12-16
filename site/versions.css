@@ -1,0 +1,35 @@
+/* The Pages selector and embedded simulator share the same controls. */
+.demo-versions{display:flex;align-items:center;gap:10px;flex:none}
+.demo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.demo-instructions{position:relative;display:grid;grid-template-columns:1fr 1fr;min-width:0;margin:0;padding:3px;gap:2px;border:1px solid #d7dbe2;border-radius:13px;background:#e9ebf0}
+.demo-instructions input{grid-row:1;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#demo-ordinary,#demo-ordinary+label{grid-column:1}
+#demo-abstract,#demo-abstract+label{grid-column:2}
+.demo-instructions label{grid-row:1;display:flex;align-items:center;justify-content:center;flex:1;white-space:nowrap;min-height:36px;padding:0 13px;cursor:pointer;font-size:14px;font-weight:500;color:#414650;border-radius:10px}
+.demo-instructions input:hover+label{background:#ffffff8c}
+.demo-instructions input:checked+label{background:#fff;color:#005cb9;box-shadow:0 1px 4px #172c4b26}
+.demo-instructions input:focus-visible+label{outline:2px solid #0067cf;outline-offset:1px}
+#demo-lang{font-size:14px;flex:none;padding-inline:9px}
+@media(max-width:1120px){
+  .demo-bar>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #demo-scene{max-width:none}
+}
+@media(max-width:850px){
+  .demo-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  .demo-versions{grid-column:1/-1;grid-row:1;gap:8px}
+  .demo-instructions{flex:1}
+  .demo-instructions label{padding:0 8px}
+  #demo-launch,#demo-stop{grid-column:3;grid-row:2}
+  #demo-launch:not([hidden])+#demo-stop:not([hidden]){grid-row:3;grid-column:1/-1;width:100%}
+  #demo-game:not([data-mode=idle]) #demo-stage{height:clamp(265px,min(110vw,100svh - 386px),525px)}
+}
+@media(max-width:380px){
+  .demo-instructions label{padding-inline:3px;font-size:13px}
+  #demo-lang{padding-inline:4px}
+}
+
+.demo-goal{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;background:#fff;border:1px solid #e1e5eb;border-radius:14px;padding:14px 16px;margin:0 20px 10px}
+#demo-tag{color:#005ebc;font-size:14px;font-weight:600;white-space:nowrap}
+#demo-instruction{font-size:17px;font-weight:500;flex:1 1 260px;line-height:1.45}
+#demo-game:not([data-mode=idle]) .demo-goal{display:none}
+@media(max-width:734px){.demo-goal{margin:0 10px 8px;padding:10px 12px;gap:4px}#demo-tag{font-size:13px}#demo-instruction{font-size:15px}}

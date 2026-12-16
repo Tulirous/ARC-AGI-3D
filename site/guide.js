@@ -32,7 +32,7 @@ function apply(){
   document.title=t('Evaluation guide — ARC-AGI-3D','测评指南 — ARC-AGI-3D');
   document.querySelector('meta[name="description"]').content=t(
     'Compare Standard and Abstract instructions at both the Semantic and Native control levels, then explore the ARC-AGI-3D SDK preview.',
-    '了解具体指令与抽象指令如何搭配语义控制版和原生控制版，并使用 ARC-AGI-3D SDK 预览版查看 G1/F 和 Mini2 协议。'
+    '了解普通指令与抽象指令如何搭配语义控制版和原生控制版，并使用 ARC-AGI-3D SDK 预览版查看 G1/F 和 Mini2 协议。'
   );
   document.querySelectorAll('[data-lang]').forEach(n=>{n.hidden=n.dataset.lang!==lang;});
   for(const node of document.querySelectorAll('[data-guide-text]')){

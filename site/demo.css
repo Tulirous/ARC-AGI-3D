@@ -10,7 +10,7 @@
 .demo-info>span:first-child{font:500 13px var(--mono)}
 #demo-help{margin:0 20px 18px;font-size:14px;color:#55555b}
 @media(max-width:850px){
-  .demo-bar label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .demo-bar>label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #demo-scene{max-width:none}
 }
 @media(max-width:734px){
@@ -21,8 +21,4 @@
   #demo-poster{height:clamp(200px,65vw,350px)}
   .demo-info{font-size:13px;padding:10px 14px}
   #demo-help{font-size:13px;margin:0 14px 16px}
-}
-@media(max-width:460px){
-  .demo-bar{display:grid;grid-template-columns:minmax(0,1fr) 72px}
-  #demo-launch{grid-column:1/-1;width:100%}
 }

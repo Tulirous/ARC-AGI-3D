@@ -1,3 +1,4 @@
+import {instructions} from './instructions.js';
 import {initRollouts} from './rollouts.js';
 import {initReplay} from './engine.js';
 import {createPaperCharts, validPaperResults} from './paper-charts.js';
@@ -15,13 +16,14 @@ const zh = {
   "results.overall": "总计 · 120",
 
   'nav.scenes':'场景','nav.demo':'试玩',
-  'demo.title':'亲手试一试。','demo.intro':'操控 G1，体验原版 MuJoCo 仿真。可选 12 个场景、4 档难度，试玩不计入评测成绩。',
-  'demo.choose':'选择场景','demo.level':'难度','demo.launch':'开始试玩',
+  'versions.language':'语言','versions.type':'指令类型','versions.standard':'普通指令','versions.abstract':'抽象指令',
+  'demo.title':'亲手试一试。','demo.intro':'在 MuJoCo 中试玩 G1/F 语义控制版。普通指令写明具体要求，抽象指令留出更多细节让你推断。中英文均可试玩，不计入评测成绩。',
+  'demo.choose':'选择场景','demo.level':'关卡难度','demo.launch':'开始试玩',
   'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
   'demo.help':'点击后将在当前标签页打开 HTTP 仿真站。可使用键盘或画面下方的按钮操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'SDK','nav.results':'结果','nav.docs':'文档',
-  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从具体指令到抽象目标，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
+  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从普通指令到抽象指令，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
   'hero.watch':'观看回放','hero.compare':'对比指令与控制',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站',
   'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.instructions':'指令抽象程度','stats.controls':'控制层级',
@@ -36,9 +38,9 @@ const zh = {
   'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
   'actions.title':'<span>两种指令，</span><span>两套控制层级。</span>','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
   'instructions.title':'指令的抽象程度','instructions.context':'RF02-L2 · 图书馆还书示例',
-  'instructions.standard':'具体指令','instructions.standard.example':'“把待还的书放回书架。”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
-  'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书。”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
-  'controls.title':'控制层级','controls.context':'两版均支持具体指令和抽象指令。',
+  'instructions.standard':'普通指令','instructions.standard.example':'“将还书车上的书放回到书架”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
+  'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
+  'controls.title':'控制层级','controls.context':'两版均支持普通指令和抽象指令。',
   'actions.high.title':'语义控制版','actions.high.focus':'场景理解、规则推理、任务规划与高层交互',
   'actions.high.description':'智能体走到书旁，拿起书，再送到对应的书架。在 G1/F 中，智能体按 F 发起交互，环境根据当前位置和物体状态执行拿取或放置。',
   'actions.high.try':'试玩 G1/F 语义控制版',
@@ -59,7 +61,32 @@ const zh = {
 let lang='en', track='g1', release={}, releaseFailed=false, paperResults=null, paperAnalysis=null;
 const paperCharts=createPaperCharts();
 const appendixCharts=createAppendixCharts();
-const requestedLanguage=new URLSearchParams(location.search).get('lang');
+const params=new URLSearchParams(location.search);
+const requestedLanguage=params.get('lang');
+const demoLanguage=document.getElementById('demo-lang');
+const demoScene=document.getElementById('demo-scene');
+const demoLevel=document.getElementById('demo-level');
+const collections=params.getAll('collection');
+const abstractMode=collections.length===1 && collections[0]==='abstract';
+document.getElementById(abstractMode?'demo-abstract':'demo-ordinary').checked=true;
+function previewInstruction(){
+  const task=demoScene.value+'-'+demoLevel.value;
+  const abstract=document.getElementById('demo-abstract').checked;
+  const style=abstract?t('Abstract','抽象指令'):t('Standard','普通指令');
+  document.getElementById('demo-tag').textContent=task.toUpperCase()+' · '+style;
+  document.getElementById('demo-instruction').textContent=instructions[task][lang][abstract?'abstract':'ordinary'];
+}
+for(const field of [demoScene,demoLevel])field.addEventListener('change',previewInstruction);
+document.getElementById('demo-game').addEventListener('taskchange',previewInstruction);
+for(const choice of document.querySelectorAll('input[name="demo-instruction"]')){
+  choice.addEventListener('change',()=>{
+    if(!choice.checked)return;
+    previewInstruction();
+    const url=new URL(location.href);
+    url.searchParams.set('collection',choice.value);
+    history.replaceState(history.state,'',url);
+  });
+}
 if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
 const originals=new Map([...document.querySelectorAll('[data-i18n],[data-i18n-html]')].map(el=>[el,el.innerHTML]));
@@ -68,9 +95,11 @@ function safeLink(value){if(typeof value!=='string'||!value.trim())return null;t
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function link(label,url,cls='button secondary'){const a=el('a',cls,label);a.href=url;return a;}
 function setLanguage(){
+  demoLanguage.value=lang;
+  previewInstruction();
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
-  const description=t('Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.','3DARC 的 12 个场景包含 48 个任务配置。具体指令（Standard）和抽象指令（Abstract）均可搭配语义控制版（Semantic）或原生控制版（Native）。');
+  const description=t('Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.','3DARC 的 12 个场景包含 48 个任务配置。普通指令（Standard）和抽象指令（Abstract）均可搭配语义控制版（Semantic）或原生控制版（Native）。');
   document.querySelector('meta[name="description"]').content=description;
   document.querySelector('meta[property="og:title"]').content=document.title;
   document.querySelector('meta[property="og:description"]').content=description;
@@ -135,6 +164,9 @@ function renderPaperResults(){
   )));
 }
 function renderBoard(){document.querySelector('.official-results').hidden=!Object.values(release.leaderboards||{}).some(rows=>Array.isArray(rows)&&rows.some(r=>r?.verified===true));const board=document.getElementById('board');board.setAttribute('aria-labelledby',`tab-${track}`);board.replaceChildren();const entries=release.leaderboards?.[track];const rows=(Array.isArray(entries)?entries:[]).filter(r=>r&&r.verified===true&&typeof r.model==='string'&&typeof r.protocol==='string'&&typeof r.score==='number'&&Number.isFinite(r.score)&&safeLink(r.report));if(!rows.length){const box=el('div','empty-board');box.append(el('p','',t('No official entries published yet.','官方成绩待发布。')));board.append(box);return;}const wrap=el('div','board-table-wrap'),table=el('table','board-table'),thead=el('thead'),head=el('tr');for(const label of [t('Model','模型'),t('Score','分数'),t('Protocol','协议'),t('Evidence','证据')])head.append(el('th','',label));thead.append(head);const body=el('tbody');for(const r of rows){const row=el('tr');row.append(el('td','',r.model),el('td','',String(r.score)),el('td','',r.protocol));const report=el('td');report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));row.append(report);body.append(row);}table.append(thead,body);wrap.append(table);board.append(wrap);}
+demoLanguage.addEventListener('change',()=>{
+  if(demoLanguage.value!==lang)document.getElementById('language').click();
+});
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';setLanguage();});
 for(const button of document.querySelectorAll('[data-track]'))button.addEventListener('click',()=>{track=button.dataset.track;for(const b of document.querySelectorAll('[data-track]'))b.setAttribute('aria-selected',b===button?'true':'false');renderBoard();});
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
