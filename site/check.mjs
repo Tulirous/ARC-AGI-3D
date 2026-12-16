@@ -482,6 +482,18 @@ for(const id of ['action-spaces','rollouts','rollout-play','rollout-scene','roll
 // Instruction abstraction and robot control are independent dimensions.
 const overview=homepage.match(/<section id="benchmark"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(overview);
+// L2 starts with both books on the return table. Keep the preview and example in sync.
+const library=instructions['rf02-L2'];
+assert.deepEqual(library,{
+  zh:{ordinary:'将还书台上的书放回书架',abstract:'还书'},
+  en:{ordinary:'Put the books from the return table back on the shelves.',abstract:'Return the books'}
+});
+for(const [example,collection] of [['standard','ordinary'],['abstract','abstract']]){
+  const key='instructions.'+example+'.example';
+  assert.ok(overview.includes('data-i18n="'+key+'">“'+library.en[collection]+'”</strong>'));
+  assert.ok(appSource.includes("'"+key+"':'“"+library.zh[collection]+"”'"));
+}
+
 const counts=[...overview.matchAll(/<strong>(\d+)<\/strong>\s*<span data-i18n="stats\.(\w+)"/g)];
 assert.deepEqual(Object.fromEntries(counts.map(([,n,key])=>[key,Number(n)])),
   {scenes:12,tasks:48,instructions:2,controls:2});

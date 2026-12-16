@@ -1,5 +1,5 @@
 import {initStudy} from './study.js?v=3';
-import {instructions} from './instructions.js';
+import {instructions} from './instructions.js?v=rf02table';
 import {initRollouts} from './rollouts.js';
 import {initReplay} from './engine.js';
 import {createPaperCharts, validPaperResults} from './paper-charts.js?v=results1';
@@ -39,7 +39,7 @@ const zh = {
   'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
   'actions.title':'<span>两种指令，</span><span>两套控制层级。</span>','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
   'instructions.title':'指令的抽象程度','instructions.context':'RF02-L2 · 图书馆还书示例',
-  'instructions.standard':'普通指令','instructions.standard.example':'“将还书车上的书放回到书架”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
+  'instructions.standard':'普通指令','instructions.standard.example':'“将还书台上的书放回书架”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
   'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
   'controls.title':'控制层级','controls.context':'两版均支持普通指令和抽象指令。',
   'actions.high.title':'语义控制版','actions.high.focus':'场景理解、规则推理、任务规划与高层交互',

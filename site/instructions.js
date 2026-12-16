@@ -5,7 +5,7 @@ export const instructions = {
   "rf01-L3": {"zh": {"ordinary": "待发区快递重量核对并归类", "abstract": "代发快递核验分装"}, "en": {"ordinary": "Check the weights of the parcels in the dispatch area and sort them.", "abstract": "Check and sort the outgoing parcels"}},
   "rf01-L4": {"zh": {"ordinary": "待发区快递入笼车", "abstract": "待发快递分装"}, "en": {"ordinary": "Load the parcels in the dispatch area into the roll cages.", "abstract": "Sort the outgoing parcels"}},
   "rf02-L1": {"zh": {"ordinary": "整理椅子，还书车归位", "abstract": "整理阅览区"}, "en": {"ordinary": "Arrange the chairs and return the book cart to its parking area.", "abstract": "Tidy the reading area"}},
-  "rf02-L2": {"zh": {"ordinary": "将还书车上的书放回到书架", "abstract": "还书"}, "en": {"ordinary": "Return the books on the book cart to the shelves.", "abstract": "Return the books"}},
+  "rf02-L2": {"zh": {"ordinary": "将还书台上的书放回书架", "abstract": "还书"}, "en": {"ordinary": "Put the books from the return table back on the shelves.", "abstract": "Return the books"}},
   "rf02-L3": {"zh": {"ordinary": "归还还书车上以及书架上一本放错的书，还书车归位", "abstract": "完成整理图书流程"}, "en": {"ordinary": "Return the books on the cart and the misplaced book on the shelf, then return the cart to its parking spot.", "abstract": "Complete the library tidying routine"}},
   "rf02-L4": {"zh": {"ordinary": "将还书车上的书放回到书架", "abstract": "还书"}, "en": {"ordinary": "Return the books on the book cart to the shelves.", "abstract": "Return the books"}},
   "rf03-L1": {"zh": {"ordinary": "收好床上的衣物", "abstract": "收好衣物"}, "en": {"ordinary": "Put away the laundry on the bed.", "abstract": "Put away the laundry"}},
