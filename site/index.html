@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
-  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
+  <meta name="description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
+  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=eval4">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=public-a4">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
@@ -28,7 +28,7 @@
           <p class="hero-lead" data-i18n="hero.lead">How much can an agent infer from a goal? Test it with detailed or abstract instructions, using high-level interactions or direct robot control.</p>
 
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#evaluate" data-i18n="hero.evaluate">Evaluate a model</a></div>
-          <p class="release-note" id="release-status">SDK 0.1.0a4 preview · Evaluation requests open · Certification pending</p>
+          <p class="release-note" id="release-status">Linux preview v0.1.0a4 · 48 local episodes · Requests open for all 96 episodes</p>
         </div>
 
       </section>
@@ -255,21 +255,51 @@
     <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title">
       <div class="section-heading">
         <h2 id="evaluate-title" data-i18n="eval.title">Evaluate your model.</h2>
-        <p data-i18n="eval.intro">Semantic and Native have separate leaderboards. Choose G1/F for Semantic or one robot for Native. AlohaMini2 and Quanta X1 Pro/G share the Native leaderboard, with the robot shown for each result.</p>
+        <p data-i18n="eval.intro">G1/F has its own Semantic leaderboard. AlohaMini2 and Quanta X1 Pro/G share the Native leaderboard. Each entry identifies the model, version and robot.</p>
       </div>
       <div class="evaluation-options">
         <article aria-labelledby="self-test-title">
           <h3 id="self-test-title" data-i18n="eval.public.title">Local testing · 48 episodes</h3>
-          <p data-i18n="eval.public.scope">The six even-numbered scenes cover 24 tasks. Each has a Standard and an Abstract instruction. Local testing is optional.</p>
-          <p data-i18n="eval.public.status">Download SDK 0.1.0a4 and a Linux x86_64 runtime. The guide includes a camera and motion test you can run without a model.</p>
-          <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md" data-i18n="eval.public.link">Downloads and setup</a>
+          <p data-i18n="eval.public.scope">Run L1–L4 in RF02, RF04, RF06, RF08, RF10 and RF12. Each of the 24 tasks has a Standard and an Abstract instruction in English.</p>
+          <p class="kit-info" data-i18n="eval.public.status">Install the SDK and one runtime on Linux x86_64 with Python 3.12.</p>
+          <ul class="kit-downloads">
+            <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a4/arc_agi3d-0.1.0a4-py3-none-any.whl">
+              <span>SDK 0.1.0a4 <small>Python wheel</small></span><span class="kit-size">26 KiB</span>
+            </a></li>
+            <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a4/arc-even-linux-x86_64.tar.gz">
+              <span>G1/F · AlohaMini2 <small>MuJoCo 3.3.7</small></span><span class="kit-size">172 MiB</span>
+            </a></li>
+            <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a4/arc-quanta-x1-linux-x86_64.tar.gz">
+              <span>Quanta X1 Pro/G <small>MuJoCo 4.1.0</small></span><span class="kit-size">82 MiB</span>
+            </a></li>
+          </ul>
+          <div class="eval-actions">
+            <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md" data-i18n="eval.public.link">Setup and model integration</a>
+            <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4" data-i18n="eval.public.release">GitHub release</a>
+          </div>
         </article>
         <article aria-labelledby="official-test-title">
-          <h3 id="official-test-title" data-i18n="eval.official.title">Official evaluation · 96 episodes</h3>
-          <p data-i18n="eval.official.scope">The team evaluates all 12 scenes under both instruction types, including a fresh run of the public tasks. Only official runs count.</p>
-          <p id="request-warning" data-i18n="eval.official.status">A request registers your model for review. Runs depend on reproducibility checks and runtime acceptance. GitHub issues are public. Never post credentials.</p>
-          <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" data-i18n="eval.official.link" aria-describedby="request-warning">Request a full evaluation</a>
+          <h3 id="official-test-title" data-i18n="eval.official.title">Official test · 96 episodes</h3>
+          <p data-i18n="eval.official.scope">No local score is required. We run all 12 scenes from scratch, including the six public scenes and the six reserved scenes.</p>
+          <ol class="eval-steps">
+            <li data-i18n="eval.official.register">Choose Semantic or Native and one robot. Provide your model version, policy and reproduction steps.</li>
+            <li data-i18n="eval.official.review">The team checks reproducibility and schedules the run once the environment passes review.</li>
+            <li data-i18n="eval.official.score">We run all 48 tasks under both instruction types. Only reviewed results count toward the leaderboard.</li>
+          </ol>
+          <p id="request-warning" data-i18n="eval.official.status">GitHub issues are public. Never post credentials or confidential files.</p>
+          <div class="eval-actions">
+            <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" data-i18n="eval.official.link" aria-describedby="request-warning">Request an evaluation</a>
+            <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md" data-i18n="eval.official.guide">Process and scoring</a>
+          </div>
         </article>
+      </div>
+      <div class="eval-evidence">
+        <h3 data-i18n="eval.checks.title">Preview checks</h3>
+        <div>
+          <p data-i18n="eval.checks.summary">Across the three interfaces, all 144 public combinations opened, returned camera images, accepted an action and closed. The packages rejected all 144 requests for odd-numbered scenes.</p>
+          <p data-i18n="eval.checks.limits">Tests ran on one Ubuntu 24.04 host. We still need to verify that every task is solvable and freeze new private instances. No scores have been certified.</p>
+          <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a4/SHA256SUMS" data-i18n="eval.checks.hashes">Download verified SHA-256 checksums</a>
+        </div>
       </div>
       <div id="resource-links" class="resource-links"><a class="button secondary" href="guide.html" data-i18n="resources.docs">Evaluation guide</a></div>
     </section>
@@ -277,7 +307,7 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=eval4"></script>
+  <script type="module" src="app.js?v=public-a4"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
   <script type="module" src="demo.js?v=study2"></script>

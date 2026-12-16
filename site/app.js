@@ -53,15 +53,24 @@ const zh = {
   'rollouts.error':'播放失败，可尝试直接打开 MP4 或选择其他回放。',
 
   'eval.title':'评测你的模型。',
-  'eval.intro':'Semantic 和 Native 分榜。语义控制使用 G1/F。原生控制每次选择 AlohaMini2 或 Quanta X1 Pro/G，两款机器人共用 Native 榜，成绩标明所用机器人。',
+  'eval.intro':'Semantic 语义控制使用 G1/F，单独排名。AlohaMini2 和 Quanta X1 Pro/G 共用 Native 原生控制榜。成绩会注明模型、版本和机器人。',
   'eval.public.title':'本地自测 · 48 局',
-  'eval.public.scope':'6 个偶数编号场景共 24 关，每关分别使用普通指令和抽象指令。是否自测由你决定。',
-  'eval.public.status':'下载 SDK 0.1.0a4 和 Linux x86_64 运行包。无需接入模型，就能先看机器人动作前后的相机画面。',
-  'eval.public.link':'自测包下载与使用指南',
+  'eval.public.scope':'开放 RF02、RF04、RF06、RF08、RF10、RF12 的 L1–L4，共 24 关。每关用普通和抽象两种英文指令各测一次。',
+  'eval.public.status':'Linux x86_64 · Python 3.12。请下载 SDK 和所选机器人的运行包。',
+  'eval.public.link':'安装与模型接入',
+  'eval.public.release':'GitHub 发布页',
   'eval.official.title':'官方代测 · 96 局',
-  'eval.official.scope':'官方用两种指令评测全部 12 个场景，公开部分也会重新运行。榜单只采用官方实测成绩。',
-  'eval.official.status':'提交申请后先登记，待复现检查和运行环境验收通过后再安排评测。GitHub 申请内容公开，请勿填写密钥或密码。',
+  'eval.official.scope':'无需先自测。我们会从头运行全部 12 个场景，包括 6 个公开场景和 6 个保留的奇数场景。',
+  'eval.official.register':'选择控制层级和一款机器人，填写模型名称、版本、策略及复现步骤。',
+  'eval.official.review':'项目方核对复现材料，运行环境通过验收后安排测评。',
+  'eval.official.score':'全部 48 关分别用普通和抽象指令运行。榜单只采用经审核的官方成绩。',
+  'eval.official.status':'GitHub 申请内容公开，请勿填写密钥或上传保密文件。',
   'eval.official.link':'申请全量代测',
+  'eval.official.guide':'申请流程与计分',
+  'eval.checks.title':'预览版验证范围',
+  'eval.checks.summary':'三个接口共 144 个公开测试条件，均通过启动、取图、执行动作和关闭检查。运行包拒绝了全部 144 个奇数场景请求。',
+  'eval.checks.limits':'目前仅在一台 Ubuntu 24.04 主机上验证。逐关可解性验证和新隐藏实例封存尚未完成，暂无认证成绩。',
+  'eval.checks.hashes':'下载已核对的 SHA-256 校验文件',
   'resources.docs':'测评指南',
   'results.title':'论文实验结果。','results.intro':'10 种智能体配置在 G1/F 语义控制下分别挑战相同的 48 关。使用普通指令时，480 局中完成了 95 局。换成抽象指令后，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
   'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
@@ -119,7 +128,7 @@ function setLanguage(){
   previewInstruction();
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
-  const description=t('Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.','3DARC 的 12 个场景包含 48 个任务配置。普通指令（Standard）和抽象指令（Abstract）均可搭配语义控制版（Semantic）或原生控制版（Native）。');
+  const description=t('Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.','ARC-AGI-3D 支持语义控制与原生控制。下载 6 个偶数场景自测 48 局，或申请覆盖全部 12 个场景的 96 局官方代测。');
   document.querySelector('meta[name="description"]').content=description;
   document.querySelector('meta[property="og:title"]').content=document.title;
   document.querySelector('meta[property="og:description"]').content=description;
@@ -145,8 +154,8 @@ function renderRelease(){
   status.textContent=releaseFailed ? t('Release information could not be loaded.','暂时无法加载发布信息。')
     : release.status==='published'
     ? t('Benchmark release available','测评版本已发布')
-    : t('SDK 0.1.0a4 preview · Evaluation requests open · Certification pending',
-        'SDK 0.1.0a4 预览版 · 可登记代测申请 · 正式认证待完成');
+    : t('Linux preview v0.1.0a4 · 48 local episodes · Requests open for all 96 episodes',
+        'Linux 预览版 v0.1.0a4 · 开放 48 局自测与 96 局全量代测申请');
   const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 // The v1 metadata uses the original robot names as its two board keys.
 function publishedRows(key){

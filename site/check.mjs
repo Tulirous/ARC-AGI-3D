@@ -238,6 +238,30 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const request=repo+'/issues/new?template=evaluation.yml';
   const section=homepage.match(/<section id="evaluate"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section && homepage.includes('href="#evaluate"'));
+  const preview=JSON.parse(fs.readFileSync(path.join(root,'../runtime/preview.json'),'utf8'));
+  const tag='v'+preview.sdk_version;
+  const base=repo+'/releases/download/'+tag+'/';
+  assert.equal(preview.download_base,base);
+  assert.equal(preview.official,false);
+  const links=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a).href);
+  const files=[preview.sdk,...preview.runtimes];
+  assert.deepEqual(links.filter(href=>href.includes('/releases/download/')).sort(),
+    [...files.map(item=>base+item.file),base+'SHA256SUMS'].sort());
+  assert.ok(links.includes(repo+'/releases/tag/'+tag));
+  assert.ok(links.includes(repo+'/blob/main/docs/submissions.md'));
+  for(const item of files){
+    const row=section.split('href="'+base+item.file+'"')[1].split('</a>')[0];
+    const size=item.tracks?Math.round(item.bytes/1048576)+' MiB':Math.round(item.bytes/1024)+' KiB';
+    assert.ok(row.includes(size),item.file+' download size');
+    if(!item.tracks)continue;
+    assert.ok(row.includes('MuJoCo '+item.mujoco));
+    for(const track of item.tracks)assert.ok(row.includes({
+      'g1-f':'G1/F','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
+    }[track]),item.file+' robot mapping');
+  }
+  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Linux x86_64','Python 3.12','144']){
+    assert.ok(section.includes(token) && appSource.includes(token),'Bilingual preview scope '+token);
+  }
   const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.deepEqual(guide.map(([,lang])=>lang),['en','zh']);
   for(const [,lang,html] of guide){
@@ -258,8 +282,9 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     }
     assert.match(html,lang==='en'?/GitHub issues are public/:/GitHub 申请内容公开/);
   }
-  for(const key of ['title','intro','public.title','public.scope','public.status','public.link',
-    'official.title','official.scope','official.status','official.link']){
+  for(const key of ['title','intro','public.title','public.scope','public.status','public.link','public.release',
+    'official.title','official.scope','official.register','official.review','official.score','official.status',
+    'official.link','official.guide','checks.title','checks.summary','checks.limits','checks.hashes']){
     assert.ok(section.includes('data-i18n="eval.'+key+'"') && appSource.includes("'eval."+key+"':"));
   }
   assert.ok(section.includes('48 episodes') && section.includes('96 episodes'));
