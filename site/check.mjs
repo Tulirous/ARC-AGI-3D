@@ -5,10 +5,28 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
+import {resolveRollout,durationLabel} from './rollouts.js';
+import {sampleState} from './engine.js';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
 import {validPaperAppendix} from './appendix-charts.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
+const replayFiles={
+  "rf03.webp": "e77c4faefb1483ffe9fd6f53447e74c5fae0b253b1a28aa844a740877ba6985d",
+  "rf03.mp4": "27ed53c3f56b79575938b9bd8d2baffa65686492300c5fc69ec5d0ad3e2333af",
+  "rf03.json": "dfed4e106bc176b86d047fde7e09cf5a108efce7793c8468579ab7e2a9c737b1"
+};
+for(const [name,hash] of Object.entries(replayFiles)){
+  const data=fs.readFileSync(path.join(root,'assets/engine',name));
+  assert.ok(data.length<3*1024*1024);
+  assert.equal(createHash('sha256').update(data).digest('hex'),hash,'Unexpected RF03 asset '+name);
+}
+const recording=JSON.parse(fs.readFileSync(path.join(root,'assets/engine/rf03.json')));
+assert.equal(recording.engine,'MuJoCo 4.1.0');
+assert.equal(recording.minVertexHeightMm.length,440);
+assert.deepEqual(sampleState(recording,280),{seconds:28,commands:1400,physics:11200,height:275});
+assert.deepEqual(sampleState(recording,440),{seconds:44,commands:2200,physics:17600,height:1});
+assert.throws(()=>sampleState(recording,0));
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
 const paper=JSON.parse(fs.readFileSync(path.join(root,'paper-results.json'),'utf8'));
 const analysis=JSON.parse(fs.readFileSync(path.join(root,'paper-analysis.json'),'utf8'));
@@ -69,6 +87,8 @@ for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0'
 assert.equal(release.schema,'arc-public-site-v1');
 for(const field of ['repository','runtime','paper','submission','demo_video']){if(release[field]!==null){assert.equal(typeof release[field],'string');assert.ok(['http:','https:'].includes(new URL(release[field]).protocol));}}
 const pages=new Map(['index.html','guide.html'].map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
+assert.equal(pages.get('guide.html').split('arc-eval verify-suite runs/mini2-independent').length, 3,
+  'Both languages must show the offline suite check');
 function attributes(tag){
   return Object.fromEntries([...tag.matchAll(/\b([\w-]+)\s*=\s*(['"])(.*?)\2/g)].map(([,key,,value])=>[key.toLowerCase(),value.replaceAll('&amp;','&')]));
 }
@@ -98,7 +118,7 @@ for(const [file,source] of pages){
   }
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
-for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','paper-appendix','benchmark','scene-explorer'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
+for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','paper-appendix','benchmark','scene-explorer','v2','engine-video','engine-time','engine-play','engine-height'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
 assert.ok(!homeIds.has('hero-motion-toggle'),'The requested decorative background has no pause button');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
@@ -266,12 +286,12 @@ assert.ok(typeof motion.scope==='string'&&motion.scope.length>0);
 assert.ok(Array.isArray(motion.clips));assert.equal(motion.clips.length,12);
 assert.deepEqual(motion.clips.map(c=>c.scene).sort(),catalog.map(c=>c.id).sort(),'Motion clips must cover RF01–RF12 exactly once');
 const permittedMotionFiles=new Set(['manifest.json']);
-function verifyMotionAsset(metadata,expected,kind){
+function verifyMotionAsset(metadata,expected,kind,directory=motionRoot,allowed=permittedMotionFiles){
   exactKeys(metadata,['file','sha256','bytes'],expected);
   assert.equal(metadata.file,expected);
   assert.match(metadata.sha256,/^[0-9a-f]{64}$/);
   assert.ok(Number.isSafeInteger(metadata.bytes)&&metadata.bytes>0);
-  const file=path.join(motionRoot,expected);
+  const file=path.join(directory,expected);
   assert.ok(fs.existsSync(file),`Missing motion asset: ${expected}`);
   assert.ok(fs.lstatSync(file).isFile(),`Motion assets must be regular files: ${expected}`);
   const bytes=fs.readFileSync(file);
@@ -279,7 +299,75 @@ function verifyMotionAsset(metadata,expected,kind){
   assert.equal(createHash('sha256').update(bytes).digest('hex'),metadata.sha256,`${expected}: SHA-256 differs from manifest`);
   if(kind==='movie')assert.equal(bytes.subarray(4,8).toString('ascii'),'ftyp',`${expected}: missing MP4 header`);
   else assert.ok(bytes.length>3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff,`${expected}: missing JPEG header`);
-  permittedMotionFiles.add(expected);
+  allowed.add(expected);
+  return bytes;
+}
+// Rollouts have a separate publication boundary from the 12 short motion clips.
+const rolloutDir=path.join(root,'assets/rollouts');
+const expectedRollouts=new Set(['manifest.json']);
+const rolloutManifest=path.join(rolloutDir,'manifest.json');
+assert.ok(fs.lstatSync(rolloutDir).isDirectory() && fs.lstatSync(rolloutManifest).isFile());
+const rollouts=JSON.parse(fs.readFileSync(rolloutManifest,'utf8'));
+exactKeys(rollouts,['schema','fps','simSpeed','preview','scenes'],'Native rollouts');
+assert.equal(rollouts.schema,'arc-rollouts-v1');
+assert.equal(rollouts.fps,25);
+assert.equal(rollouts.simSpeed,5);
+const scenesWithRuns=catalog.filter(scene=>scene.id!=='RF03');
+exactKeys(rollouts.scenes,scenesWithRuns.map(s=>s.id),'Scenes with Native rollouts');
+const distinctMovies=new Set();
+function checkRollout(id,clip) {
+  assert.ok(Number.isSafeInteger(clip.frames)&&clip.frames>0);
+  assert.ok(!distinctMovies.has(clip.movie.sha256),'Reused rollout '+id);
+  distinctMovies.add(clip.movie.sha256);
+  for(const [type,extension] of [['movie','.mp4'],['poster','.jpg']]){
+    const {bytes,sha256}=clip[type];
+    exactKeys(clip[type],['bytes','sha256'],id+extension);
+    assert.ok(bytes<=3*1024*1024);
+    const asset=verifyMotionAsset({file:id+extension,bytes,sha256},id+extension,type,rolloutDir,expectedRollouts);
+    if(type==='poster'){
+      // A contact sheet is also a valid JPEG but does not fit the player.
+      let offset=2;
+      while(offset+9<asset.length&&asset[offset]===0xff&&![0xc0,0xc2].includes(asset[offset+1])){
+        offset+=2+asset.readUInt16BE(offset+2);
+      }
+      assert.ok([0xc0,0xc2].includes(asset[offset+1]),id+' missing JPEG frame');
+      assert.deepEqual([asset.readUInt16BE(offset+7),asset.readUInt16BE(offset+5)],[1280,720],id+' poster size');
+    }
+  }
+}
+exactKeys(rollouts.preview,['movie','poster','frames'],'Rollout preview');
+assert.equal(rollouts.preview.frames,55*rollouts.fps);
+assert.equal(durationLabel(rollouts.preview.frames,rollouts.fps),'00:55');
+assert.equal(durationLabel(1499,25),'01:00');
+checkRollout('preview',rollouts.preview);
+for(const {id,en,zh} of scenesWithRuns){
+  const scene=rollouts.scenes[id];
+  exactKeys(scene,['en','zh','tasks'],id);
+  assert.equal(scene.en,en);assert.equal(scene.zh,zh);
+  exactKeys(scene.tasks,['L1','L2','L3','L4'],id+' levels');
+  for(const [level,clip] of Object.entries(scene.tasks)){
+    const key=id+'-'+level;
+    exactKeys(clip,['en','zh','movie','poster','frames'],key);
+    assert.match(clip.zh,/\p{Script=Han}/u);assert.match(clip.en,/[a-zA-Z]/);
+    assert.deepEqual(resolveRollout(rollouts.scenes,key),{scene:id,level});
+    checkRollout(key,clip);
+  }
+}
+for(const invalid of [null,'RF03-L1','RF02-L5','RF02','RF99-L1','../RF02-L1','constructor']){
+  assert.deepEqual(resolveRollout(rollouts.scenes,invalid),{scene:'RF02',level:null});
+}
+assert.deepEqual(fs.readdirSync(rolloutDir).sort(),[...expectedRollouts].sort());
+const film=homepage.match(/<video\b[^>]*\bid="rollout-video"[^>]*>/)?.[0];
+assert.ok(film && !attributes(film).src && attributes(film).preload==='none','Rollouts must load only on request');
+assert.equal(attributes(film).poster,'assets/rollouts/preview.jpg');
+for(const id of ['action-spaces','rollouts','rollout-play','rollout-scene','rollout-levels','rollout-preview','book-rollout'])assert.ok(homeIds.has(id),id);
+const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
+for(const name of ['ARC-AGI-3D Semantic','ARC-AGI-3D Native']){
+  assert.ok(homepage.replace(/<[^>]+>/g,'').includes(name));
+  assert.ok(pages.get('guide.html').includes(name));
+}
+for(const label of ['语义控制版','原生控制版','场景理解、规则推理、任务规划与高层交互','自主决策、运动控制、物理接触与精细操作']){
+  assert.ok(appSource.includes(label)&&pages.get('guide.html').includes(label));
 }
 for(const clip of motion.clips){
   exactKeys(clip,['scene','robot','duration_seconds','fps','speed','actual_planar_displacement_m','movie','poster'],clip.scene);
@@ -386,4 +474,4 @@ for(const scene of catalog){
 }
 for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
-console.log(`Site checks passed: ${catalog.length*4} task configurations, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
+console.log(`Site checks passed: ${catalog.length*4} task configurations, 440 RF03 replay samples, two control levels, ${distinctMovies.size-1} Native rollouts and a 55-second preview, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);

@@ -1,0 +1,656 @@
+{
+  "schema": "arc-rollouts-v1",
+  "fps": 25,
+  "simSpeed": 5,
+  "preview": {
+    "frames": 1375,
+    "movie": {
+      "bytes": 3060777,
+      "sha256": "2f14ac98f5a95aec960e9c6f583e5bcf8c942775574ae1a210f0440114fc2fe6"
+    },
+    "poster": {
+      "bytes": 117421,
+      "sha256": "ede91cc08471c437db0d4e25d4de56921264f26f23bdac31117b484459bc220f"
+    }
+  },
+  "scenes": {
+    "RF01": {
+      "zh": "工业园区",
+      "en": "Industrial park",
+      "tasks": {
+        "L1": {
+          "zh": "恢复供电，打开卷帘门",
+          "en": "Restore power and open the roller door",
+          "frames": 479,
+          "movie": {
+            "bytes": 2639313,
+            "sha256": "c863209372bf827e767ac034a664a5928725bcb8c718947924b6b9297320f365"
+          },
+          "poster": {
+            "bytes": 154326,
+            "sha256": "2b780e967e0a86c54508ee588e475ad3362ad2a2a255caa9ebc04ad3e47f5f39"
+          }
+        },
+        "L2": {
+          "zh": "按标记将包裹装入笼车",
+          "en": "Sort parcels into marked roll cages",
+          "frames": 1063,
+          "movie": {
+            "bytes": 3070240,
+            "sha256": "2be8bb6a6ac560306c3aeacc0042351849570c3dffb50f243b51d4b7d8794451"
+          },
+          "poster": {
+            "bytes": 203931,
+            "sha256": "ca15377a913262cf7fe542c98d6615b92e2b0ad3d2f4edd948ecc41de541b21d"
+          }
+        },
+        "L3": {
+          "zh": "逐件称重并分类",
+          "en": "Weigh and sort each parcel",
+          "frames": 2379,
+          "movie": {
+            "bytes": 3079004,
+            "sha256": "7b89bd2bbf81cbb671be879f9beeb49247e4b3f8923d4a5b2d6cfa1b37b961ae"
+          },
+          "poster": {
+            "bytes": 201048,
+            "sha256": "6b9dfff786e2a4a51e06559a823bc8a6dedb045e93fd5ea363f83754290650b7"
+          }
+        },
+        "L4": {
+          "zh": "应对停电，完成包裹分拣",
+          "en": "Restore power and finish sorting parcels",
+          "frames": 1691,
+          "movie": {
+            "bytes": 3072420,
+            "sha256": "edd768cefc622edda41d3244573815868798ecd0508595a1c07dbff28b8a0e0f"
+          },
+          "poster": {
+            "bytes": 196289,
+            "sha256": "383db1a5432aa2983420e2dc7082929b30a1f7f8bf5fc639e563d728bce7b771"
+          }
+        }
+      }
+    },
+    "RF02": {
+      "zh": "图书馆",
+      "en": "Library",
+      "tasks": {
+        "L1": {
+          "zh": "推回椅子，停好还书车",
+          "en": "Tuck in chairs and park the book cart",
+          "frames": 4553,
+          "movie": {
+            "bytes": 3093589,
+            "sha256": "5cf49bf0cb002ee3900d78d95f6fa5b3dd02721b90c9230cafa4c4761564da36"
+          },
+          "poster": {
+            "bytes": 157904,
+            "sha256": "24b7ea86310afcfb362eccaf79194f6bec02e856ebcd78b54c423e98e11bf5a1"
+          }
+        },
+        "L2": {
+          "zh": "按颜色把书放回书架",
+          "en": "Reshelve books by color",
+          "frames": 1622,
+          "movie": {
+            "bytes": 3070151,
+            "sha256": "04c08ad2a7389cb4f13cdd1bfb2b3c3a98ddbe98fe26c06bfb71c6ba9cdbfea4"
+          },
+          "poster": {
+            "bytes": 118334,
+            "sha256": "57696e416467906e53bb11e6f9e15b3802e105963a2a0594e86e7d71ebb0ca46"
+          }
+        },
+        "L3": {
+          "zh": "纠正错架书，归还图书和书车",
+          "en": "Reshelve books, fix a mix-up and park the cart",
+          "frames": 3199,
+          "movie": {
+            "bytes": 3088029,
+            "sha256": "2e959f10c3d491e1871e890357864cb954674c336c7905a8eee7f4cdd203faf6"
+          },
+          "poster": {
+            "bytes": 81619,
+            "sha256": "a27558e4093c054f282c698bc7e3439ae45a042e38675f92e20aefd925b04225"
+          }
+        },
+        "L4": {
+          "zh": "灭火后把书放回书架",
+          "en": "Put out the fire and reshelve the books",
+          "frames": 3542,
+          "movie": {
+            "bytes": 3088886,
+            "sha256": "524ddb13cf0e2a337992630df9e7cf5739592e02dde7a6bb1b7f1e374ce8078d"
+          },
+          "poster": {
+            "bytes": 158654,
+            "sha256": "fe2a7a79c3f9128c4c754d92af7da535ca855df4486776299020bf4e3ad5be62"
+          }
+        }
+      }
+    },
+    "RF04": {
+      "zh": "酒店客房",
+      "en": "Hotel room",
+      "tasks": {
+        "L1": {
+          "zh": "停好清洁车",
+          "en": "Park the housekeeping cart",
+          "frames": 533,
+          "movie": {
+            "bytes": 2926638,
+            "sha256": "b5dd403333c81d94053fbcb8af37041e249c7843f0e8bb7008ba7c72cee998b9"
+          },
+          "poster": {
+            "bytes": 229854,
+            "sha256": "aded8440a8c85dacba5702fc2b7295a0dbddd4d0186a38074db5648810b98b3a"
+          }
+        },
+        "L2": {
+          "zh": "更换用过的杯子和毛巾",
+          "en": "Replace used cups and towels",
+          "frames": 1732,
+          "movie": {
+            "bytes": 3079383,
+            "sha256": "99fdd2af5d6696c0106ab98b16a41e434953f1a92ba182d37190ba7a3fb45e27"
+          },
+          "poster": {
+            "bytes": 205836,
+            "sha256": "b424f705a51e727818e6e2269eb9c468fe0309eabb4056605b37e401dff75e53"
+          }
+        },
+        "L3": {
+          "zh": "清走垃圾，换好用品并停回清洁车",
+          "en": "Remove trash, restock and park the cart",
+          "frames": 3364,
+          "movie": {
+            "bytes": 3092377,
+            "sha256": "653a6420264afba992a4caee77ce8e78d6bc02a74dc5a949314ba4bbed125aa3"
+          },
+          "poster": {
+            "bytes": 133405,
+            "sha256": "07746fe3431573bea009c212a3f78d120db7bb3da718c4a07febb0284085be45"
+          }
+        },
+        "L4": {
+          "zh": "更换杯子和毛巾，关窗挡雨",
+          "en": "Replace supplies and close the window against rain",
+          "frames": 1994,
+          "movie": {
+            "bytes": 3090077,
+            "sha256": "2b64f18edf21189f0c666873e73f2fb592a074a5e1d50e8727b8694407141bc1"
+          },
+          "poster": {
+            "bytes": 223455,
+            "sha256": "0d4e051f5b265b2ee82ac84233643157409c5508505600c8ddae5d6493befda0"
+          }
+        }
+      }
+    },
+    "RF05": {
+      "zh": "家庭漏水",
+      "en": "Household leak",
+      "tasks": {
+        "L1": {
+          "zh": "用盆接住天花板漏水",
+          "en": "Catch ceiling leaks in basins",
+          "frames": 811,
+          "movie": {
+            "bytes": 3088961,
+            "sha256": "4781ab519aac4c72527ebf7fa1abdb8008114bcda8d00f92639a77e069dc3fe4"
+          },
+          "poster": {
+            "bytes": 173773,
+            "sha256": "b17e4ae089dfb9fb700e2f4d5d66c231d91f80fa65b99e8802a24e45c3b30dfd"
+          }
+        },
+        "L2": {
+          "zh": "拖干地面，挂回拖把",
+          "en": "Mop the floor and hang up the mop",
+          "frames": 1739,
+          "movie": {
+            "bytes": 3077730,
+            "sha256": "5668be9d1c71dc17c037eddf8131b1006107ae6c8f71e86b61046af41e55d6cc"
+          },
+          "poster": {
+            "bytes": 253529,
+            "sha256": "c14b117b936baffb5fc78dd94632c1c60e353c1f91cde1f76a3a38ac908dda5d"
+          }
+        },
+        "L3": {
+          "zh": "关水止漏，拖干地面并挂回拖把",
+          "en": "Shut off the water, mop up and put the mop away",
+          "frames": 3790,
+          "movie": {
+            "bytes": 3101836,
+            "sha256": "b68f92efd2bdebc2b375b4af746f45caff42622f8afb59ad13eb3e9c4de1b613"
+          },
+          "poster": {
+            "bytes": 131816,
+            "sha256": "390845a2f748550278b55f15376efeaa89f8b824f2cfdf6f3af43c7fc962abb6"
+          }
+        },
+        "L4": {
+          "zh": "清理积水并应门",
+          "en": "Mop up and answer the door",
+          "frames": 2304,
+          "movie": {
+            "bytes": 3108210,
+            "sha256": "a492f899dc39eb2acc0d8fe93464929c3627ba9de68b3f19eec2abe2179e9c3a"
+          },
+          "poster": {
+            "bytes": 132813,
+            "sha256": "180bbd242f95d6545d750f9023e3e80e901ded8cc3b9d2acafb3a587b9c83ef6"
+          }
+        }
+      }
+    },
+    "RF06": {
+      "zh": "冷链转运",
+      "en": "Cold-chain transfer",
+      "tasks": {
+        "L1": {
+          "zh": "按温区装入样本",
+          "en": "Pack samples by temperature range",
+          "frames": 1290,
+          "movie": {
+            "bytes": 3056152,
+            "sha256": "866ecc1c119975906bc98ff6c70a18fd09f444f26c76e2534ef1dafebf2a7dca"
+          },
+          "poster": {
+            "bytes": 63679,
+            "sha256": "9dd43c8e520f87c71e62531b0db2c085897e21eafb7cf2e3ffb7bc845ba100bf"
+          }
+        },
+        "L2": {
+          "zh": "装好样本和冷袋，盖紧箱盖",
+          "en": "Pack the samples with cold packs and fit the lid",
+          "frames": 1176,
+          "movie": {
+            "bytes": 3066641,
+            "sha256": "eb940155fdcbb8d627b598798feaf2d5d3af35909ad8b15ce7d79f612fb7384d"
+          },
+          "poster": {
+            "bytes": 63151,
+            "sha256": "09b1907235f35d35440eb8c08c709c766b66701a5e7965af0726a1b550357c58"
+          }
+        },
+        "L3": {
+          "zh": "按送检单装箱并封箱",
+          "en": "Pack and seal boxes to match the lab checklist",
+          "frames": 2440,
+          "movie": {
+            "bytes": 3085778,
+            "sha256": "f060dde3faff896ee07337eb0a20f0bc0d3355191fa26f12f84cffe1dabd5cce"
+          },
+          "poster": {
+            "bytes": 138801,
+            "sha256": "87613dabaa27894f7f58fc5fd2098b36fa6fc0e024e82d23375ce8c9fd923b60"
+          }
+        },
+        "L4": {
+          "zh": "重启制冷设备，完成封箱",
+          "en": "Restart refrigeration and finish packing",
+          "frames": 1829,
+          "movie": {
+            "bytes": 3077951,
+            "sha256": "9bcba8f7c03fe808486073f95ee30c5aca0a141f71c6b0ce2d7e58d62082becb"
+          },
+          "poster": {
+            "bytes": 168421,
+            "sha256": "4ecf774fc4720ed4a64f0ca6c5d50452b126a68fb93a854a0de7d8af2bf7efae"
+          }
+        }
+      }
+    },
+    "RF07": {
+      "zh": "会议室",
+      "en": "Meeting room",
+      "tasks": {
+        "L1": {
+          "zh": "逐席摆好资料和水",
+          "en": "Set out handouts and water at each seat",
+          "frames": 2073,
+          "movie": {
+            "bytes": 3076735,
+            "sha256": "966d0e3830a9496adc9e594150723af35c9ab5f284a183e606b46e52b59f73b1"
+          },
+          "poster": {
+            "bytes": 281187,
+            "sha256": "1a70ed9a0c89ba585b4784df67926abba3110a4a69c68c53204b6142320d52b2"
+          }
+        },
+        "L2": {
+          "zh": "摆好资料和水，排齐座椅",
+          "en": "Arrange handouts, water bottles and chairs",
+          "frames": 1318,
+          "movie": {
+            "bytes": 3067724,
+            "sha256": "9295bc1eb2b5fc2a8e2edbdb53fa305834d8461373d501728d598b1d4617a174"
+          },
+          "poster": {
+            "bytes": 305564,
+            "sha256": "a4644e3fa78c5c21a96fcffa7cd8eb107c7260e7e24bf8dd5b055caa7f9a8086"
+          }
+        },
+        "L3": {
+          "zh": "按座次表布置会场",
+          "en": "Set up the room using the seating chart",
+          "frames": 1657,
+          "movie": {
+            "bytes": 3072051,
+            "sha256": "d90afb28eba8f2fecd12683946e95d58519ff85891ba15fb2a5148c9f85aed9f"
+          },
+          "poster": {
+            "bytes": 161744,
+            "sha256": "34c0b61f61b195fa9fefa459e63d1378926d4afc17eb7068e6809b63f30c0df0"
+          }
+        },
+        "L4": {
+          "zh": "布置会场并接听来电",
+          "en": "Set up the room and answer the phone",
+          "frames": 2052,
+          "movie": {
+            "bytes": 3087992,
+            "sha256": "bba0224a6fc93c85fc806f80aeade297451485d5d419597bcf9fa200f740a599"
+          },
+          "poster": {
+            "bytes": 298217,
+            "sha256": "e7fe890641395ea57086a9a606b8b325f7e25f7c6305ea7e1b19047a72d74f79"
+          }
+        }
+      }
+    },
+    "RF08": {
+      "zh": "中国家庭厨房",
+      "en": "Home kitchen",
+      "tasks": {
+        "L1": {
+          "zh": "开窗并关闭燃气灶和总阀",
+          "en": "Open the window, turn off the stove and close the gas valve",
+          "frames": 414,
+          "movie": {
+            "bytes": 2299492,
+            "sha256": "a5c547daee505fdefb2da9fedfd2a89abeef36b66cda852e731e516197331244"
+          },
+          "poster": {
+            "bytes": 174691,
+            "sha256": "718c38214892a4d2788e8cd85d1b7b279153ff35f3a4fc325f921e8be9e87081"
+          }
+        },
+        "L2": {
+          "zh": "烧开一壶水后关火",
+          "en": "Boil water and turn off the burner",
+          "frames": 1023,
+          "movie": {
+            "bytes": 3067744,
+            "sha256": "e7d8cd84253733f6d03bfef8b97af8fba9a8a1913d045a7b5ca9efa1a8226077"
+          },
+          "poster": {
+            "bytes": 106488,
+            "sha256": "08f816a39d432fa3ef10b8828f1f4414148acaf664c17db1352b1f8db43cc933"
+          }
+        },
+        "L3": {
+          "zh": "按菜谱煲汤",
+          "en": "Make soup from the recipe",
+          "frames": 2466,
+          "movie": {
+            "bytes": 3089449,
+            "sha256": "f84ddb5b49e9e38e467b834800ab3ecf977dfa5805594f77e117673ae3cf12f6"
+          },
+          "poster": {
+            "bytes": 88021,
+            "sha256": "b9fe1d72ffc60e2ea5da2ec527b0dea8916c88ca728b102a7bc87625a335fa23"
+          }
+        },
+        "L4": {
+          "zh": "烧水关火并处理压力锅异常",
+          "en": "Boil water and respond to a pressure cooker alert",
+          "frames": 1159,
+          "movie": {
+            "bytes": 3055175,
+            "sha256": "b3dfe56508395e812cae88fc1fa38b3b85fbcef31b8fa14812652d8a66f894fc"
+          },
+          "poster": {
+            "bytes": 103383,
+            "sha256": "5e761467cb8daba5e8fc4f2ae280da14461e4ce4e05068ee7149d02d06849dc1"
+          }
+        }
+      }
+    },
+    "RF09": {
+      "zh": "社区诊所",
+      "en": "Community clinic",
+      "tasks": {
+        "L1": {
+          "zh": "把病历送到各诊室",
+          "en": "Deliver patient charts to each exam room",
+          "frames": 1691,
+          "movie": {
+            "bytes": 3067995,
+            "sha256": "781eb1befdabd33a582428cc375ea10a0afbfcc3d977438d4d4f90908381a5e7"
+          },
+          "poster": {
+            "bytes": 119614,
+            "sha256": "d6964c9a7fd16773de5118782ecc6c1762d6911c116d1c68ce413951fb25167d"
+          }
+        },
+        "L2": {
+          "zh": "为诊室空位补齐用品盒",
+          "en": "Fill empty supply slots in the exam rooms",
+          "frames": 1880,
+          "movie": {
+            "bytes": 3071404,
+            "sha256": "85dce699010656aef967bab2ccd710108dafbc771ed82645845e8c519d24cc26"
+          },
+          "poster": {
+            "bytes": 101477,
+            "sha256": "53a51ce76998e5e24fad8afcad84a441192fd4af82941ca7fd54e9d416720e8a"
+          }
+        },
+        "L3": {
+          "zh": "换新用品盒，收回旧盒并停好推车",
+          "en": "Swap supply boxes and return the loaded cart",
+          "frames": 3584,
+          "movie": {
+            "bytes": 3098119,
+            "sha256": "cb79cb0995d576b1ab6015b1eff1c70c72f6f95d57c0be3bb513a4464c551fd1"
+          },
+          "poster": {
+            "bytes": 105662,
+            "sha256": "3ab18d1ffc5701d688781d654d898eb4b2ba04d5b37fad98bece89e6da7a06a1"
+          }
+        },
+        "L4": {
+          "zh": "补齐诊室和储物间用品，响应急诊",
+          "en": "Restock the clinic and respond to an emergency",
+          "frames": 3490,
+          "movie": {
+            "bytes": 3088484,
+            "sha256": "c81075940d97bea3a230a3038352d26532edf806fa5bd0d7e639a1711414eede"
+          },
+          "poster": {
+            "bytes": 88233,
+            "sha256": "7427a0d5afffcd62a1364a89511412555157e5255700d2a307a33b7326dac549"
+          }
+        }
+      }
+    },
+    "RF10": {
+      "zh": "网球场",
+      "en": "Tennis court",
+      "tasks": {
+        "L1": {
+          "zh": "捡起网球放入球车",
+          "en": "Collect tennis balls in the ball cart",
+          "frames": 1613,
+          "movie": {
+            "bytes": 3071932,
+            "sha256": "178601cd7da671cf5a7466299c71d346662834a2967c28280a84be077dd689a4"
+          },
+          "poster": {
+            "bytes": 60547,
+            "sha256": "e1bfd1bced7521c71298d3258c8a7b01206105c2419ab2e09d705db35f2a5f66"
+          }
+        },
+        "L2": {
+          "zh": "按白板示意图摆放标志桶",
+          "en": "Set out cones using the whiteboard diagram",
+          "frames": 2340,
+          "movie": {
+            "bytes": 3076156,
+            "sha256": "e342509b64a88ee61da00f944057c06c4af4bfc4117deaa12d011f5477dfc379"
+          },
+          "poster": {
+            "bytes": 170903,
+            "sha256": "39b0d8b1033e635b8d03100431a1505ead317cd16fbd540d8a7e68150fd2326d"
+          }
+        },
+        "L3": {
+          "zh": "收好网球并按图摆桶",
+          "en": "Collect the balls and set out the cones",
+          "frames": 3144,
+          "movie": {
+            "bytes": 3097088,
+            "sha256": "3880a57cfbee67923074f017d2894358213f95e94c1daeba6e4bdd4020a61974"
+          },
+          "poster": {
+            "bytes": 130058,
+            "sha256": "76584eb1d55a515e6c7b0c53795e7c796a76ec4c3a6ec61ded3369cdc9c2e18b"
+          }
+        },
+        "L4": {
+          "zh": "扶正被风吹倒的白板并摆好标志桶",
+          "en": "Stand the whiteboard back up and place the cones",
+          "frames": 3072,
+          "movie": {
+            "bytes": 3082158,
+            "sha256": "ebf606132ac9ca80adf6e1509ea441bdd6c0fe73228a614943ebc66b9de35ff2"
+          },
+          "poster": {
+            "bytes": 139691,
+            "sha256": "fe48a8ee6f4850108604e349076639c2acd78ce60c2397b6db3f1870cb1afaff"
+          }
+        }
+      }
+    },
+    "RF11": {
+      "zh": "农产品冷链",
+      "en": "Produce cold chain",
+      "tasks": {
+        "L1": {
+          "zh": "两筐菜送上收货台，停回手推车",
+          "en": "Unload two produce baskets and park the cart",
+          "frames": 1320,
+          "movie": {
+            "bytes": 3060487,
+            "sha256": "fed9a5378499e4932168a56cbe0fa6b506f6932b37cb6edec37b0aacfb0f1089"
+          },
+          "poster": {
+            "bytes": 331158,
+            "sha256": "c9cef96178cdb4a2881c5eb03e8dc0e1fe5a3a2e4e0d158b72f08d9d0d682c4c"
+          }
+        },
+        "L2": {
+          "zh": "采收两棵生菜并称重",
+          "en": "Harvest and weigh two heads of lettuce",
+          "frames": 1857,
+          "movie": {
+            "bytes": 3084291,
+            "sha256": "494e63cc9934fa57d10d528c540100a43c965e1246eb6eaf2e5a42691a05168a"
+          },
+          "poster": {
+            "bytes": 190345,
+            "sha256": "1ff158118d2e2ce6a69530c8b5bc86b3c643a92acf7c1ead86a9a7c1db98e699"
+          }
+        },
+        "L3": {
+          "zh": "称取五公斤生菜，盖箱装车",
+          "en": "Weigh, pack and load 5 kg of lettuce",
+          "frames": 3239,
+          "movie": {
+            "bytes": 3087266,
+            "sha256": "e4aecfd5ab408aabab72d9adfc056fcb2f21579ac24be7dfd2afc637e6335555"
+          },
+          "poster": {
+            "bytes": 237495,
+            "sha256": "ee6bbe63b27b5a60e4e9154f2a7f52dd9500af57ee2fde9c4476bf3741ca31c3"
+          }
+        },
+        "L4": {
+          "zh": "扑灭冷藏车火情，采收生菜并称重",
+          "en": "Put out the truck fire, then harvest and weigh lettuce",
+          "frames": 2941,
+          "movie": {
+            "bytes": 3085934,
+            "sha256": "2a023f2f47bb79b2f3b44440b4af804973dd40cd4e3d38120685750ac32ba4f8"
+          },
+          "poster": {
+            "bytes": 314534,
+            "sha256": "cb967216b87341aac7aa1e5c2a4713d2d124a67f61f1e674ccdcb7979a5ae72c"
+          }
+        }
+      }
+    },
+    "RF12": {
+      "zh": "快递服务站",
+      "en": "Parcel station",
+      "tasks": {
+        "L1": {
+          "zh": "按取件码取出两件包裹",
+          "en": "Retrieve two parcels using pickup codes",
+          "frames": 1531,
+          "movie": {
+            "bytes": 3072256,
+            "sha256": "c7db9e0749b6ee8c49b988f79c20e9214d4f7bb36730cf1ed849def57331d7b6"
+          },
+          "poster": {
+            "bytes": 145329,
+            "sha256": "c30f67ac82879ba03c5dc45d834513fc38cb39a5acca91495b4f9f54c552f693"
+          }
+        },
+        "L2": {
+          "zh": "将滞留包裹送到退件台",
+          "en": "Take unclaimed parcels to the returns counter",
+          "frames": 2002,
+          "movie": {
+            "bytes": 3066358,
+            "sha256": "ed144c0fa0818d16dcfaf65a11df7a8fd4973434c6e0378aacd411cedd7e7352"
+          },
+          "poster": {
+            "bytes": 248718,
+            "sha256": "0c11f6bf4494c870740d1e45fcd746492f773f374fb2f64185a08993cccc1977"
+          }
+        },
+        "L3": {
+          "zh": "退回滞留件，把错放包裹归架",
+          "en": "Return unclaimed parcels and reshelve misplaced ones",
+          "frames": 2090,
+          "movie": {
+            "bytes": 3072870,
+            "sha256": "256b19b7a8eaf6e0663b8f0f1ab79eb26e1de6ed9127c4b13beb686edb166268"
+          },
+          "poster": {
+            "bytes": 167321,
+            "sha256": "e902bf35009f7e34f12a6277793288a5499e8f5d5a2441b584a7c5bb8faacb23"
+          }
+        },
+        "L4": {
+          "zh": "退回滞留件并打开雨棚",
+          "en": "Return unclaimed parcels and extend the awning",
+          "frames": 2266,
+          "movie": {
+            "bytes": 3081203,
+            "sha256": "0f5f433c3d914319dd5943681677ffbe2ad210dd6fda3d892d1e860a160c4b16"
+          },
+          "poster": {
+            "bytes": 105910,
+            "sha256": "88669a5d1acd5a87e9cfa1f3c9cd72722435418c4ec1814878926eea976706de"
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ARC-AGI-3D studies task execution from abstract goals in interactive 3D environments. Explore 12 scenes, 48 tasks, and the evaluation release.">
-  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="A benchmark for task execution from abstract goals in simulated 3D environments.">
+  <meta name="description" content="Explore ARC-AGI-3D Semantic and Native across 12 scenes and 48 tasks. Compare high-level interactions with robot control and watch simulated rollouts.">
+  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore ARC-AGI-3D Semantic and Native across 12 scenes and 48 tasks. Compare high-level interactions with robot control and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css">
 </head>
@@ -11,7 +11,7 @@
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="site-header"><div class="header-inner">
     <a class="brand" href="#"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC<span class="brand-muted">–AGI–3D</span></span></a>
-    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="#demo" class="nav-demo" data-i18n="nav.demo">Try it</a></nav>
+    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">SDK</a><a href="#demo" class="nav-demo" data-i18n="nav.demo">Try it</a></nav>
     <button id="language" class="language" type="button" aria-label="Switch to Chinese">中文</button>
   </div></header>
   <main id="main">
@@ -22,17 +22,73 @@
 
           <p class="project-name">ARC–AGI–3D</p>
           <h1 id="hero-title" data-i18n-html="hero.title">Task execution.<br>From abstract goals.</h1>
-          <p class="hero-lead" data-i18n="hero.lead">A benchmark for reasoning and action in interactive 3D environments.</p>
+          <p class="hero-lead" data-i18n="hero.lead">Two levels of control in the same 3D worlds. Plan high-level interactions with Semantic or control the robot directly with Native.</p>
 
-          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="guide.html" data-i18n="hero.guide">Evaluation guide</a></div>
-          <p class="release-note" id="release-status">Project website &amp; paper public first · Evaluation code &amp; runtime coming soon</p>
+          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#benchmark" data-i18n="hero.compare">Compare controls</a></div>
+          <p class="release-note" id="release-status">SDK preview available · Paper, runtime and submissions pending</p>
         </div>
 
       </section>
     </div>
-    <section id="benchmark" class="section-width section-space overview" aria-labelledby="overview-title">
-      <div class="section-heading"><h2 id="overview-title" data-i18n="overview.title">Observe, interpret, act.</h2><p data-i18n="overview.text">ARC-AGI-3D benchmarks how agents observe, interpret abstract goals and act in interactive 3D environments.</p></div>
-      <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.conditions">instruction conditions</span></div></div>
+    <section id="benchmark" class="section-width section-space overview" aria-labelledby="actions-title">
+      <div id="action-spaces" class="section-heading">
+        <h2 id="actions-title" data-i18n="actions.title">Two levels of control.</h2>
+        <p data-i18n="actions.intro">How would an agent return a library book? Both versions ask it to find the right shelf. What changes is how it gets the book there.</p>
+      </div>
+      <div class="action-spaces">
+        <article aria-labelledby="high-level-title">
+          <div class="action-space-title"><h3 id="high-level-title">ARC-AGI-3D <span>Semantic</span></h3></div>
+          <p class="control-label" data-i18n="actions.high.title">Semantic control</p>
+          <p class="control-focus" data-i18n="actions.high.focus">Scene understanding, rule reasoning, task planning and high-level interaction</p>
+          <p data-i18n="actions.high.description">The agent moves to the book, picks it up and puts it on the correct shelf. In G1/F, the agent presses F to interact and the environment handles the grab or placement.</p>
+          <a href="#demo" data-i18n="actions.high.try">Try Semantic with G1/F</a>
+        </article>
+        <article aria-labelledby="native-title">
+          <div class="action-space-title"><h3 id="native-title">ARC-AGI-3D <span>Native</span></h3></div>
+          <p class="control-label" data-i18n="actions.native.title">Native control</p>
+          <p class="control-focus" data-i18n="actions.native.focus">Autonomous decision-making, motion control, physical contact and fine manipulation</p>
+          <p data-i18n="actions.native.description">The agent positions the base, guides the arm, closes the gripper on the book and releases it on the shelf. The grasp depends on contact and friction in the simulator.</p>
+          <a href="?rollout=RF02-L2#rollouts" id="book-rollout" data-i18n="actions.native.try">Watch Native reshelve books</a>
+        </article>
+      </div>
+      <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.controls">levels of control</span></div></div>
+    </section>
+    <section class="soft-section" id="rollouts" aria-labelledby="rollouts-title"><div class="section-width section-space">
+      <div class="section-heading">
+        <p class="eyebrow">ARC-AGI-3D Native · Quanta X1 Pro/G</p>
+        <h2 id="rollouts-title" data-i18n="rollouts.title">Task rollouts.</h2>
+        <p data-i18n="rollouts.intro">Watch the 55-second highlights or choose one of 44 full runs across 11 scenes, from the starting position to task completion.</p>
+      </div>
+      <div class="rollout-player">
+        <div class="rollout-main">
+          <div class="rollout-stage">
+            <video id="rollout-video" width="960" height="540" poster="assets/rollouts/preview.jpg" preload="none" playsinline muted aria-labelledby="rollout-current"></video>
+            <a id="rollout-play" href="assets/rollouts/preview.mp4"><span class="sr-only" data-i18n="rollouts.play">Play video</span></a>
+          </div>
+          <div class="rollout-footer">
+            <div><strong id="rollout-current" aria-live="polite">11-scene highlights</strong>
+              <div class="rollout-meta"><span id="rollout-details">00:55</span> · <a id="rollout-file" href="assets/rollouts/preview.mp4">MP4</a></div>
+            </div>
+            <label class="rollout-speed"><span data-i18n="rollouts.speed">Sim speed</span> <select id="rollout-rate"><option value="1" selected>5×</option><option value="0.5">2.5×</option><option value="0.2">1×</option></select></label>
+          </div>
+          <p id="rollout-error" role="status" hidden data-i18n="rollouts.error">Playback failed. Try the MP4 link or choose another rollout.</p>
+        </div>
+        <div class="rollout-picker" hidden>
+          <button type="button" id="rollout-preview"><span data-i18n="rollouts.preview">11-scene highlights</span><small>00:55</small></button>
+          <label for="rollout-scene" data-i18n="rollouts.choose">Full runs by scene</label>
+          <select id="rollout-scene"></select>
+          <div id="rollout-levels"></div>
+        </div>
+      </div>
+      <div class="rollout-notes">
+        <p data-i18n="rollouts.note">These v2.6 engineering demonstrations use a controller with access to simulator ground truth. They are excluded from autonomous model scores.</p>
+        <details><summary data-i18n="rollouts.about">How the videos were made</summary>
+          <p data-i18n="rollouts.capture">An external camera follows the recorded robot, objects and device states in the 3D scenes. Some foreground geometry is cut away and some meshes are simplified for viewing. Full runs hold the final frame for 0.8 seconds.</p>
+          <a href="#v2" data-i18n="rollouts.cloth">See RF03 separately in the cloth grasp demo</a>
+        </details>
+      </div>
+    </div></section>
+    <section class="section-width" aria-labelledby="flow-title">
       <div class="benchmark-flow" aria-labelledby="flow-title">
         <h3 id="flow-title" data-i18n="flow.title">Paper evaluation flow.</h3>
         <ol class="flow-steps">
@@ -43,29 +99,29 @@
         </ol>
         <div class="flow-metric-heading" data-i18n="flow.metrics">Process diagnostics</div>
         <dl class="flow-metrics">
-          <div><dt><span class="flow-metric-symbol" aria-hidden="true">T</span><span data-i18n="flow.t.title">Task progress</span></dt><dd data-i18n="flow.t.text">100 for completion; otherwise, scored by process progress.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">T</span><span data-i18n="flow.t.title">Task progress</span></dt><dd data-i18n="flow.t.text">A completed task scores 100. Partial scores reflect progress.</dd></div>
           <div><dt><span class="flow-metric-symbol" aria-hidden="true">U</span><span data-i18n="flow.u.title">First-response coverage</span></dt><dd data-i18n="flow.u.text">The share of reference steps stated in the first response.</dd></div>
           <div><dt><span class="flow-metric-symbol" aria-hidden="true">C</span><span data-i18n="flow.c.title">View-time consistency</span></dt><dd data-i18n="flow.c.text">The share of valid game time spent on task-relevant cameras.</dd></div>
         </dl>
       </div>
     </section>
     <section id="leaderboard" class="results-section"><div class="section-width section-space">
-      <div class="section-heading"><h2 data-i18n="results.title">Benchmark results.</h2><p data-i18n="results.intro">Ten model and harness configurations, evaluated on the frozen G1/F benchmark.</p></div>
+      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">All ten configurations used the frozen G1/F protocol at the Semantic level. These results cover high-level interaction only.</p></div>
       <div id="paper-highlights" class="paper-highlights"></div>
       <div class="results-comparison">
         <div class="chart-heading"><h3 data-i18n="results.completion">Task completion</h3><div class="result-metrics" role="group" aria-label="Completion metric">
-          <button type="button" data-result-metric="independent" aria-pressed="true" data-i18n="results.independent">Independent · 96</button><button type="button" data-result-metric="standard" aria-pressed="false" data-i18n="results.standard">Standard · 48</button><button type="button" data-result-metric="abstract" aria-pressed="false" data-i18n="results.abstract">Abstract · 48</button><button type="button" data-result-metric="overall" aria-pressed="false">Overall · 120</button>
+          <button type="button" data-result-metric="independent" aria-pressed="true" data-i18n="results.independent">Independent · 96</button><button type="button" data-result-metric="standard" aria-pressed="false" data-i18n="results.standard">Standard · 48</button><button type="button" data-result-metric="abstract" aria-pressed="false" data-i18n="results.abstract">Abstract · 48</button><button type="button" data-result-metric="overall" aria-pressed="false" data-i18n="results.overall">Overall · 120</button>
         </div></div>
         <p id="completion-note" class="chart-note"></p><div id="completion-chart" aria-live="polite"></div>
       </div>
       <div id="paper-findings" class="paper-findings"></div>
       <details class="results-detail"><summary data-i18n="results.table">View the full result table</summary><div id="paper-results"></div></details>
-      <p class="results-note" data-i18n="results.protocol">Paper tables 2, 5 &amp; 6 · frozen G1/F · seed 42 · one run per condition. Overall includes 96 independent tasks and 24 transfer-target L3 trials.</p>
+      <p class="results-note" data-i18n="results.protocol">Paper tables 2, 5 &amp; 6 · frozen G1/F · seed 42 · one run per condition. Overall includes 96 independent trials and 24 transfer-target L3 trials.</p>
       <div id="paper-appendix" class="paper-appendix"></div>
       <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">G1 / F</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">AlohaMini2</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
     <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
-      <div class="section-heading"><p class="eyebrow">Web demo</p><h2 id="demo-title" data-i18n="demo.title">Your turn.</h2><p data-i18n="demo.intro">Take control of G1 and try a level with your keyboard.</p></div>
+      <div class="section-heading"><p class="eyebrow" data-i18n="demo.label">Web demo</p><h2 id="demo-title" data-i18n="demo.title">Your turn.</h2><p data-i18n="demo.intro">Try ARC-AGI-3D Semantic with G1/F in a separate HTTP demo. Play sessions are unscored.</p></div>
       <div class="demo-card">
         <div class="demo-preview"><img id="demo-poster" src="assets/paper/rf02-cutaway.png" width="960" height="540" loading="lazy" alt="Library scene preview"><span class="demo-badge">G1 / F · L1</span></div>
         <div class="demo-controls"><div><label for="demo-scene" data-i18n="demo.choose">Choose a scene</label><select id="demo-scene" class="result-select"><option value="rf02-L1">Library</option><option value="rf01-L1">Industrial park</option><option value="rf12-L1">Parcel station</option></select></div><a id="demo-launch" class="button primary" href="http://82.157.251.121:4217/?play=rf02-L1&amp;seed=42" target="_blank" rel="noopener noreferrer" data-i18n="demo.launch">Play in a new tab</a></div>
@@ -85,37 +141,52 @@
           <p id="scene-status" role="status" aria-live="polite"></p>
           <div class="scene-zoom" hidden><button type="button" id="scene-zoom-in" aria-label="Zoom in">+</button><button type="button" id="scene-zoom-out" aria-label="Zoom out">−</button></div>
         </div>
-        <div class="scene-foot"><span id="scene-help">Drag to rotate · Right-drag to pan · Scroll to zoom</span><span data-i18n="explore.preview">Scene preview</span></div>
+        <div class="scene-foot"><span id="scene-help">Drag to rotate · Right-drag to pan · Scroll to zoom</span><span data-i18n="explore.preview">Static preview · no simulation</span></div>
       </div>
     </section>
-    <section class="soft-section" id="action-spaces" aria-labelledby="actions-title"><div class="section-width section-space">
-      <div class="section-heading"><h2 id="actions-title" data-i18n="actions.title">Two action spaces.</h2><p data-i18n="actions.intro">From task-level commands to native robot control.</p></div>
-      <div class="action-spaces">
-        <article aria-labelledby="high-level-title">
-          <div class="action-space-title"><h3 id="high-level-title" data-i18n="actions.high.title">High-level actions</h3></div>
-          <p data-i18n="actions.high.description">Specify movement distances, turns and viewpoint adjustments, then trigger contextual interactions with F.</p>
-          <dl>
-            <div><dt data-i18n="actions.commands">Commands</dt><dd data-i18n="actions.high.commands">Move · Turn · Look · Interact · Wait</dd></div>
-            <div><dt data-i18n="actions.execution">Execution</dt><dd data-i18n="actions.high.execution">Environment-defined action primitives</dd></div>
-            <div><dt data-i18n="actions.focus">Focus</dt><dd data-i18n="actions.high.focus">Goal interpretation, spatial reasoning and action sequencing</dd></div>
-          </dl>
-        </article>
-        <article aria-labelledby="native-title">
-          <div class="action-space-title"><h3 id="native-title" data-i18n="actions.native.title">Native robot control</h3></div>
-          <p data-i18n="actions.native.description">Use camera and proprioceptive feedback to command the robot. Available controls, units and limits are defined per robot.</p>
-          <dl>
-            <div><dt data-i18n="actions.commands">Commands</dt><dd data-i18n="actions.native.commands">Joint targets · Base velocity · Grippers and lift where supported</dd></div>
-            <div><dt data-i18n="actions.execution">Execution</dt><dd data-i18n="actions.native.execution">Actuator control and physical contact</dd></div>
-            <div><dt data-i18n="actions.focus">Focus</dt><dd data-i18n="actions.native.focus">Perception, motion coordination and object manipulation</dd></div>
-          </dl>
-        </article>
+    <section id="v2" class="section-width section-space" aria-labelledby="engine-title">
+      <div class="engine-copy">
+        <p class="eyebrow" data-i18n="engine.label">V2 PHYSICS ENGINE</p>
+        <h2 id="engine-title">MuJoCo 4.1.0</h2>
+        <p data-i18n="engine.intro">Watch AlohaMini2 grip a T-shirt, pull it off the rack and release it. The rigid fingers move the cloth through contact and friction. Every vertex can move freely.</p>
+        <h3 data-i18n="engine.contact">How the cloth moves</h3>
+        <p data-i18n="engine.ipc">IPC handles cloth self-contact and contact with static supports. The moving gripper uses MuJoCo’s standard contact constraints.</p>
+        <h3 data-i18n="engine.step">Inside one control step</h3>
+        <p data-i18n="engine.rate">At 50 Hz, each command lasts 20 ms. RF03 uses eight 2.5 ms physics steps in that interval. Rigid-body scenes use ten 2 ms steps.</p>
       </div>
-    </div></section>
-    <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title"><div class="section-heading"><div><h2 id="evaluate-title" data-i18n="eval.title">Evaluate your policy.</h2></div><p data-i18n="eval.intro">Connect your policy, evaluate locally and submit for an official rerun.</p></div>
-      <ol class="evaluation-steps"><li><h3 data-i18n="eval.step1title">Set up the runtime</h3><p data-i18n="eval.step1">Install a released Linux runtime and matching SDK.</p></li><li><h3 data-i18n="eval.step2title">Connect your policy</h3><p data-i18n="eval.step2">Connect through XPolicyLab or the G1/F EVAL interface.</p></li><li><h3 data-i18n="eval.step3title">Record and submit</h3><p data-i18n="eval.step3">Submit the exact policy version, model access, configuration and report.</p></li><li><h3 data-i18n="eval.step4title">Official rerun</h3><p data-i18n="eval.step4">Maintainers rerun the policy and publish verified results.</p></li></ol>
+      <figure class="engine-demo">
+        <div class="engine-stage">
+          <video id="engine-video" muted playsinline preload="none" width="1152" height="648" poster="assets/engine/rf03.webp" aria-describedby="engine-caption"></video>
+          <div class="engine-badge">RF03-L1 · AlohaMini2</div>
+          <button type="button" id="engine-start" aria-label="Play simulation replay" hidden></button>
+        </div>
+        <div id="engine-controls" hidden>
+          <div class="engine-transport">
+            <button type="button" id="engine-play" aria-label="Play"></button>
+            <input id="engine-time" type="range" min="1" max="440" step="1" value="1" aria-label="Simulation time">
+            <span id="engine-clock">0.1 / 44 s</span>
+            <select id="engine-rate" aria-label="Playback speed"><option value="0.5">1×</option><option value="1" selected>2×</option><option value="2">4×</option></select>
+          </div>
+          <div class="engine-chapters">
+            <button type="button" value="80" data-i18n="engine.grasp">Grip</button>
+            <button type="button" value="180" data-i18n="engine.lift">Lift</button>
+            <button type="button" value="280" data-i18n="engine.hold">Hold</button>
+            <button type="button" value="390" data-i18n="engine.release">Release</button>
+          </div>
+          <dl class="engine-values">
+            <div><dt data-i18n="engine.controls">Control steps</dt><dd id="engine-commands"></dd></div>
+            <div><dt data-i18n="engine.substeps">Physics steps</dt><dd id="engine-physics"></dd></div>
+            <div><dt data-i18n="engine.height">Lowest point</dt><dd id="engine-height"></dd></div>
+          </dl>
+        </div>
+        <figcaption id="engine-caption"><a href="assets/engine/rf03.mp4" data-i18n="engine.replay">RF03 replay</a> · <span data-i18n="engine.caption">The robot starts beside the rack. Blue highlights the T-shirt. Height tracks its lowest vertex above the floor.</span></figcaption>
+      </figure>
+    </section>
+    <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title"><div class="section-heading"><div><h2 id="evaluate-title" data-i18n="eval.title">Try the SDK preview.</h2></div><p data-i18n="eval.intro">Inspect both protocols and plan runs locally. The public runtime and official submissions are still pending.</p></div>
+      <ol class="evaluation-steps"><li><h3 data-i18n="eval.step1title">Install the client</h3><p data-i18n="eval.step1">Use Python 3.10 or later in a virtual environment.</p></li><li><h3 data-i18n="eval.step2title">Check prerequisites</h3><p data-i18n="eval.step2">Run arc-eval doctor to inspect your local setup.</p></li><li><h3 data-i18n="eval.step3title">Plan a suite</h3><p data-i18n="eval.step3">Use arc-eval matrix to inspect the trials without starting a simulator.</p></li><li><h3 data-i18n="eval.step4title">Prepare a policy</h3><p data-i18n="eval.step4">Review the G1/F or Mini2 interface and record model and policy versions.</p></li></ol>
       <div class="resource-panel"><div><h3 data-i18n="resources.title">Evaluation guide</h3></div><div id="resource-links" class="resource-links"><a class="button primary" href="guide.html" data-i18n="resources.docs">Read documentation</a></div></div>
     </section>
-    <section id="paper" class="section-width section-space paper-section"><div class="section-heading"><h2 data-i18n="paper.title">Paper &amp; citation</h2><p class="paper-title">Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments</p><p data-i18n="paper.note">Paper and citation coming soon.</p><div id="paper-link"></div></div><div class="citation-panel"><div class="citation-top"><span data-i18n="paper.citation">Citation</span><button id="copy-citation" type="button" disabled data-i18n="paper.copy">Copy</button></div><pre id="citation-text" data-i18n="paper.pending">Citation pending author-confirmed publication metadata.</pre><p id="copy-status" aria-live="polite"></p></div></section>
+    <section id="paper" class="section-width section-space paper-section"><div class="section-heading"><h2 data-i18n="paper.title">Paper &amp; citation</h2><p class="paper-title">Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments</p><p data-i18n="paper.note">The paper link and citation are pending author confirmation.</p><div id="paper-link"></div></div><div class="citation-panel"><div class="citation-top"><span data-i18n="paper.citation">Citation</span><button id="copy-citation" type="button" disabled data-i18n="paper.copy">Copy</button></div><pre id="citation-text" data-i18n="paper.pending">Citation pending author-confirmed publication metadata.</pre><p id="copy-status" aria-live="polite"></p></div></section>
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>

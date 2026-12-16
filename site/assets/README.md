@@ -78,3 +78,9 @@ The live-demo selector reuses the paper cutaways for RF01, RF02 and RF12. These 
 The paper teaser is retained as an archived paper asset; it is no longer displayed below the homepage hero.
 
 The paper task-pipeline image is also archived. The homepage now describes the episode flow and paper metrics using bilingual HTML and CSS.
+
+## Native task rollouts
+
+The v2.6 Quanta X1 Pro/G recordings from December 16, 2026 cover RF01, RF02 and RF04 through RF12 at L1–L4. Each full rollout runs from the normal starting pose through the success frame with a 0.8-second final hold. RF02-L1 uses seed 44. The others use seed 42. The separate RF03 AlohaMini2 skill replay is outside this collection.
+
+The engineering controller reads simulator ground truth. A third-person camera follows recorded poses and device states in the Three.js scenes, with foreground cutaways and simplified display meshes. These demonstrations are excluded from autonomous model evaluation. The 55-second preview contains one five-second excerpt per scene. The site transcodes the silent H.264 movies at 25 fps, preserving frame counts and default 5× simulation speed. The posters are stills from the supplied recordings. Only viewing copies, JPEG posters, bilingual labels, timing and file integrity metadata belong in `rollouts/`.

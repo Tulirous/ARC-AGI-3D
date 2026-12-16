@@ -4,7 +4,7 @@ if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
 const t=(en,zh)=>lang==='zh'?zh:en;
 const labels={
-  benchmark:['Benchmark','任务'],
+  benchmark:['Benchmark','基准'],
   results:['Results','结果'],
   footer:['Versioned environments · Reproducible evaluation','固定版本环境 · 可复现测评']
 };
@@ -31,8 +31,8 @@ function apply(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('Evaluation guide — ARC-AGI-3D','测评指南 — ARC-AGI-3D');
   document.querySelector('meta[name="description"]').content=t(
-    'Install the ARC-AGI-3D SDK, understand the task protocols and prepare a reproducible official evaluation submission.',
-    '安装 ARC-AGI-3D SDK，了解任务协议，准备可复现的官方测评提交材料。'
+    'Compare Semantic and Native control, watch task rollouts and inspect the G1/F and Mini2 protocols with the ARC-AGI-3D SDK preview.',
+    '对比语义控制版和原生控制版，观看任务回放，并使用 ARC-AGI-3D SDK 预览版查看 G1/F 和 Mini2 协议。'
   );
   document.querySelectorAll('[data-lang]').forEach(n=>{n.hidden=n.dataset.lang!==lang;});
   for(const node of document.querySelectorAll('[data-guide-text]')){
@@ -54,8 +54,14 @@ function apply(){
 document.getElementById('guide-language').addEventListener('click',()=>{
   lang=lang==='en'?'zh':'en';apply();
 });
+window.addEventListener('popstate',()=>{
+  const requested=new URL(location.href).searchParams.get('lang');
+  if(['en','zh'].includes(requested)&&requested!==lang){lang=requested;apply();}
+});
 apply();
 try {
   const response=await fetch('release.json');if(!response.ok)throw Error();
-  release=await response.json();renderResources();
+  const data=await response.json();
+  if(data?.schema!=='arc-public-site-v1')throw Error();
+  release=data;renderResources();
 } catch {}
