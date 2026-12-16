@@ -5,7 +5,7 @@
   <meta name="description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=trim1">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=results1">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=2">
@@ -183,19 +183,20 @@
       </div>
     </section>
     <section id="leaderboard" class="results-section"><div class="section-width section-space">
-      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">How do agents turn abstract goals into actions? Ten configurations tackle the same 48 tasks under both instruction types using G1/F Semantic control. Native motion replays are examined separately.</p></div>
+      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">Ten agent configurations each attempted the same 48 tasks under G1/F Semantic control. They completed 95 of 480 trials with standard instructions and 81 of 480 with abstract instructions.</p></div>
       <div id="paper-highlights" class="paper-highlights"></div>
       <section id="study" aria-labelledby="study-heading" hidden></section>
       <div class="results-comparison">
         <div class="chart-heading"><h3 data-i18n="results.completion">Task completion</h3><div class="result-metrics" role="group" aria-label="Completion metric">
           <button type="button" data-result-metric="independent" aria-pressed="true" data-i18n="results.independent">Independent · 96</button><button type="button" data-result-metric="standard" aria-pressed="false" data-i18n="results.standard">Standard · 48</button><button type="button" data-result-metric="abstract" aria-pressed="false" data-i18n="results.abstract">Abstract · 48</button><button type="button" data-result-metric="overall" aria-pressed="false" data-i18n="results.overall">Overall · 120</button>
+          <button type="button" data-result-metric="difficulty" aria-pressed="false" data-i18n="results.difficulty">By level</button>
         </div></div>
         <p id="completion-note" class="chart-note"></p><div id="completion-chart" aria-live="polite"></div>
       </div>
-      <div id="paper-findings" class="paper-findings"></div>
-      <details class="results-detail"><summary data-i18n="results.table">View the full result table</summary><div id="paper-results"></div></details>
-      <p class="results-note" data-i18n="results.protocol">Paper tables 2, 5 &amp; 6 · frozen G1/F · seed 42 · one run per condition. Overall includes 96 independent trials and 24 transfer-target L3 trials.</p>
-      <div id="paper-appendix" class="paper-appendix"></div>
+      <details class="execution-details">
+        <summary data-i18n="results.execution">Termination reasons, resource use and timing</summary>
+        <div id="paper-appendix" class="paper-appendix"></div>
+      </details>
       <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">G1 / F</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">AlohaMini2</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
     <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
@@ -259,9 +260,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=study1"></script>
+  <script type="module" src="app.js?v=results1"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
   <script type="module" src="demo.js?v=study2"></script>
-  <script type="module" src="reveal.js"></script>
+  <script type="module" src="reveal.js?v=results1"></script>
 </body></html>

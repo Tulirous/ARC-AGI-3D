@@ -80,8 +80,15 @@ export function createPaperCharts() {
   }
   function completion() {
     const host = document.querySelector('#completion-chart'); host.replaceChildren();
+    if (metric === 'difficulty') {
+      document.querySelector('#completion-note').textContent = text(
+        'Each level has 24 independent trials. L4 adds unexpected events.',
+        '每级 24 局独立实验，L4 加入突发事件。');
+      difficulty(host);
+      return;
+    }
     const notes = {
-      independent: ['96 independent tasks: 48 Standard + 48 Abstract.', '96 个独立条件：48 个普通指令 + 48 个抽象指令。'],
+      independent: ['Each configuration ran 48 tasks with both instruction types, once per condition at seed 42.', '每种配置在 48 个任务上分别使用两种指令，种子为 42，每个条件运行一次。'],
       standard: ['48 tasks with concrete instructions.', '48 个普通指令任务。'],
       abstract: ['48 tasks with abstract instructions.', '48 个抽象指令任务。'],
       overall: ['120 scoring units: 96 independent tasks + 24 transfer-target L3 trials.', '120 个计分单元：96 个独立任务 + 24 个迁移目标 L3。']
@@ -98,14 +105,7 @@ export function createPaperCharts() {
     }
     host.append(axis(), list);
   }
-  function findings() {
-    const host = document.querySelector('#paper-findings'); host.replaceChildren();
-    if (!analysis) {
-      host.append(make('p', 'paper-results-unavailable', text('Detailed analysis is temporarily unavailable.', '详细分析数据暂不可用。'))); return;
-    }
-    const difficulty = make('article', 'finding-panel');
-    const difficultyTitle = make('h3', '', text('Performance across difficulty levels', '不同难度下的表现'));
-    difficultyTitle.id = 'difficulty-title';
+  function difficulty(host) {
     const select = make('select', 'result-select'); select.id = 'difficulty-choice';
     select.setAttribute('aria-label', text('Configuration for difficulty analysis', '选择难度分析配置'));
     for (const row of paper.rows) { const option = make('option', '', name(row)); option.value = row.id; select.append(option); }
@@ -125,38 +125,21 @@ export function createPaperCharts() {
       chart.append(list);
     }
     select.addEventListener('change', drawDifficulty); drawDifficulty();
-    difficulty.append(difficultyTitle, make('p', 'chart-note', text('24 independent tasks per level; L4 adds unexpected events.', '每级 24 个独立条件；L4 加入突发事件。')), select, chart);
-
-    const transfer = make('article', 'finding-panel');
-    transfer.append(make('h3', '', text('Prior experience and L3 completion', '已有经验与 L3 完成率')),
-      make('p', 'chart-note', text('L3 completion · four harnesses with the Astra backbone.', 'L3 完成情况 · 同一 Astra 基座的四种执行框架。')));
-    const legend = make('div', 'chart-legend');
-    legend.append(make('span', 'legend-independent', text('Independent L3', '独立 L3')), make('span', 'legend-transfer', text('L3 after L2', '经历 L2 后的 L3')));
-    const list = make('ol', 'transfer-bars');
-    for (const id of ['astra-h0', 'codex-astra', 'vista-astra', 'continual-astra']) {
-      const row = analysis.transfer.rows.find(item => item.id === id), config = paper.rows.find(item => item.id === id);
-      const item = make('li', 'transfer-row'); item.append(make('span', 'bar-label', name(config)));
-      const pair = make('div', 'bar-pair');
-      for (const [key, cls, label] of [['independent_l3', 'baseline', text('Independent L3', '独立 L3')], ['after_l2_l3', '', text('L3 after L2', '经历 L2 后的 L3')]]) {
-        const line = make('div', 'paired-line');
-        const value = make('span', 'paired-value', `${row[key]}/24`); value.setAttribute('aria-label', `${label}: ${row[key]}/24`);
-        line.append(track(percent(row[key], 24), cls), value); pair.append(line);
-      }
-      item.append(pair); list.append(item);
-    }
-    transfer.append(legend, list, make('p', 'chart-note transfer-note', text('Each side has 24 L3 trials. Harnesses retain different forms of experience; L2 success is not required.', '每侧 24 个 L3 试验。各框架保留经验的方式不同，L2 不必成功。')));
-    host.append(difficulty, transfer);
+    host.append(select, chart);
   }
   function render() {
-    for (const button of document.querySelectorAll('[data-result-metric]')) button.disabled = !paper;
+    if (!analysis && metric === 'difficulty') metric = 'independent';
+    for (const button of document.querySelectorAll('[data-result-metric]')) {
+      button.disabled = !paper || (button.dataset.resultMetric === 'difficulty' && !analysis);
+      button.setAttribute('aria-pressed', String(button.dataset.resultMetric === metric));
+    }
     if (!paper) {
       document.querySelector('#paper-highlights').replaceChildren();
-      document.querySelector('#paper-findings').replaceChildren();
       document.querySelector('#completion-note').textContent = '';
       document.querySelector('#completion-chart').replaceChildren(make('p', 'paper-results-unavailable', text('Paper results are temporarily unavailable. Please reload.', '论文结果数据暂不可用，请刷新页面。')));
       return;
     }
-    highlights(); completion(); findings();
+    highlights(); completion();
   }
   for (const button of document.querySelectorAll('[data-result-metric]')) button.addEventListener('click', () => {
     metric = button.dataset.resultMetric;

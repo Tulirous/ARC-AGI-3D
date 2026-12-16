@@ -2,7 +2,7 @@ import {initStudy} from './study.js';
 import {instructions} from './instructions.js';
 import {initRollouts} from './rollouts.js';
 import {initReplay} from './engine.js';
-import {createPaperCharts, validPaperResults} from './paper-charts.js';
+import {createPaperCharts, validPaperResults} from './paper-charts.js?v=results1';
 import {createAppendixCharts} from './appendix-charts.js';
 const zh = {
   'engine.intro':'看 AlohaMini2 如何夹住 T 恤，把它从架上拉下来，再松开夹爪。刚性夹指通过接触和摩擦带动布料，衣物网格的每个顶点都能自由移动。',
@@ -55,7 +55,7 @@ const zh = {
   'eval.title':'试用 SDK 预览版。','eval.intro':'现在可以在本地查看两条赛道的协议、生成运行计划。公开运行包与正式提交入口尚未开放。',
   'eval.step1title':'安装客户端','eval.step1':'用 Python 3.10 或更高版本创建虚拟环境。','eval.step2title':'检查本机环境','eval.step2':'运行 arc-eval doctor，查看本机环境信息。','eval.step3title':'生成评测计划','eval.step3':'用 arc-eval matrix 查看计划，无需启动仿真。','eval.step4title':'准备策略','eval.step4':'查阅 G1/F 或 Mini2 接口，记录模型与策略版本。',
   'resources.title':'测评指南','resources.docs':'阅读文档',
-  'results.title':'论文实验结果。','results.intro':'智能体如何把抽象目标变成实际行动？论文用 10 种配置，在 G1/F 语义控制下分别用普通和抽象指令测试同一组 48 个任务。原生控制另用动作回放验证。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.table':'查看完整结果表','results.protocol':'论文表 2、5、6 · 冻结 G1/F · 种子 42 · 各条件运行一次。总计含 96 个独立条件和 24 个迁移目标 L3。','results.official':'官方复跑榜单',
+  'results.title':'论文实验结果。','results.intro':'10 种智能体配置在 G1/F 语义控制下分别挑战相同的 48 关。使用普通指令时，480 局中完成了 95 局。换成抽象指令后，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
   'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.status':'发布状态'
 };
@@ -121,7 +121,7 @@ function setLanguage(){
     ['.result-metrics','Completion metric','完成率统计口径']
   ])document.querySelector(selector).setAttribute('aria-label',t(en,cn));
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
-for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
+for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
   heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Instructions & control','对比指令与控制'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link('MuJoCo 4.1.0','#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
@@ -144,37 +144,6 @@ function renderRelease(){
     ? t('Benchmark release available','测评版本已发布')
     : t('SDK preview available','SDK 预览版已开放')+(pending.length?t(' · Pending — '+pending.join(', '),' · '+pending.join('、')+'待开放'):'');
   const links=document.getElementById('resource-links');links.replaceChildren(link(t('Read documentation','阅读文档'),`guide.html?lang=${lang}`,'button primary'));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
-function renderPaperResults(){
-  const host=document.getElementById('paper-results');host.replaceChildren();
-  if(!paperResults){
-    host.append(el('p','paper-results-unavailable',t('Paper result data is temporarily unavailable. Please reload.','论文结果数据暂不可用，请刷新页面。')));return;
-  }
-  const wrap=el('div','paper-results-table-wrap');wrap.tabIndex=0;
-  wrap.setAttribute('role','region');wrap.setAttribute('aria-label',t('Paper result table; scroll horizontally on smaller screens','论文结果表；窄屏可横向滚动'));
-  const table=el('table','paper-results-table');
-  const head=el('tr');
-  for(const label of [t('Configuration / backbone','配置 / 基座模型'),t('Standard · 48','具体 · 48'),t('Abstract · 48','抽象 · 48'),t('Independent · 96','独立条件 · 96'),t('Overall · 120','总计 · 120')]){
-    const th=el('th','',label);th.scope='col';head.append(th);
-  }
-  const thead=el('thead');thead.append(head);table.append(thead);
-  const body=el('tbody');const best=Math.max(...paperResults.rows.map(r=>r.independent.completed));
-  for(const r of paperResults.rows){
-    const row=el('tr',r.independent.completed===best?'best':'');
-    const name=el('th','',r.configuration);name.scope='row';
-    name.append(el('span','backbone',`${r.backbone}${r.harness_or_category_as_printed==='H0'?' · H0':''}`));row.append(name);
-    for(const key of ['standard','abstract','independent','overall']){
-      const score=r[key],cell=el('td','',`${score.percent_reported}%`);
-      cell.append(el('span','count',`${score.completed}/${score.evaluated}`));row.append(cell);
-    }
-    body.append(row);
-  }
-  table.append(body);wrap.append(table);host.append(wrap);
-  const human=paperResults.human_reference;
-  host.append(el('p','human-reference',t(
-    `Human: ${human.percent_reported}% (${human.completed}/${human.evaluated}) · ${human.participants} participants · independent tasks only.`,
-    `人类：${human.percent_reported}%（${human.completed}/${human.evaluated}）· ${human.participants} 人 · 仅独立任务。`
-  )));
-}
 function renderBoard(){document.querySelector('.official-results').hidden=!Object.values(release.leaderboards||{}).some(rows=>Array.isArray(rows)&&rows.some(r=>r?.verified===true));const board=document.getElementById('board');board.setAttribute('aria-labelledby',`tab-${track}`);board.replaceChildren();const entries=release.leaderboards?.[track];const rows=(Array.isArray(entries)?entries:[]).filter(r=>r&&r.verified===true&&typeof r.model==='string'&&typeof r.protocol==='string'&&typeof r.score==='number'&&Number.isFinite(r.score)&&safeLink(r.report));if(!rows.length){const box=el('div','empty-board');box.append(el('p','',t('No official entries published yet.','官方成绩待发布。')));board.append(box);return;}const wrap=el('div','board-table-wrap'),table=el('table','board-table'),thead=el('thead'),head=el('tr');for(const label of [t('Model','模型'),t('Score','分数'),t('Protocol','协议'),t('Evidence','证据')])head.append(el('th','',label));thead.append(head);const body=el('tbody');for(const r of rows){const row=el('tr');row.append(el('td','',r.model),el('td','',String(r.score)),el('td','',r.protocol));const report=el('td');report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));row.append(report);body.append(row);}table.append(thead,body);wrap.append(table);board.append(wrap);}
 demoLanguage.addEventListener('change',()=>{
   if(demoLanguage.value!==lang)document.getElementById('language').click();
@@ -203,8 +172,8 @@ try{
 try{
   const response=await fetch('paper-results.json');if(!response.ok)throw Error();
   const data=await response.json();if(!validPaperResults(data))throw Error();
-  paperResults=data;renderPaperResults();paperCharts.update(paperResults,paperAnalysis);
-}catch{paperResults=null;renderPaperResults();}
+  paperResults=data;paperCharts.update(paperResults,paperAnalysis);
+}catch{paperResults=null;}
 
 try{
   const response=await fetch('paper-analysis.json');if(!response.ok)throw Error();

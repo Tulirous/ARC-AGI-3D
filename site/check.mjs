@@ -119,12 +119,12 @@ for(const [file,source] of pages){
   }
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
-for(const id of ['paper-highlights','completion-chart','completion-note','paper-findings','paper-results','paper-appendix','benchmark','scene-explorer','v2','engine-video','engine-time','engine-play','engine-height'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
+for(const id of ['paper-highlights','completion-chart','completion-note','study','paper-appendix','benchmark','scene-explorer','v2','engine-video','engine-time','engine-play','engine-height'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
 assert.ok(!homeIds.has('hero-motion-toggle'),'The requested decorative background has no pause button');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
 const metrics=[...homepage.matchAll(/\sdata-result-metric\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
-assert.deepEqual(metrics.sort(),['abstract','independent','overall','standard']);
+assert.deepEqual(metrics.sort(),['abstract','difficulty','independent','overall','standard']);
 // Follow local module imports as well as HTML resources, so a missing vendored
 // viewer dependency cannot pass just because scene-viewer.js itself exists.
 const checkedModules=new Set();
@@ -136,7 +136,7 @@ function checkModule(file){
   assert.equal(syntax.status,0,`Invalid browser module: ${syntax.stderr}`);
   const source=fs.readFileSync(file,'utf8');
   for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"\n]+)\1/g)){
-    const dependency=path.resolve(path.dirname(file),match[2]);
+    const dependency=localResource(match[2],file);
     assert.ok(dependency.startsWith(root+path.sep),'Browser module import escapes site directory');
     checkModule(dependency);
   }
@@ -231,6 +231,16 @@ assert.deepEqual([...declaredFaces].sort(),fonts.files.flatMap(font=>font.weight
 // Pages serves the bilingual selector. Test its navigation without starting a
 // simulator or loading any remote content from the secure page.
 const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
+// The completion chart is the sole comparison across configurations.
+const chartSource=fs.readFileSync(path.join(root,'paper-charts.js'),'utf8');
+assert.doesNotMatch(homepage+appSource+chartSource,/View the full result table|查看完整结果表|renderPaperResults|results\.table|paper-findings|transfer-bars|id="paper-results"/);
+assert.match(homepage,/<details class="execution-details">\s*<summary[^>]*>[^<]+<\/summary>\s*<div id="paper-appendix"/);
+for (const [field,value] of [['standard',95],['abstract',81]]) {
+  const total=key=>paper.rows.reduce((sum,r)=>sum+r[field][key],0);
+  assert.equal(total('completed'),value);
+  assert.equal(total('evaluated'),480);
+  assert.ok(homepage.includes(value+' of 480')&&appSource.includes('完成了 '+value+' 局'));
+}
 {
   const order=['rollouts','demo','flow-title','leaderboard'];
   assert.deepEqual([...homeIds].filter(id=>order.includes(id)),order);
