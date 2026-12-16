@@ -1,3 +1,4 @@
+import {initStudy} from './study.js';
 import {instructions} from './instructions.js';
 import {initRollouts} from './rollouts.js';
 import {initReplay} from './engine.js';
@@ -54,7 +55,7 @@ const zh = {
   'eval.title':'试用 SDK 预览版。','eval.intro':'现在可以在本地查看两条赛道的协议、生成运行计划。公开运行包与正式提交入口尚未开放。',
   'eval.step1title':'安装客户端','eval.step1':'用 Python 3.10 或更高版本创建虚拟环境。','eval.step2title':'检查本机环境','eval.step2':'运行 arc-eval doctor，查看本机环境信息。','eval.step3title':'生成评测计划','eval.step3':'用 arc-eval matrix 查看计划，无需启动仿真。','eval.step4title':'准备策略','eval.step4':'查阅 G1/F 或 Mini2 接口，记录模型与策略版本。',
   'resources.title':'测评指南','resources.docs':'阅读文档',
-  'results.title':'论文实验结果。','results.intro':'十种配置均采用语义控制版的冻结 G1/F 协议，结果只反映高层交互条件下的表现。','results.standard':'具体描述 · 48','results.abstract':'抽象描述 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.table':'查看完整结果表','results.protocol':'论文表 2、5、6 · 冻结 G1/F · 种子 42 · 各条件运行一次。总计含 96 个独立条件和 24 个迁移目标 L3。','results.official':'官方复跑榜单',
+  'results.title':'论文实验结果。','results.intro':'智能体如何把抽象目标变成实际行动？论文用 10 种配置，在 G1/F 语义控制下分别用普通和抽象指令测试同一组 48 个任务。原生控制另用动作回放验证。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.table':'查看完整结果表','results.protocol':'论文表 2、5、6 · 冻结 G1/F · 种子 42 · 各条件运行一次。总计含 96 个独立条件和 24 个迁移目标 L3。','results.official':'官方复跑榜单',
   'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.status':'发布状态'
 };
@@ -69,7 +70,18 @@ const demoLevel=document.getElementById('demo-level');
 const collections=params.getAll('collection');
 const abstractMode=collections.length===1 && collections[0]==='abstract';
 document.getElementById(abstractMode?'demo-abstract':'demo-ordinary').checked=true;
+function previewTasks(){
+  const poster=document.getElementById('demo-poster');
+  const scenes=[...new Set([demoScene.value,'rf10','rf01','rf03','rf04','rf02'])].slice(0,5);
+  poster.querySelectorAll('img').forEach((img,i)=>{
+    const src='assets/action-stills/'+scenes[i]+'.webp';
+    if(img.getAttribute('src')!==src)img.src=src;
+  });
+  const name=demoScene.selectedOptions[0].dataset[lang];
+  poster.setAttribute('aria-label',t('Robot task replays · '+name+' and four other scenes','机器人任务回放 · '+name+'等五个场景'));
+}
 function previewInstruction(){
+  previewTasks();
   const task=demoScene.value+'-'+demoLevel.value;
   const abstract=document.getElementById('demo-abstract').checked;
   const style=abstract?t('Abstract','抽象指令'):t('Standard','普通指令');
@@ -170,11 +182,12 @@ demoLanguage.addEventListener('change',()=>{
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';setLanguage();});
 for(const button of document.querySelectorAll('[data-track]'))button.addEventListener('click',()=>{track=button.dataset.track;for(const b of document.querySelectorAll('[data-track]'))b.setAttribute('aria-selected',b===button?'true':'false');renderBoard();});
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
-// Settle the initial demo anchor after fonts load unless the visitor has moved on.
-let alignDemo=document.URL.endsWith('#demo');
-if(alignDemo){
+// Settle the initial anchor after charts and fonts load unless the visitor has moved on.
+const initialSection=document.URL.split('#')[1];
+let alignSection=['demo','study','leaderboard'].includes(initialSection);
+if(alignSection){
   for(const event of ['wheel','pointerdown','touchstart','keydown']){
-    window.addEventListener(event,()=>{alignDemo=false;},{once:true,passive:true});
+    window.addEventListener(event,()=>{alignSection=false;},{once:true,passive:true});
   }
 }
 setLanguage();
@@ -202,10 +215,17 @@ try{
   const response=await fetch('paper-appendix.json');if(!response.ok)throw Error();
   appendixCharts.update(paperResults,await response.json());
 }catch{appendixCharts.update(paperResults,null);}
-if(alignDemo)document.fonts.ready.then(()=>{
-  if(alignDemo && document.URL.endsWith('#demo')){
-    const player=document.getElementById('demo-game');
-    const target=player.dataset.mode==='idle'?document.getElementById('demo'):player;
-    target.scrollIntoView({behavior:'instant'});
-  }
+if(paperResults && paperAnalysis){
+  try{
+    const response=await fetch('study-data.json');
+    if(!response.ok)throw Error('Missing study data');
+    initStudy(await response.json(),paperResults,paperAnalysis);
+  }catch(error){console.warn('Study charts unavailable',error);}
+}
+if(alignSection)document.fonts.ready.then(()=>{
+  if(!alignSection || !document.URL.endsWith('#'+initialSection))return;
+  const player=document.getElementById('demo-game');
+  const target=initialSection==='demo' && player.dataset.mode!=='idle'
+    ?player:document.getElementById(initialSection);
+  target.scrollIntoView({behavior:'instant'});
 });

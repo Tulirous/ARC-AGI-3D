@@ -81,9 +81,9 @@ export function createPaperCharts() {
   function completion() {
     const host = document.querySelector('#completion-chart'); host.replaceChildren();
     const notes = {
-      independent: ['96 independent tasks: 48 Standard + 48 Abstract.', '96 个独立条件：48 个具体描述 + 48 个抽象描述。'],
-      standard: ['48 tasks with concrete instructions.', '48 个具体描述任务。'],
-      abstract: ['48 tasks with abstract instructions.', '48 个抽象描述任务。'],
+      independent: ['96 independent tasks: 48 Standard + 48 Abstract.', '96 个独立条件：48 个普通指令 + 48 个抽象指令。'],
+      standard: ['48 tasks with concrete instructions.', '48 个普通指令任务。'],
+      abstract: ['48 tasks with abstract instructions.', '48 个抽象指令任务。'],
       overall: ['120 scoring units: 96 independent tasks + 24 transfer-target L3 trials.', '120 个计分单元：96 个独立任务 + 24 个迁移目标 L3。']
     };
     document.querySelector('#completion-note').textContent = text(...notes[metric]);

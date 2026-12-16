@@ -241,14 +241,26 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.ok(section.includes('id="'+id+'"'),'Missing demo interface: '+id);
   }
   const launchTag=section.match(/<a\b[^>]*\bid="demo-launch"[^>]*>/)?.[0];
-  const posterTag=section.match(/<img\b[^>]*\bid="demo-poster"[^>]*>/)?.[0];
-  assert.ok(launchTag&&posterTag);
-  const launch=attributes(launchTag),poster=attributes(posterTag);
+  const posterBlock=section.match(/<div id="demo-poster" role="img"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(launchTag&&posterBlock);
+  const stills=[...posterBlock[1].matchAll(/<img\b[^>]*>/g)].map(([tag])=>({
+    ...attributes(tag),getAttribute(k){return this[k];}
+  }));
+  assert.equal(stills.length,5);
+  const launch=attributes(launchTag),poster={
+    querySelectorAll(sel){assert.equal(sel,'img');return stills;},
+    setAttribute(k,v){this[k]=v;}
+  };
   const base='http://82.157.251.121:4219/';
   assert.equal(launch.target??'_self','_self');
   assert.match(launchTag,/&amp;collection=ordinary&amp;play=/);
   assert.equal(launch.href,base+'?lang=en&collection=ordinary&play=rf02-L1#demo');
-  assert.equal(poster.src,'assets/paper/rf02-cutaway.png');
+  assert.equal(stills[0].src,'assets/action-stills/rf02.webp');
+  for(const row of catalog){
+    const bytes=fs.readFileSync(path.join(root,'assets/action-stills',row.id.toLowerCase()+'.webp'));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.ok(bytes.length>5000&&bytes.length<250000);
+  }
 
   function selector(id){
     const body=[...section.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)]
@@ -324,8 +336,9 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.ok(text[collection].trim());
     assert.equal(nodes['demo-instruction'].textContent,text[collection]);
     assert.ok(nodes['demo-tag'].textContent.startsWith(row.id+'-'+difficulty+' · '));
-    assert.equal(poster.alt,label);
-    assert.equal(poster.src,'assets/paper/'+id+'-cutaway.png');
+    assert.ok(poster['aria-label'].includes(row[lang]));
+    assert.equal(stills[0].src,'assets/action-stills/'+id+'.webp');
+    assert.equal(new Set(stills.map(img=>img.src)).size,5);
     assert.equal(String(launch.href),base+'?lang='+lang+'&collection='+collection+'&play='+id+'-'+difficulty+'#demo');
     verified.add(String(launch.href));
   }
@@ -578,3 +591,87 @@ for(const scene of catalog){
 for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
 console.log(`Site checks passed: ${catalog.length*4} task configurations, 440 RF03 replay samples, two control levels, ${distinctMovies.size-1} Native rollouts and a 55-second preview, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
+
+// Cross-check the revised study with the public G1/F tables. Coverage uses
+// eligible text pairs only. Terminal goals and completion use every pair.
+{
+  const study=JSON.parse(fs.readFileSync(path.join(root,'study-data.json'),'utf8'));
+  exactKeys(study,['schema','source','models','humans','switching'],'study');
+  assert.equal(study.schema,'arc-study-v1');
+  exactKeys(study.source,['sha256'],'study source');
+  assert.match(study.source.sha256,/^[0-9a-f]{64}$/);
+  const {models}=study;
+  assert.equal(models.length,10);
+  assert.deepEqual(models.map(m=>m.id),paper.rows.map(r=>r.id),'Study order must match the public results');
+  assert.deepEqual(study.humans,[231,220,203,192]);
+  const sum=values=>values.reduce((a,b)=>a+b,0);
+  assert.equal(sum(study.humans),paper.human_reference.completed);
+  assert.deepEqual(study.switching,{'astra-h0':26.26,'codex-astra':6.72,'vista-astra':10.87,'continual-astra':14.23});
+  assert.deepEqual(Object.keys(study.switching).sort(),[...analysis.transfer.display_ids].sort());
+  assert.deepEqual(models.map(m=>m.pairs),[48,48,48,47,47,48,48,47,48,23]);
+  assert.equal(sum(models.map(m=>m.pairs)),452);
+  const twoDecimals=x=>Number.isFinite(x)&&x===Math.round(100*x)/100;
+  let points=0;
+  for(const [i,m] of models.entries()){
+    const ref=paper.rows[i],label=m.id;
+    exactKeys(m,['id','pairs','standard','abstract','goals','matched','transfer','shared','savings','events'],label);
+    for(const condition of ['standard','abstract']){
+      const curve=m[condition];
+      assert.ok(Array.isArray(curve)&&curve.length===151,label+' '+condition+' needs R1–R150 and the endpoint');
+      for(const [j,value] of curve.entries()){
+        assert.ok(twoDecimals(value)&&value>=0&&value<=100&&(!j||value>=curve[j-1]),
+          label+' '+condition+' invalid cumulative coverage at index '+j);
+        points++;
+      }
+    }
+    for(const [field,length,limit] of [['goals',2,176],['matched',4,48],['transfer',4,24],['shared',2,Infinity],['events',7,24]]){
+      const counts=m[field];
+      assert.ok(Array.isArray(counts)&&counts.length===length&&counts.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=limit),
+        label+' invalid counts in '+field);
+    }
+    const [both,onlyStandard,onlyAbstract]=m.matched;
+    assert.equal(sum(m.matched),ref.standard.evaluated,label+' instruction pairs');
+    assert.equal(both+onlyStandard,ref.standard.completed,label+' standard completions');
+    assert.equal(both+onlyAbstract,ref.abstract.completed,label+' abstract completions');
+    const [same,gained,lost]=m.transfer;
+    const levels=analysis.difficulty.rows.find(r=>r.id===label).completed;
+    const comparison=analysis.transfer.rows.find(r=>r.id===label);
+    assert.equal(sum(m.transfer),ref.transfer_target_l3.evaluated,label+' L3 pairs');
+    assert.equal(same+lost,levels[2],label+' independent L3');
+    assert.equal(same+lost,comparison.independent_l3);
+    assert.equal(same+gained,comparison.after_l2_l3);
+    assert.equal(same+gained,ref.transfer_target_l3.completed,label+' L3 after L2');
+    const [pairs,nodes]=m.shared;
+    assert.ok(pairs<=24&&nodes>=pairs&&(pairs===0)===(nodes===0),label+' shared L3 sample');
+    assert.ok(Array.isArray(m.savings)&&m.savings.length===2&&m.savings.every(x=>nodes?twoDecimals(x)&&x<=100:x===null),
+      label+' action/energy savings require shared nodes and can be negative');
+    // Reporting and responding are separate outcomes. A response need not follow a report.
+    const [triggered,reported,responded,resolved,finished,prevented,preventedAndFinished]=m.events;
+    assert.ok(triggered+prevented<=24&&reported<=triggered&&responded<=triggered&&resolved<=triggered,
+      label+' L4 event counts exceed eligible trials');
+    assert.ok(finished<=resolved&&preventedAndFinished<=prevented,label+' invalid L4 completion counts');
+    assert.equal(finished+preventedAndFinished,levels[3],label+' L4 completions');
+  }
+  assert.equal(points,3020);
+  const totals=field=>models[0][field].map((_,i)=>sum(models.map(m=>m[field][i])));
+  assert.deepEqual(totals('matched'),[67,28,14,371]);
+  assert.deepEqual(totals('transfer'),[19,11,7,203]);
+  assert.deepEqual(totals('shared'),[77,216]);
+  assert.deepEqual(totals('goals'),[482,449]);
+  assert.deepEqual(totals('events'),[231,60,54,19,3,2,1]);
+  const byId=Object.fromEntries(models.map(m=>[m.id,m]));
+  const vista=byId['vista-astra'];
+  assert.deepEqual([vista.standard[0],vista.standard[19],vista.standard[150]],[2.17,63.59,88.67]);
+  assert.deepEqual([vista.abstract[0],vista.abstract[19],vista.abstract[150]],[0.26,67.29,88.21]);
+  assert.deepEqual(byId['claude-code-opus'].abstract.slice(-2),[51.57,52.63],'R150 and endpoint differ');
+  assert.deepEqual(byId['codex-astra'].goals,[95,93]);
+  assert.deepEqual(byId['fable-h0'].goals,[41,47]);
+  assert.deepEqual(vista.goals,[113,99]);
+  assert.deepEqual(vista.matched,[19,6,0,23]);
+  assert.deepEqual(vista.transfer,[8,4,0,12]);
+  assert.deepEqual(vista.shared,[20,71]);
+  assert.deepEqual(vista.savings,[17.21,17.75]);
+  assert.deepEqual(byId['deepseek-h0'].savings,[-54.39,-38.9]);
+  assert.deepEqual(byId['continual-astra'].events,[23,5,3,0,0,1,1]);
+  console.log('Study checks passed: 10 configurations, 3,020 coverage points and paired G1/F results.');
+}

@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=trim1">
-  <link rel="stylesheet" href="demo.css?v=versions1">
-  <link rel="stylesheet" href="versions.css?v=1">
+  <link rel="stylesheet" href="demo.css?v=study1">
+  <link rel="stylesheet" href="versions.css?v=study1">
+  <link rel="stylesheet" href="study.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -149,7 +150,13 @@
           <strong id="demo-instruction"></strong>
         </div>
         <div id="demo-stage">
-          <img id="demo-poster" src="assets/paper/rf02-cutaway.png" width="960" height="540" loading="lazy" alt="RF02 · Library">
+          <div id="demo-poster" role="img" aria-label="Robot task replays in the library and four other scenes">
+            <img src="assets/action-stills/rf02.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf10.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf01.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf03.webp" width="1152" height="648" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf04.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
+          </div>
         </div>
         <div class="demo-info">
           <span>MuJoCo · G1 / F</span>
@@ -176,8 +183,9 @@
       </div>
     </section>
     <section id="leaderboard" class="results-section"><div class="section-width section-space">
-      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">All ten configurations used the frozen G1/F protocol at the Semantic level. These results cover high-level interaction only.</p></div>
+      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">How do agents turn abstract goals into actions? Ten configurations tackle the same 48 tasks under both instruction types using G1/F Semantic control. Native motion replays are examined separately.</p></div>
       <div id="paper-highlights" class="paper-highlights"></div>
+      <section id="study" aria-labelledby="study-heading" hidden></section>
       <div class="results-comparison">
         <div class="chart-heading"><h3 data-i18n="results.completion">Task completion</h3><div class="result-metrics" role="group" aria-label="Completion metric">
           <button type="button" data-result-metric="independent" aria-pressed="true" data-i18n="results.independent">Independent · 96</button><button type="button" data-result-metric="standard" aria-pressed="false" data-i18n="results.standard">Standard · 48</button><button type="button" data-result-metric="abstract" aria-pressed="false" data-i18n="results.abstract">Abstract · 48</button><button type="button" data-result-metric="overall" aria-pressed="false" data-i18n="results.overall">Overall · 120</button>
@@ -251,9 +259,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=versions1"></script>
+  <script type="module" src="app.js?v=study1"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
-  <script type="module" src="demo.js?v=versions1"></script>
+  <script type="module" src="demo.js?v=study1"></script>
   <script type="module" src="reveal.js"></script>
 </body></html>

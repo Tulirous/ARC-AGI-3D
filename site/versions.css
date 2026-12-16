@@ -33,3 +33,15 @@
 #demo-instruction{font-size:17px;font-weight:500;flex:1 1 260px;line-height:1.45}
 #demo-game:not([data-mode=idle]) .demo-goal{display:none}
 @media(max-width:734px){.demo-goal{margin:0 10px 8px;padding:10px 12px;gap:4px}#demo-tag{font-size:13px}#demo-instruction{font-size:15px}}
+
+/* Both hosts show the same scene montage before a player is attached. */
+#demo-game[data-mode=idle] #demo-stage{height:auto;margin-inline:20px;background:transparent}
+#demo-poster:not([hidden]){display:grid;grid-template-columns:2.1fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));aspect-ratio:2.32;gap:6px;overflow:hidden;border-radius:16px}
+#demo-poster[hidden]{display:none}
+#demo-poster img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;border-radius:4px;background:#e6e7ea}
+#demo-poster img:first-child{grid-row:span 2}
+@media(max-width:734px){
+  #demo-game[data-mode=idle] #demo-stage{margin-inline:10px}
+  #demo-poster:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:2fr 1fr 1fr;aspect-ratio:0.91;gap:4px;border-radius:12px}
+  #demo-poster img:first-child{grid-row:auto;grid-column:span 2}
+}

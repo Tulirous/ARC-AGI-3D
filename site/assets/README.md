@@ -69,7 +69,7 @@ Preview delivery may use quantized geometry, embedded WebP textures and meshopt 
 
 The site uses Inter (body), Inter Tight (headings) and JetBrains Mono (chart labels and code), matching the typography families used by [SuperMimic](https://supermimic.github.io/). These unmodified Latin-subset WOFF2 files are served locally; Chinese glyphs use system fonts. `fonts/font-manifest.json` records the official Google Fonts URLs, byte counts and SHA-256 values. Each family retains its own complete SIL Open Font License in `fonts/OFL-*.txt`. ARC text, research data and scene assets are independent of the reference site.
 
-The homepage selector uses the twelve paper cutaways for RF01 through RF12. Start playing opens the original G1/F MuJoCo player on the project’s HTTP server in the current tab. The link carries the language, instruction type, scene and difficulty. Each of the 48 tasks has Standard and Abstract instructions in Chinese and English. Play sessions are unscored. GitHub Pages hosts the selection interface and preview images. The live simulation runs on the project server.
+The idle homepage selector shows five stills from the task replays. Its main image follows the selected scene (RF01–RF12). RF03 uses the AlohaMini2 cloth demo and the other scenes use the corresponding rollout masters. These stills illustrate the environments and do not depict the selected G1/F run. The separate 3D viewer retains its original cutaways. Start playing opens the original G1/F MuJoCo player on the project’s HTTP server in the current tab. The link carries the language, instruction type, scene and difficulty. Each of the 48 tasks has Standard and Abstract instructions in Chinese and English. Play sessions are unscored. GitHub Pages hosts the selection interface and preview images. The live simulation runs on the project server.
 
 ## Multi-robot hero video
 
@@ -84,3 +84,12 @@ The paper task-pipeline image is also archived. The homepage now describes the e
 The v2.6 Quanta X1 Pro/G recordings from December 16, 2026 cover RF01, RF02 and RF04 through RF12 at L1–L4. Each full rollout runs from the normal starting pose through the success frame with a 0.8-second final hold. RF02-L1 uses seed 44. The others use seed 42. The separate RF03 AlohaMini2 skill replay is outside this collection.
 
 The engineering controller reads simulator ground truth. A third-person camera follows recorded poses and device states in the Three.js scenes, with foreground cutaways and simplified display meshes. These demonstrations are excluded from autonomous model evaluation. The 55-second preview contains one five-second excerpt per scene. The site transcodes the silent H.264 movies at 25 fps, preserving frame counts and default 5× simulation speed. The posters are stills from the supplied recordings. Only viewing copies, JPEG posters, bilingual labels, timing and file integrity metadata belong in `rollouts/`.
+
+### Experiments on the homepage
+
+The five panels in `../study.js` use the revised manuscript identified by the SHA-256 in `../study-data.json`. The ten configuration IDs and task totals match the original results above. The new data include only aggregates.
+
+- Figure 3 covers R1–R150 and a separate endpoint including R151 when available. Coverage is measured on 452 pairs with task-specific public text in both trials. Terminal goals and paired task outcomes use all 480 pairs.
+- Figures 4–5 compare camera use on 96 independent trials per Astra harness. `paper/rf03-trajectories.jpg` reproduces the four paths for one RF03-L3 example.
+- Table 3 counts paired L3 changes, then estimates cost only on initially unmet goals achieved in both trials. Missing savings stay null. Table 4 and Appendix A separate prevention, reporting, action, resolution and whole-task success.
+- `paper/rf03-native-1.jpg` through `-4.jpg` are the four frames from Figure 11. Appendix G reports fixed-start Quanta X1 Pro/G reference replays and cloth mesh checks, separate from the G1/F agent experiments.
