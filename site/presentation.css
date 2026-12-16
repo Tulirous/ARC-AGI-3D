@@ -37,6 +37,11 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 #action-spaces{scroll-margin-top:125px}
 #action-spaces p,#rollouts .section-heading p{max-width:700px;text-wrap:balance}
 #actions-title{text-wrap:balance}
+#actions-title span{display:inline-block}
+@media(max-width:560px){
+  #actions-title:lang(zh){font-size:min(40px,11.5vw);line-height:1.2}
+  #actions-title span{display:block}
+}
 .dimension-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:0 0 16px}
 .dimension-heading h3{font-size:24px;line-height:1.25;margin:0}
 .dimension-heading span,.instruction-pair dt span,.instruction-pair dd span{color:#55555b;font-size:15px;font-weight:400}

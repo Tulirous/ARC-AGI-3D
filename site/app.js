@@ -32,7 +32,7 @@ const zh = {
   'flow.t.title':'任务进度','flow.t.text':'完成时为 100 分，未完成时按进度计分。',
   'flow.u.title':'首轮步骤覆盖','flow.u.text':'首轮输出提及的参考必要步骤比例。',
   'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
-  'actions.title':'两种指令，两套控制层级。','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
+  'actions.title':'<span>两种指令，</span><span>两套控制层级。</span>','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
   'instructions.title':'指令的抽象程度','instructions.context':'RF02-L2 · 图书馆还书示例',
   'instructions.standard':'具体指令','instructions.standard.example':'“把待还的书放回书架。”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
   'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书。”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
