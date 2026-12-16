@@ -16,7 +16,8 @@ const zh = {
   "results.overall": "总计 · 120",
 
   'nav.scenes':'场景','nav.demo':'试玩',
-  'demo.title':'亲手试一试。','demo.intro':'在独立的 HTTP 试玩页体验 ARC-AGI-3D Semantic 语义控制版的 G1/F 操作。试玩不计入官方成绩。','demo.choose':'选择场景','demo.launch':'开始试玩 · 新窗口','demo.help':'电脑键盘：WASD 移动 · Q/E 转向 · F 交互。',
+  'demo.title':'亲手试一试。','demo.intro':'直接在这里体验语义控制版的三个关卡。网页轻量版简化了物体交互，不接入正式仿真，不计入评测成绩。',
+  'demo.choose':'选择场景','demo.stop':'退出','demo.help':'按键盘或点击画面下方的按钮，长按可连续移动和转向。切换场景或语言将重新开始本关。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'SDK','nav.results':'结果','nav.docs':'文档',
   'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从具体指令到抽象目标，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',

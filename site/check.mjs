@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {runInNewContext} from 'node:vm';
+import {scenes as demoScenes,keys as demoKeys,instant,aim,movePlayer} from './demo-game.js';
+import {bindControls} from './demo-input.js';
+import {loadModel,release as releaseModel} from './demo-view.js';
+import {THREE as T} from './vendor/scene-three.js';
 import {resolveRollout,durationLabel} from './rollouts.js';
 import {sampleState} from './engine.js';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
@@ -227,47 +230,133 @@ for(const [,body] of fs.readFileSync(path.join(root,'fonts.css'),'utf8').matchAl
 }
 assert.deepEqual([...declaredFaces].sort(),fonts.files.flatMap(font=>font.weights.map(weight=>`${font.family}:${weight}`)).sort());
 
-// The live HTTP demo is a deliberate new-tab navigation from an HTTPS site.
-// Execute its six actual language/scene paths without contacting the service.
+// Practice is local. Exercise the same level modules, controls, decoder and
+// targeting logic as the browser without a graphics context or network.
 const demoIds=['rf02-L1','rf01-L1','rf12-L1'];
-for(const id of ['demo','demo-scene','demo-launch','demo-poster'])assert.ok(homeIds.has(id),`Missing demo interface: ${id}`);
+assert.deepEqual(Object.keys(demoScenes),demoIds);
+for(const id of ['demo','demo-game','demo-scene','demo-stage','demo-launch','demo-stop','demo-pad','demo-poster','demo-goal','demo-hint','demo-pins']){
+  assert.ok(homeIds.has(id),`Missing demo interface: ${id}`);
+}
 const demoSection=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert.ok(demoSection);
-assert.doesNotMatch(demoSection,/<(?:iframe|object|embed)\b/i,'The HTTP demo must not be embedded in the HTTPS page');
-const launchTag=[...demoSection.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(attr=>attr.id==='demo-launch');
-assert.equal(launchTag.target,'_blank');
-for(const rel of ['noopener','noreferrer'])assert.ok(launchTag.rel.split(/\s+/).includes(rel));
+assert.doesNotMatch(demoSection,/<(?:a|iframe|object|embed)\b|\b(?:href|formaction)\s*=/i);
+const buttons=[...demoSection.matchAll(/<button\b[^>]*>/g)].map(([tag])=>attributes(tag));
+for(const id of ['demo-launch','demo-stop'])assert.equal(buttons.find(b=>b.id===id)?.type,'button',id);
 const selectBody=demoSection.match(/<select\b[^>]*\bid="demo-scene"[^>]*>([\s\S]*?)<\/select>/)?.[1];assert.ok(selectBody);
 assert.deepEqual([...selectBody.matchAll(/<option\b[^>]*>/g)].map(([tag])=>attributes(tag).value),demoIds);
-function checkDemoTarget(href,language,scene){
-  const url=new URL(href);
-  assert.equal(url.protocol,'http:');assert.equal(url.hostname,'82.157.251.121');
-  assert.equal(url.port,language==='zh'?'4215':'4217');assert.equal(url.pathname,'/');
-  assert.equal(url.username+url.password+url.hash,'');
-  assert.deepEqual(url.searchParams.getAll('play'),[scene]);assert.ok(demoIds.includes(scene));
-  assert.ok([...url.searchParams.keys()].every(key=>key==='play'||key==='seed'));
-  if(url.searchParams.has('seed'))assert.deepEqual(url.searchParams.getAll('seed'),['42']);
+for(const file of ['demo.js','demo-game.js','demo-input.js','demo-view.js',...demoIds.map(id=>'demo-'+id.slice(0,4)+'.js')]){
+  assert.ok(checkedModules.has(path.join(root,file)),`Unreachable demo module: ${file}`);
+  const source=fs.readFileSync(path.join(root,file),'utf8');
+  assert.doesNotMatch(source,/(?:https?:|['"])\/\/|\b(?:window\.open|location|WebSocket|EventSource|XMLHttpRequest)\b/);
+  for(const call of source.matchAll(/\bfetch\s*\(\s*([^,\n]+)/g))assert.match(call[1],/^['"]assets\/scenes\//);
 }
-checkDemoTarget(launchTag.href,'en','rf02-L1');
-const demoSource=fs.readFileSync(path.join(root,'demo.js'),'utf8');
-assert.doesNotMatch(demoSource,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|Worker)\b/,'Demo navigation must not initiate background service requests');
-const demoHandlers=new Map(),languageObservers=[];
-const choice={value:'rf02-L1',replaceChildren(...options){this.options=options;this.value=options[0]?.value;},addEventListener(event,handler){demoHandlers.set(event,handler);}};
-const launch={...launchTag},poster={};const documentElement={lang:'en'};
-runInNewContext(demoSource,{
-  URL,
-  document:{documentElement,querySelector(selector){const node={'#demo-scene':choice,'#demo-launch':launch,'#demo-poster':poster}[selector];assert.ok(node,`Unexpected demo dependency: ${selector}`);return node;},createElement(tag){assert.equal(tag,'option');return {}; }},
-  MutationObserver:class{constructor(callback){this.callback=callback;}observe(target,options){assert.equal(target,documentElement);assert.ok(options.attributes&&options.attributeFilter.includes('lang'));languageObservers.push(this.callback);}}
-},{timeout:1000});
-assert.ok(demoHandlers.has('change')&&languageObservers.length>0,'Demo must react to scene and language changes');
-for(const language of ['en','zh']){
-  documentElement.lang=language;for(const notify of languageObservers)notify();
-  for(const scene of demoIds){
-    choice.value=scene;demoHandlers.get('change')();checkDemoTarget(launch.href,language,scene);
-    assert.equal(choice.value,scene);assert.deepEqual(Array.from(choice.options,option=>option.value),demoIds);
-    assert.equal(launch.target,'_blank');for(const rel of ['noopener','noreferrer'])assert.ok(launch.rel.split(/\s+/).includes(rel));
-    localResource(poster.src,path.join(root,'index.html'));assert.ok(typeof poster.alt==='string'&&poster.alt.length>0);
+const expectedKeys=[...'WASDCQEFR'].map(k=>'Key'+k).concat('ArrowUp','ArrowDown');
+assert.deepEqual(demoKeys.map(k=>k[0]).sort(),expectedKeys.sort());
+assert.deepEqual([...instant].sort(),['KeyC','KeyF','KeyR']);
+
+async function demoModel(scene){
+  // Remove texture references only in the in-memory JSON chunk. Positions,
+  // indices, transforms and compressed data stay exactly as shipped.
+  const data=fs.readFileSync(path.join(root,'assets/scenes',scene+'.glb'));
+  const end=20+data.readUInt32LE(12),json=JSON.parse(data.subarray(20,end));
+  delete json.images;delete json.textures;
+  for(const m of json.materials)for(const part of [m,m.pbrMetallicRoughness,...Object.values(m.extensions||{})]){
+    for(const key of Object.keys(part||{}))if(/texture/i.test(key))delete part[key];
   }
+  const text=JSON.stringify(json);assert.ok(Buffer.byteLength(text)<=end-20);
+  data.fill(32,20,end);data.write(text,20);
+  return loadModel(data.buffer.slice(data.byteOffset,data.byteOffset+data.length));
 }
+
+function practiceElement(){
+  return Object.assign(new EventTarget(),{
+    style:{},dataset:{},classList:{add(){},remove(){}},closest(){return null;},focus(){},setPointerCapture(){},
+    append(...children){this.lastElementChild=children.at(-1);},
+    getContext(){return {fillRect(){},strokeRect(){},fillText(){}};}
+  });
+}
+function checkPractice(id,model,createLevel,zh){
+  const group=new T.Group(),player={walk:0,stride:0,pitch:-.28},t=(en,cn)=>zh?cn:en;
+  group.add(model);
+  function box(w,h,d,color,x,y,z,parent=group){
+    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}));
+    mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+  }
+  const level=createLevel({THREE:T,model,root:group,player,t,box});
+  Object.assign(player,level.spawn);
+  const focus=()=>aim(player,level.targets());
+  assert.ok(level.canMove(player.x,player.z)&&focus()?.ready&&!level.done(),id);
+  for(const text of [level.goal,level.hint(),focus().target.label])assert.equal(/\p{Script=Han}/u.test(text),zh,id);
+  const initial=level.targets().map(item=>item.id);
+  level.interact({id:'invalid'});
+  assert.deepEqual(level.targets().map(item=>item.id),initial);
+  const host=practiceElement(),pad=practiceElement(),commands=[],controls=new Map();
+  pad.append=button=>controls.set(button.dataset.code,button);
+  const input=bindControls({host,pad,stage:practiceElement(),enabled:()=>true,wake(){},turn(){},
+    command(code){commands.push(code);if(code==='KeyF')level.interact(focus().target);}});
+  input.refresh(t);
+  assert.deepEqual([...controls.keys()].sort(),expectedKeys);
+  const pointer=(key,type)=>controls.get(key).dispatchEvent(Object.assign(new Event(type),{pointerId:1,button:0}));
+  for(const key of expectedKeys.filter(code=>code!=='KeyF')){
+    pointer(key,'pointerdown');
+    if(instant.has(key))assert.equal(commands.pop(),key);
+    else assert.ok(input.sample(performance.now()).has(key));
+    window.dispatchEvent(new Event('blur'));assert.equal(input.sample(performance.now()).size,0);
+    if(instant.has(key))continue;
+    for(const stop of ['pointercancel','lostpointercapture']){
+      pointer(key,'pointerdown');pointer(key,stop);
+      assert.equal(input.sample(performance.now()).size,0);
+    }
+    pointer(key,'pointerdown');pointer(key,'pointerup');pointer(key,'lostpointercapture');
+    const delayed=performance.now()+180;
+    assert.ok(input.sample(delayed).has(key));
+    assert.equal(input.sample(delayed+250).size,0);
+  }
+  function press(key,frames){
+    const code='Key'+key;
+    host.dispatchEvent(Object.assign(new Event('keydown'),{code}));
+    for(let i=0;i<frames;i++)movePlayer(player,level,input.sample(performance.now()),1/60);
+    window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+    input.clear();
+  }
+  function act(target,frames=25){
+    assert.ok(!level.done()&&focus()?.ready,`${id}: cannot reach ${target}`);
+    assert.equal(focus().target.id,target);
+    if(zh){
+      pointer('KeyF','pointerdown');pointer('KeyF','pointerup');
+      for(let i=0;i<frames;i++)movePlayer(player,level,input.sample(performance.now()),1/60);
+    }else press('F',frames);
+    assert.equal(commands.pop(),'KeyF');
+  }
+  if(id==='rf01-L1'){
+    assert.ok(!level.canMove(1.68,-1.3));
+    act('generator',60);press('Q',75);press('W',160);act('door',180);
+    assert.ok(level.canMove(1.68,-1.3));
+  }else if(id==='rf02-L1'){
+    act('chair-0');press('W',30);act('place');
+    press('S',30);press('A',29);act('chair-1');press('W',30);act('place');
+    press('D',84);act('cart');press('E',114);press('A',32);press('W',181);act('place');
+  }else{
+    press('A',60);act('A2-54');assert.deepEqual(level.targets().map(item=>item.id),initial);
+    press('D',60);act('A4-72');press('E',114);act('counter');
+    press('Q',114);press('A',91);act('A1-36');press('D',48);press('Q',114);act('counter');
+  }
+  assert.ok(level.done()&&level.targets().length===0,id);
+  releaseModel(group);
+}
+
+globalThis.self=globalThis;
+globalThis.document=Object.assign(practiceElement(),{createElement:practiceElement});
+globalThis.window=practiceElement();
+try{
+  for(const id of demoIds){
+    const scene=id.slice(0,4),{createLevel}=await demoScenes[id].load();
+    localResource('assets/paper/'+scene+'-cutaway.png',path.join(root,'index.html'));
+    for(const zh of [false,true])checkPractice(id,await demoModel(scene),createLevel,zh);
+  }
+}finally{
+  delete globalThis.window;delete globalThis.document;delete globalThis.self;
+}
+console.log('Inline practice passed in English and Chinese for all three L1 scenes.');
 
 // Public motion media are finished renders only. Keep private replay inputs and
 // detailed capture provenance outside this directory and outside the Git tree.
