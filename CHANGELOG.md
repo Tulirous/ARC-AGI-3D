@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.0a4](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) — public self-test preview — 2026-12-16
+
+- Limit public runs, default matrices and offline suite checks to `public-even-v1`. Six even-numbered scenes × four levels × two instruction types give 48 independent episodes per robot. The G1/F paper-transfer flag only reconstructs the historical schedule.
+- Add `quanta-x1` alongside `g1-f` and `mini2-sdk`. The [quickstart](docs/quickstart.md) lists Linux preview packages and their current availability. G1/F and AlohaMini2 use MuJoCo 3.3.7. Quanta X1 Pro/G uses a separate MuJoCo 4.1.0 package.
+- Ship the idle policy with the SDK. Preserve the 0.1.0a3 trajectory, terminal outcome and runtime consistency checks. The new suite format requires 48 public records from the matching SDK.
+- Open [evaluation requests](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) for registration. Local testing is optional. Official evaluation covers all 96 episodes, including a fresh run of the public tasks. Both Native robots share one leaderboard. Semantic has its own.
+- Keep runtime certification and official scores pending. The web demo, engineering rollouts and frozen paper results remain separate.
+
+## 0.1.0a3 — local SDK candidate — 2026-12-14
+
+- Check runtime selection fields, observation flags, response JSON and action chunk shape before accepting local results.
+- Bind the report to the recorded trajectory bytes and validate large traces one line at a time. Keep consistent SDK 0.1.0a1 and 0.1.0a2 records compatible.
+- Count changes in declared runtime builds or protocols as incomplete suite attempts. Preserve each original episode report.
+- Add `arc-eval verify-suite` to check all 96 local trials offline against the matrix, release protocols, build identifiers and recorded summary. A successful check leaves verification local.
+- Keep the paper protocol, task physics and official release status unchanged.
+
 ## 0.1.0a2 — evaluation record integrity (local candidate) — 2026-12-07
 
 - Reject missing/unknown observation states and inconsistent terminal results instead of treating them as completed episodes.

@@ -1,72 +1,166 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare Standard and Abstract instructions at both the Semantic and Native control levels, then explore the ARC-AGI-3D SDK preview."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=dimensions"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for G1/F, AlohaMini2 or Quanta X1 Pro/G."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=eval4"></head><body>
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC–AGI–3D</span></a><nav aria-label="Main navigation"><a href="index.html#benchmark" data-guide-text="benchmark">Benchmark</a><a href="index.html#leaderboard" data-guide-text="results">Results</a></nav><button id="guide-language" class="language" type="button" aria-label="Switch to Chinese">中文</button></div></header>
 <main class="section-width section-space guide">
-<article data-lang="en"><p class="eyebrow">DOCUMENTATION / SDK PREVIEW</p><h1>Evaluation guide</h1><p>Install the SDK preview and inspect the evaluation plan on your machine. Runtime examples are provided for a future release.</p><nav class="guide-nav" aria-label="Guide sections"><a href="#release">Release status</a><a href="#setup">SDK preview</a><a href="#runtime">Runtime</a><a href="#protocol">Protocol</a><a href="#submit">Submit</a><a href="#architecture">Architecture</a></nav>
-<section id="release"><h2>Release status</h2>
-<div class="notice"><p><strong>Available now</strong> · SDK preview, protocol definitions and historical paper results.</p>
-<p><strong>Pending</strong> · Paper link and citation, full evaluation code, public runtime and official submissions.</p></div>
-<h3><a href="index.html#action-spaces">Instruction detail and control level</a></h3>
-<p>Standard instructions give more detail about the task, such as the objects and their destinations. Abstract instructions leave more for the agent to infer from the scene. Both instruction types are available at each control level.</p>
-<p><strong>ARC-AGI-3D Semantic</strong> tests scene understanding, rule reasoning, task planning and high-level interaction. The agent chooses when to move, turn, look, interact or wait. The paper uses a frozen G1/F protocol at this level.</p>
-<p><strong>ARC-AGI-3D Native</strong> tests autonomous decision-making, motion control, physical contact and fine manipulation. A policy can use camera and proprioceptive feedback to command the base, joints and, where available, grippers and lift. The v2 development environment supports G1 + Dex3, AlohaMini2, Quanta X1 Pro/G, X2 Lite and X2 Pro. Units and limits depend on the robot. Processes such as washing and heating use state machines.</p>
-<p>The SDK preview lists <code>g1-f</code> for Semantic and <code>mini2-sdk</code> for Native. Each track includes 48 tasks with two instructions per task, for 96 independent conditions per track.</p>
-<p>The <a href="index.html#rollouts">Quanta task rollouts</a> show an engineering controller with access to simulator ground truth. The <a href="index.html#v2">RF03 cloth replay</a> shows a single AlohaMini2 grasp in MuJoCo 4.1.0. Both are demonstrations outside the scored evaluation.</p>
-<div data-release-links></div></section>
+<article data-lang="en">
+<p class="eyebrow">ARC-AGI-3D / SDK 0.1.0a4</p>
+<h1>Evaluation guide</h1>
+<p>Run a 48-episode local test or request a 96-episode official evaluation. You can apply without running any local tests.</p>
+<nav class="guide-nav" aria-label="Guide sections"><a href="#release">Availability</a><a href="#setup">SDK preview</a><a href="#submit">Apply</a><a href="#protocol">Protocol</a><a href="#runtime">Runtime</a><a href="#architecture">Architecture</a></nav>
+<section id="release"><h2>What you can do now</h2>
+<div class="notice">
+  <p><strong>Local testing.</strong> Download SDK 0.1.0a4 and one Linux x86_64 runtime. The quickstart includes a camera and motion test. Official runtime certification is pending.</p>
+  <p><strong>Official evaluation.</strong> Register a request on GitHub. The team reviews reproducibility and schedules runs only after the evaluation environment passes acceptance checks.</p>
+</div>
+<p><a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">Check test package downloads and supported platforms</a> · <a href="#submit">Prepare a request</a></p>
+<div data-release-links></div>
+<h3><a href="index.html#action-spaces">Choose a control level</a></h3>
+<p><strong>ARC-AGI-3D Semantic</strong> uses G1/F (<code>g1-f</code>). The agent moves, turns, looks, interacts or waits. The environment interprets the interaction in context.</p>
+<p><strong>ARC-AGI-3D Native</strong> uses camera and proprioceptive feedback to control the robot directly. Choose AlohaMini2 (<code>mini2-sdk</code>) or Quanta X1 Pro/G (<code>quanta-x1</code>). The commands, units and limits depend on the robot.</p>
+<p>Semantic and Native have separate leaderboards. Both Native robots share a leaderboard, with the robot identified in each entry.</p>
+</section>
 <section id="setup"><h2>Install the SDK preview</h2>
-<p>From the repository root, use Python 3.10 or later. Checking prerequisites and generating plans require neither Docker nor a simulator.</p><pre><code>python3 -m venv .venv
+<p>Use Python 3.10 or later from the root of the <a href="https://github.com/Tulirous/ARC-AGI-3D">repository</a>. These commands work without Docker or a simulator.</p>
+<pre><code>python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-arc-eval doctor</code></pre><p>Without an endpoint, <code>doctor</code> reports local dependencies and leaves <code>runtime_verified</code> false. Generate both schedules locally.</p>
-<pre><code>arc-eval matrix --track g1-f --paper-transfer
-arc-eval matrix --track mini2-sdk</code></pre>
-<p>Expect 144 stages and 120 scoring units for G1/F with transfer, and 96 stages and scoring units for Mini2. No model is called.</p></section>
-<section id="runtime"><h2>Once the runtime is released</h2>
-<p>The target platform is Linux x86_64 with Docker. The commands below require a matching runtime. Start it using the release instructions, then check the endpoint.</p><pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
-arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre><p>The endpoint exposes the ARC protocol under <code>/arc/v1</code>. A reachable endpoint is not proof of release acceptance. No image-pull command is provided before a validated digest is available.</p><h3>Check the policy interface</h3><pre><code>arc-eval run \
-  --track mini2-sdk --task RF01-L1 \
+arc-eval doctor</code></pre>
+<p>Without an endpoint, <code>doctor</code> checks local dependencies and leaves <code>runtime_verified</code> false. Choose the command for your policy.</p>
+<pre><code>arc-eval matrix --track g1-f
+arc-eval matrix --track mini2-sdk
+arc-eval matrix --track quanta-x1</code></pre>
+<p>Each command lists 48 local episodes across RF02, RF04, RF06, RF08, RF10 and RF12. It does not start a simulator or call your model.</p>
+</section>
+<section id="submit"><h2>Request a full evaluation</h2>
+<p>File one request per control level and choose one robot for a Native request. To test a second robot, submit another request.</p>
+<ul>
+  <li>Give the model name and exact revision or API snapshot. Explain how the team can obtain access.</li>
+  <li>List policy, harness and prompt revisions, observation settings and action conversion. Keep prompt text, private code and personal contact details out of public issues.</li>
+  <li>Include setup and inference commands, dependencies and hardware requirements. Disclose external tools, additional data and human assistance.</li>
+  <li>A local report is optional. The team runs all 96 episodes, including the 48 public episodes, and uses only official results for ranking.</li>
+</ul>
+<p id="warning"><strong>GitHub issues are public.</strong> Keep API keys, tokens, passwords, private links and confidential files out of your request. Registration does not guarantee a run date or a score.</p>
+<a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning">Register a request on GitHub</a>
+</section>
+<section id="protocol"><h2>What counts toward a score</h2>
+<p>Each task runs independently under Standard and Abstract instructions. Standard instructions specify more details. Abstract instructions leave more for the agent to infer.</p>
+<table class="guide-table">
+  <thead><tr><th>Scope</th><th>Tasks</th><th>Episodes</th></tr></thead>
+  <tbody>
+    <tr><td>Optional local test</td><td>6 even-numbered scenes × 4 levels</td><td>24 × 2 = 48</td></tr>
+    <tr><td>Official evaluation</td><td>All 12 scenes × 4 levels</td><td>48 × 2 = 96</td></tr>
+  </tbody>
+</table>
+<p>The official run includes six odd-numbered scenes whose evaluation instances are reserved for the team. The <a href="index.html#demo">web demo</a>, <a href="index.html#rollouts">Quanta rollouts</a> and <a href="index.html#v2">cloth replay</a> show demonstration versions. The rollouts use simulator ground truth. None count toward the score.</p>
+<h3>Historical paper results</h3>
+<p><code>arc-eval matrix --track g1-f --paper-transfer</code> only prints the historical G1/F schedule. The 24 L2→L3 transfer chains bring the paper total to 144 stages and 120 scoring units. The official 96-episode evaluation excludes transfer chains.</p>
+<h3>Observations and failures</h3>
+<p>Use only observations allowed for the selected robot and protocol. Keep debug state, hidden task graphs and viewer data out of policy inputs. An Abstract run must not receive the Standard instruction. Reset the policy for each episode and preserve failures and timeouts. A network timeout leaves execution uncertain.</p>
+</section>
+<section id="runtime"><h2>Run a compatible test package</h2>
+<p>Check the <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">quickstart</a> for available builds, platforms and robot support. Start a matching runtime as documented for your package. The examples below assume a local endpoint on port 4460. The web demo cannot serve as the SDK endpoint.</p>
+<pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
+arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre>
+<h3>Check an AlohaMini2 connection</h3>
+<pre><code>arc-eval run \
+  --track mini2-sdk --task RF02-L1 \
   --condition standard --seed 42 \
-  --policy examples.idle_policy:create \
+  --policy arc_agi3d.idle_policy:create \
   --model idle-wiring-check --model-revision local \
   --max-calls 3 --output runs/wiring-check
 
-arc-eval report runs/wiring-check</code></pre><p><code>idle_policy</code> only checks the connection and action format. It is not a task-solving baseline. Use a fresh output directory and retain errors and incomplete runs. If this run stops at the three-call limit, the record remains incomplete and cannot be packaged.</p><p>After a valid completed run, package it with <code>arc-eval pack runs/completed-episode submission.zip</code>.</p><h3>Run all independent conditions</h3><pre><code>arc-eval suite --track mini2-sdk --seed 42 \
+arc-eval report runs/wiring-check</code></pre>
+<p>The idle policy checks the interface only. Reaching the call limit leaves an incomplete record. Keep the output and use a fresh directory for each run.</p>
+<h3>Run and check the local suite</h3>
+<p>Supply a policy factory with <code>reset()</code> and <code>act(observation)</code>. Replace the example policy and model details with your own. AlohaMini2 also supports an XPolicyLab policy server via <code>--xpl-url</code>.</p>
+<pre><code>arc-eval suite --track mini2-sdk --seed 42 \
   --policy my_policy:create --model my-model \
-  --model-revision EXACT_REVISION --output runs/mini2-independent</code></pre><p>This creates a fresh environment and resets the policy for each of 96 episodes (48 × two conditions). It does not execute paper transfer chains. Incomplete suites cannot enter the official leaderboard.</p><h3>Offline suite checks in development</h3><p>The public 0.1.0a2 preview does not include this command. The example below requires the 0.1.0a3 development build.</p><pre><code>arc-eval verify-suite runs/mini2-independent</code></pre><p>SDK 0.1.0a3 checks all 96 records against the plan, model, protocol, runtime digest and recorded outcomes. A passing check can include task failures and timeouts. Official results require a separate rerun.</p><h3>Connect your own policy</h3><p><code>--policy module:factory</code> loads an object with <code>reset()</code> and <code>act(observation)</code>. G1/F uses the frozen discrete action vocabulary. Its headless candidate has not passed paper-equivalence acceptance. Mini2 may instead use <code>--xpl-url ws://HOST:PORT</code> to connect an XPolicyLab policy server.</p><p>The Mini2 profile is <code>arc-mini2-joint-v1</code>: two six-joint arms, normalized gripper commands from 0 (open) to 1 (closed), and ARC base/lift extensions. Gripper values are not meters. The pinned XPolicyLab revision and full contract live in the repository.</p></section>
-<section id="protocol"><h2>Choose the right protocol</h2><table class="guide-table"><thead><tr><th>Quantity</th><th>Meaning</th></tr></thead><tbody><tr><td>48 configurations</td><td>12 scenes × 4 difficulty levels</td></tr><tr><td>96 independent conditions</td><td>Standard and Abstract for each configuration</td></tr><tr><td>144 G1 execution stages</td><td>96 independent stages + 24 L2→L3 chains</td></tr><tr><td>120 G1 scoring units</td><td>96 independent stages + 24 transfer-target L3 stages</td></tr></tbody></table><p>Transfer-source L2 is not counted twice. Keep G1/F and Mini2 results separate. Record the model, harness, environment, physics, renderer, seed, language, repeat and budgets.</p><p>Use <code>arc-eval suite</code> for independent trials. H0 note transfer requires separate integration.</p><h3>Allowed observations</h3><p>Only the protocol-defined observations may reach the policy. Mini2 uses RGB and proprioception. The G1 candidate returns RGB, instruction, visible HUD and action feedback, without absolute coordinates or private failure reasons. Debug state, private task graphs and scene-viewer state are not automatic Agent observations. Abstract agents must not receive Standard instructions through metadata.</p><h3>Time and failure handling</h3><p>Preserve the chosen version's timing and event rules. Historical <code>decision_hold</code> pauses task/event time while physics continues. Record wall-clock, game time and model waiting separately. Separate infrastructure failures from policy failures. Only a consistent terminal observation and close result allow a completed record. A runtime task timeout can be terminal. A network timeout leaves the outcome uncertain.</p></section>
-<section id="submit"><h2>Submit for an official rerun</h2><p>Official submissions open after release acceptance. Prepare the following materials:</p><ul><li>Track, release, task conditions, seeds and repeat configuration.</li><li>Policy and harness source at an exact commit, including prompts and action conversion.</li><li>Model revision, checkpoint access or reproducible model/API configuration.</li><li>Installation and inference commands, dependencies and hardware requirements.</li><li>Local report and episode artifacts, with failures and deviations preserved.</li></ul><p>Maintainers review the materials, rerun the model in the fixed official environment and publish the reviewed score. Initial scheduling is manual. A local success flag or uploaded report is not an official score.</p><p><strong>Keep credentials private.</strong> Do not put API keys, access tokens or passwords in issues, repository files or submission archives. Describe access requirements without exposing secrets.</p></section>
-<section id="architecture"><h2>A browser-independent environment</h2><p>The release architecture places scene generation, physics, task clocks, events, scoring and RGB sensor production in the runtime backend. The browser is an optional visualization client. All twelve scenes must be evaluable without opening a browser before the release passes this requirement.</p><p>The historical G1/Puppeteer path is retained as a behavioral reference for the frozen paper protocol. The new backend path is implemented as a development candidate. Its MuJoCo renderer and polling are not certified equivalent to the historical renderer, and the second G1 scene view remains uncertified. Full task acceptance is still pending.</p><p>The SDK and policy adapters are public. The planned distribution uses compiled runtime code for the scenes. Local binaries and assets can still be inspected, which is why official results require maintainer-controlled reruns.</p></section></article>
-<article data-lang="zh" hidden><p class="eyebrow">文档 / SDK 预览</p><h1>测评指南</h1><p>安装 SDK 预览版，在本机查看评测计划。运行示例供后续发行时使用。</p><nav class="guide-nav" aria-label="指南目录"><a href="#release-zh">发布状态</a><a href="#setup-zh">SDK 预览</a><a href="#runtime-zh">运行环境</a><a href="#protocol-zh">协议</a><a href="#submit-zh">提交</a><a href="#architecture-zh">架构</a></nav>
-<section id="release-zh"><h2>发布状态</h2>
-<div class="notice"><p><strong>已开放</strong> · SDK 预览版、协议说明和论文历史结果。</p>
-<p><strong>待开放</strong> · 论文链接与引用、完整评测代码、公开运行包和正式提交入口。</p></div>
-<h3><a href="index.html#action-spaces">指令抽象程度与控制层级</a></h3>
-<p>普通指令（Standard）会给出更多任务信息，例如操作对象和目标位置。抽象指令（Abstract）省略部分细节，需要智能体结合场景推断。两种指令都可搭配下列任一控制层级。</p>
-<p><strong>ARC-AGI-3D Semantic（语义控制版）</strong>关注场景理解、规则推理、任务规划与高层交互。智能体选择何时移动、转向、观察、交互或等待。论文采用这一层级的冻结版 G1/F 协议。</p>
-<p><strong>ARC-AGI-3D Native（原生控制版）</strong>关注自主决策、运动控制、物理接触与精细操作。策略可根据相机和本体反馈控制底盘、关节及本体支持的夹爪和升降机构。v2 开发环境支持 G1 + Dex3、AlohaMini2、Quanta X1 Pro/G、X2 Lite 和 X2 Pro，单位和限位依本体而定。水洗、加热等过程由状态机模拟。</p>
-<p>SDK 预览版列出两条赛道，<code>g1-f</code> 对应语义控制版，<code>mini2-sdk</code> 对应原生控制版。每条赛道有 48 个任务配置，每个配置分别用两种指令评测，共 96 个独立条件。</p>
-<p><a href="index.html#rollouts">Quanta 任务回放</a>展示可读取仿真真值的工程控制器。<a href="index.html#v2">RF03 布料回放</a>展示 AlohaMini2 在 MuJoCo 4.1.0 中抓取衣物的单项技能。两组演示均不计入评测成绩。</p>
-<div data-release-links></div></section>
+  --model-revision EXACT_REVISION --output runs/mini2-independent
+arc-eval verify-suite runs/mini2-independent</code></pre>
+<p>The offline check covers 48 local records. It can pass with valid task failures or timeouts. It does not award an official score.</p>
+</section>
+<section id="architecture"><h2>Runtime architecture</h2>
+<p>The planned runtime handles world generation, physics, clocks, events, RGB sensors and scoring in the backend. A browser is an optional viewer. The historical G1/F browser protocol remains the paper reference. Equivalence with the new backend is still under review.</p>
+</section>
+</article>
+<article data-lang="zh" hidden>
+<p class="eyebrow">ARC-AGI-3D / SDK 0.1.0a4</p>
+<h1>测评指南</h1>
+<p>你可以下载运行包，在本地自测 48 局，也可以直接申请 96 局官方代测。申请前无需先做自测。</p>
+<nav class="guide-nav" aria-label="指南目录"><a href="#release-zh">开放范围</a><a href="#setup-zh">SDK 预览</a><a href="#submit-zh">代测申请</a><a href="#protocol-zh">评测协议</a><a href="#runtime-zh">运行环境</a><a href="#architecture-zh">系统架构</a></nav>
+<section id="release-zh"><h2>当前开放范围</h2>
+<div class="notice">
+  <p><strong>本地自测</strong>　下载 SDK 0.1.0a4 和对应的 Linux x86_64 运行包。按指南操作即可查看机器人动作前后的相机画面。运行环境的正式认证待完成。</p>
+  <p><strong>官方代测</strong>　现在可以在 GitHub 登记申请。团队会核对复现材料，待复现检查和运行环境验收通过后再安排评测。</p>
+</div>
+<p><a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">自测包下载与使用指南</a> · <a href="#submit-zh">准备代测申请</a></p>
+<div data-release-links></div>
+<h3><a href="index.html#action-spaces">选择控制层级</a></h3>
+<p><strong>ARC-AGI-3D Semantic（语义控制版）</strong>关注场景理解、规则推理、任务规划与高层交互。智能体通过 G1/F（<code>g1-f</code>）移动、转向、观察、交互或等待。环境根据上下文执行交互。</p>
+<p><strong>ARC-AGI-3D Native（原生控制版）</strong>关注自主决策、运动控制、物理接触与精细操作。策略根据相机和本体反馈直接控制 AlohaMini2（<code>mini2-sdk</code>）或 Quanta X1 Pro/G（<code>quanta-x1</code>）。动作、单位及限位由机器人决定。</p>
+<p>Semantic 和 Native 分榜。两款原生机器人共用 Native 榜，每条成绩注明所用机器人。</p>
+</section>
 <section id="setup-zh"><h2>安装 SDK 预览版</h2>
-<p>在仓库根目录使用 Python 3.10 或更新版本。检查本机环境和生成计划都无需安装 Docker 或启动仿真。</p><pre><code>python3 -m venv .venv
+<p>在<a href="https://github.com/Tulirous/ARC-AGI-3D">仓库</a>根目录使用 Python 3.10 或更新版本。以下命令无需 Docker 或仿真器。</p>
+<pre><code>python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-arc-eval doctor</code></pre><p>未指定端点时，<code>doctor</code> 只报告本机依赖，<code>runtime_verified</code> 保持 false。接着可以在本地生成两种计划。</p>
-<pre><code>arc-eval matrix --track g1-f --paper-transfer
-arc-eval matrix --track mini2-sdk</code></pre>
-<p>G1/F 含迁移时应输出 144 个阶段和 120 个计分单元，Mini2 为 96 个阶段和 96 个计分单元。两条命令都不会调用模型。</p></section>
-<section id="runtime-zh"><h2>运行包发布后再执行</h2>
-<p>目标平台为 Linux x86_64 + Docker。以下命令需要配套运行环境。按对应发行说明启动后再检查端点。</p><pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
-arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre><p>接口位于端点的 <code>/arc/v1</code>。服务可达不代表完成验收。正式镜像摘要确认前不提供假定可用的下载命令。</p><h3>检查策略接口</h3><pre><code>arc-eval run \
-  --track mini2-sdk --task RF01-L1 \
+arc-eval doctor</code></pre>
+<p>未指定端点时，<code>doctor</code> 检查本机依赖，<code>runtime_verified</code> 保持 false。按所选机器人执行对应命令。</p>
+<pre><code>arc-eval matrix --track g1-f
+arc-eval matrix --track mini2-sdk
+arc-eval matrix --track quanta-x1</code></pre>
+<p>每条命令都列出 RF02、RF04、RF06、RF08、RF10、RF12 共 48 局自测计划，不启动仿真或调用模型。</p>
+</section>
+<section id="submit-zh"><h2>申请全量代测</h2>
+<p>每份申请只选一个控制层级。原生控制每次选一款机器人，若要测另一款，请另填一份申请。</p>
+<ul>
+  <li>填写模型名称和精确版本或 API 快照，说明团队如何获得访问权限。</li>
+  <li>说明策略、执行框架及提示词的版本，列出观测配置和动作转换方式。请勿在公开申请中粘贴提示词、私有代码或个人联系方式。</li>
+  <li>列出安装和推理命令、依赖版本和硬件要求，说明外部工具、额外数据及人工干预情况。</li>
+  <li>自测报告可选。官方独立执行全部 96 局，包括重测公开的 48 局。榜单只采用官方实测成绩。</li>
+</ul>
+<p id="warning-zh"><strong>GitHub 申请内容公开。</strong>请勿提交 API 密钥、令牌、密码、私有链接或保密文件。登记申请后，具体测评日期和成绩需等待后续确认。</p>
+<a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning-zh">在 GitHub 登记代测申请</a>
+</section>
+<section id="protocol-zh"><h2>评测范围与计分</h2>
+<p>每关分别使用普通指令（Standard）和抽象指令（Abstract）独立评测。普通指令写明更多任务细节，抽象指令需要智能体结合场景推断。</p>
+<table class="guide-table">
+  <thead><tr><th>范围</th><th>任务配置</th><th>局数</th></tr></thead>
+  <tbody>
+    <tr><td>可选自测</td><td>6 个偶数场景 × 4 级</td><td>24 × 2 = 48</td></tr>
+    <tr><td>官方代测</td><td>全部 12 个场景 × 4 级</td><td>48 × 2 = 96</td></tr>
+  </tbody>
+</table>
+<p>6 个奇数场景的正式评测实例由官方另行封存。<a href="index.html#demo">网页试玩</a>、<a href="index.html#rollouts">Quanta 任务回放</a>和<a href="index.html#v2">布料回放</a>均为展示版本。Quanta 回放使用了仿真真值。以上演示均不计分。</p>
+<h3>论文历史排程</h3>
+<p><code>arc-eval matrix --track g1-f --paper-transfer</code> 只列出论文的 G1/F 历史排程。加入 24 条 L2→L3 迁移链后，共 144 个执行阶段和 120 个计分单元。官方 96 局代测不包含迁移链。</p>
+<h3>观测和失败处理</h3>
+<p>策略只接收所选机器人和协议允许的观测。不得使用调试状态、私有任务图或查看器数据。抽象指令回合不得传入同关普通指令。每局重置策略，保留失败和超时记录。网络超时表示执行结果仍待确认。</p>
+</section>
+<section id="runtime-zh"><h2>使用配套自测包</h2>
+<p>请先查看<a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">下载指南</a>中的可用版本、平台与机器人支持情况，再按配套说明启动服务。下方示例假定本地端口为 4460。网页试玩地址无法用作 SDK 端点。</p>
+<pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
+arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre>
+<h3>检查 AlohaMini2 接口</h3>
+<pre><code>arc-eval run \
+  --track mini2-sdk --task RF02-L1 \
   --condition standard --seed 42 \
-  --policy examples.idle_policy:create \
+  --policy arc_agi3d.idle_policy:create \
   --model idle-wiring-check --model-revision local \
   --max-calls 3 --output runs/wiring-check
 
-arc-eval report runs/wiring-check</code></pre><p><code>idle_policy</code> 只检查连接和动作格式，不会解决任务。使用新输出目录，保留失败和未完成记录。若三次调用后达到客户端上限，该记录按未完成处理，不能打包。</p><p>有效完成运行后，再执行 <code>arc-eval pack runs/completed-episode submission.zip</code>。</p><h3>执行独立条件全套评测</h3><pre><code>arc-eval suite --track mini2-sdk --seed 42 \
+arc-eval report runs/wiring-check</code></pre>
+<p>示例中的空闲策略只检查接口。若调用次数达到上限，记录仍为未完成。请保留输出，每次运行使用新目录。</p>
+<h3>执行并核对本地自测</h3>
+<p>策略工厂需提供 <code>reset()</code> 和 <code>act(observation)</code>。请替换示例中的策略和模型信息。AlohaMini2 还支持通过 <code>--xpl-url</code> 接入 XPolicyLab 策略服务。</p>
+<pre><code>arc-eval suite --track mini2-sdk --seed 42 \
   --policy my_policy:create --model my-model \
-  --model-revision EXACT_REVISION --output runs/mini2-independent</code></pre><p>每回合新建环境并重置策略，执行 48 × 2 = 96 个独立条件；不执行论文迁移链。不完整运行不能正式入榜。</p><h3>开发中的离线复核功能</h3><p>公开的 0.1.0a2 预览版尚未提供此命令。下面的示例需要 0.1.0a3 开发版。</p><pre><code>arc-eval verify-suite runs/mini2-independent</code></pre><p>SDK 0.1.0a3 逐一核对 96 条记录的执行计划、模型、协议、运行包摘要和终局。通过复核的记录可以包含任务失败和超时。正式成绩另需复跑。</p><h3>接入策略</h3><p><code>--policy module:factory</code> 加载具备 <code>reset()</code> 和 <code>act(observation)</code> 的对象。G1/F 沿用冻结的离散动作协议；Mini2 也可用 <code>--xpl-url ws://HOST:PORT</code> 连接 XPolicyLab 策略服务。</p><p><code>arc-mini2-joint-v1</code> 采用双侧六关节、0 开至 1 闭的归一化夹爪命令，以及 ARC 底盘/升降扩展。夹爪数值不是米，不能直接照搬其他机器人的数组。固定依赖版本与接口契约见仓库。</p></section>
-<section id="protocol-zh"><h2>评测协议</h2><table class="guide-table"><thead><tr><th>数量</th><th>定义</th></tr></thead><tbody><tr><td>48 个任务配置</td><td>12 场景 × 4 难度</td></tr><tr><td>96 个独立条件</td><td>每配置的 Standard 与 Abstract 条件</td></tr><tr><td>144 个 G1 执行阶段</td><td>96 个独立阶段 + 24 条 L2→L3 链</td></tr><tr><td>120 个 G1 计分单元</td><td>96 个独立阶段 + 24 个迁移目标 L3</td></tr></tbody></table><p>迁移源 L2 不重复计分。G1/F 与 Mini2 分开报告，记录模型、harness、环境、物性、渲染、seed、语言、repeat 及预算。</p><p>用 <code>arc-eval suite</code> 执行独立条件。H0 笔记传递仍需单独集成。</p><h3>观测边界</h3><p>策略只能获得各赛道协议允许的观测。Mini2 提供 RGB 和本体状态；G1 候选提供 RGB、指令、可见 HUD 和动作反馈，不暴露绝对坐标和内部失败原因。调试状态、私有任务图和查看器信息不自动属于 Agent 观测。抽象条件不得通过元数据获得具体条件指令。</p><h3>计时与失败</h3><p>沿用所选版本的计时、事件和预算。历史 <code>decision_hold</code> 暂停任务/事件计时，但物理继续。分别记录墙钟、游戏时间和模型等待；基础设施失败与策略失败分开。只有终态观测与关局结果一致，才能记录为完整回合。任务超时可以是合法终态，网络超时则无法确认结果。</p></section>
-<section id="submit-zh"><h2>申请官方复跑</h2><p>完整发行验收后开放正式受理，提交材料包括：</p><ul><li>赛道、环境版本、任务条件、seed 与重复配置。</li><li>准确 commit 的策略及 harness 代码，包括提示词和动作转换。</li><li>模型版本、权重访问方式，或可复现的模型/API 配置。</li><li>安装与推理命令、依赖版本和硬件要求。</li><li>本地报告及回合证据，保留失败与偏离项。</li></ul><p>维护者审核后在固定官方环境中运行，并发布有复跑证据的成绩。首版人工调度，本地成功标记或上传报告不会自动成为正式成绩。</p><p><strong>凭据通过私有渠道配置。</strong> 不将 API 密钥、下载 token 或密码写入 issue、仓库或提交包。</p></section>
-<section id="architecture-zh"><h2>不依赖浏览器的环境</h2><p>发行架构将关卡生成、物理、任务时钟、事件、评分及 RGB 传感器放在后端。浏览器只作可选可视化客户端。全部十二场景都需要在不开浏览器时完成测评，才能通过这一发行门槛。</p><p>历史 G1/Puppeteer 路径保留作论文协议的行为对照，新的后端运行路径已有开发候选，但 MuJoCo 渲染和轮询尚未证明与历史版本等价，G1 第二场景视角也未完成认证。完整任务验收仍待完成。</p><p>SDK 与策略适配器公开，关卡实现计划以编译运行包提供。本地二进制、资产和状态仍可能被分析，因此官方成绩依赖维护者控制的复跑环境。</p></section></article>
-</main><footer><div class="section-width footer-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><p data-guide-text="footer">Versioned environments · Reproducible evaluation</p></div></footer><script type="module" src="guide.js?v=versions1"></script></body></html>
+  --model-revision EXACT_REVISION --output runs/mini2-independent
+arc-eval verify-suite runs/mini2-independent</code></pre>
+<p>离线核对覆盖 48 条自测记录。完整记录可包含合法的任务失败和超时。核对通过不会产生官方成绩。</p>
+</section>
+<section id="architecture-zh"><h2>运行环境架构</h2>
+<p>运行包按设计会在后端处理世界生成、物理、计时、事件、RGB 传感器和评分。浏览器只提供可选的可视化。历史 G1/F 浏览器协议仍是论文对照，新后端与历史版本的等价性尚待验收。</p>
+</section>
+</article>
+</main><footer><div class="section-width footer-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><p data-guide-text="footer">Versioned environments · Reproducible evaluation</p></div></footer><script type="module" src="guide.js?v=eval4"></script></body></html>

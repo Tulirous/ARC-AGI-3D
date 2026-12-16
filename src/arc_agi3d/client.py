@@ -7,13 +7,13 @@ silently replay a robot action.
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from .protocol import observation_status
+from .protocol import (CONDITIONS, PROTOCOLS, PUBLIC_TASKS, SCENES, observation_status,
+                       strict_json, validate_actions)
 
 
 class ArcError(RuntimeError):
@@ -26,11 +26,12 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def validate_config(track, task_id, condition, seed):
-    if not isinstance(track, str) or track not in {"g1-f", "mini2-sdk"}:
-        raise ValueError("track must be g1-f or mini2-sdk")
-    if not isinstance(task_id, str) or not re.fullmatch(r"RF(0[1-9]|1[0-2])-L[1-4]", task_id):
-        raise ValueError("task_id must be RF01-L1 through RF12-L4")
-    if not isinstance(condition, str) or condition not in {"standard", "abstract"}:
+    if not isinstance(track, str) or track not in PROTOCOLS:
+        raise ValueError("track must be one of " + ", ".join(PROTOCOLS))
+    if not isinstance(task_id, str) or task_id not in PUBLIC_TASKS:
+        raise ValueError("Public runs support L1–L4 in " + ", ".join(SCENES)
+                         + ". Request an official evaluation for reserved scenes.")
+    if not isinstance(condition, str) or condition not in CONDITIONS:
         raise ValueError("condition must be standard or abstract")
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("seed must be a uint32 integer")
@@ -39,7 +40,7 @@ def validate_config(track, task_id, condition, seed):
 class ArcClient:
     def __init__(self, base_url="http://127.0.0.1:4460", *, timeout=120):
         parsed = urlsplit(base_url)
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
             raise ValueError("Use an http(s) gateway URL without credentials or query")
         if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Remote evaluation gateways require HTTPS")
@@ -58,13 +59,16 @@ class ArcClient:
                 raw = response.read(32 * 1024 * 1024 + 1)
                 if len(raw) > 32 * 1024 * 1024:
                     raise ArcError("Runtime response exceeds 32 MiB")
-                return json.loads(raw)
+                data = strict_json(raw)
+                if not isinstance(data, dict) or data.get("error") is not None or data.get("ok", True) is not True:
+                    raise ArcError("Runtime did not return a successful response")
+                return data
         except HTTPError as error:
             # Never echo raw server exceptions, paths, or credentials.
             raise ArcError(f"Runtime rejected {method} {path}: HTTP {error.code}") from None
         except (URLError, TimeoutError, OSError) as error:
             raise ArcError("Runtime transport failed; action execution is unknown. No retry was made.") from error
-        except (json.JSONDecodeError, UnicodeError) as error:
+        except (ValueError, RecursionError) as error:
             raise ArcError("Runtime did not return valid JSON") from error
 
     def health(self):
@@ -103,8 +107,7 @@ class Episode:
         return self.observation
 
     def act(self, actions):
-        if not isinstance(actions, list) or not actions or len(actions) > 64:
-            raise ValueError("actions must be a nonempty list with at most 64 entries")
+        validate_actions(actions, self.manifest.get("track"))
         response = self.client._request("POST", self._path("/actions"), {"actions": actions}, self._token)
         self.observation = response["observation"]
         return self.observation

@@ -1,0 +1,49 @@
+task_id,scene_zh,scene_en,level,condition,access
+RF02-L1,图书馆,Library,L1,standard,downloadable
+RF02-L2,图书馆,Library,L2,standard,downloadable
+RF02-L3,图书馆,Library,L3,standard,downloadable
+RF02-L4,图书馆,Library,L4,standard,downloadable
+RF04-L1,酒店客房,Hotel room,L1,standard,downloadable
+RF04-L2,酒店客房,Hotel room,L2,standard,downloadable
+RF04-L3,酒店客房,Hotel room,L3,standard,downloadable
+RF04-L4,酒店客房,Hotel room,L4,standard,downloadable
+RF06-L1,冷链转运,Cold-chain transfer,L1,standard,downloadable
+RF06-L2,冷链转运,Cold-chain transfer,L2,standard,downloadable
+RF06-L3,冷链转运,Cold-chain transfer,L3,standard,downloadable
+RF06-L4,冷链转运,Cold-chain transfer,L4,standard,downloadable
+RF08-L1,中国家庭厨房,Home kitchen,L1,standard,downloadable
+RF08-L2,中国家庭厨房,Home kitchen,L2,standard,downloadable
+RF08-L3,中国家庭厨房,Home kitchen,L3,standard,downloadable
+RF08-L4,中国家庭厨房,Home kitchen,L4,standard,downloadable
+RF10-L1,网球场,Tennis court,L1,standard,downloadable
+RF10-L2,网球场,Tennis court,L2,standard,downloadable
+RF10-L3,网球场,Tennis court,L3,standard,downloadable
+RF10-L4,网球场,Tennis court,L4,standard,downloadable
+RF12-L1,快递服务站,Parcel station,L1,standard,downloadable
+RF12-L2,快递服务站,Parcel station,L2,standard,downloadable
+RF12-L3,快递服务站,Parcel station,L3,standard,downloadable
+RF12-L4,快递服务站,Parcel station,L4,standard,downloadable
+RF02-L1,图书馆,Library,L1,abstract,downloadable
+RF02-L2,图书馆,Library,L2,abstract,downloadable
+RF02-L3,图书馆,Library,L3,abstract,downloadable
+RF02-L4,图书馆,Library,L4,abstract,downloadable
+RF04-L1,酒店客房,Hotel room,L1,abstract,downloadable
+RF04-L2,酒店客房,Hotel room,L2,abstract,downloadable
+RF04-L3,酒店客房,Hotel room,L3,abstract,downloadable
+RF04-L4,酒店客房,Hotel room,L4,abstract,downloadable
+RF06-L1,冷链转运,Cold-chain transfer,L1,abstract,downloadable
+RF06-L2,冷链转运,Cold-chain transfer,L2,abstract,downloadable
+RF06-L3,冷链转运,Cold-chain transfer,L3,abstract,downloadable
+RF06-L4,冷链转运,Cold-chain transfer,L4,abstract,downloadable
+RF08-L1,中国家庭厨房,Home kitchen,L1,abstract,downloadable
+RF08-L2,中国家庭厨房,Home kitchen,L2,abstract,downloadable
+RF08-L3,中国家庭厨房,Home kitchen,L3,abstract,downloadable
+RF08-L4,中国家庭厨房,Home kitchen,L4,abstract,downloadable
+RF10-L1,网球场,Tennis court,L1,abstract,downloadable
+RF10-L2,网球场,Tennis court,L2,abstract,downloadable
+RF10-L3,网球场,Tennis court,L3,abstract,downloadable
+RF10-L4,网球场,Tennis court,L4,abstract,downloadable
+RF12-L1,快递服务站,Parcel station,L1,abstract,downloadable
+RF12-L2,快递服务站,Parcel station,L2,abstract,downloadable
+RF12-L3,快递服务站,Parcel station,L3,abstract,downloadable
+RF12-L4,快递服务站,Parcel station,L4,abstract,downloadable

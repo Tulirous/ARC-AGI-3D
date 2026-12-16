@@ -1,11 +1,11 @@
 {
-  "schema": "arc-submission-v1",
-  "track": "mini2-sdk",
-  "environment_image": null,
-  "protocol": "arc-mini2-headless-v1",
-  "policy": {"name": "", "repository": "", "commit": "", "adapter_path": ""},
-  "model": {"name": "", "revision": "", "access": "checkpoint-or-api", "download_command": [], "sha256": null},
-  "reproduction": {"dependency_lock": "", "eval_config": "", "command": [], "hardware": ""},
-  "local_evidence": {"report": "", "checksums": "", "known_failures": []},
-  "private_access_requirements": "Describe required access; never include credential values."
+  "schema": "arc-evaluation-request-v2",
+  "track": "g1-f",
+  "sdk_version": "0.1.0a4",
+  "model": {"name": "", "revision": "", "access_requirements": ""},
+  "policy": {"repository": "", "commit": "", "adapter_path": "", "prompt_revision": ""},
+  "reproduction": {"dependency_lock": "", "inference_entry": "", "hardware": "", "configuration": ""},
+  "known_limitations": [],
+  "external_tools": [],
+  "optional_public_report": null
 }

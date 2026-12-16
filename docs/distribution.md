@@ -2,9 +2,19 @@
 
 The public repository contains interfaces, evaluation-client tooling, examples and documentation. Private scene implementations, task state machines, authoritative judgments and environment build sources are maintained outside it.
 
-The runtime is intended to be distributed as a Linux x86_64 container containing compiled implementation modules, required assets and dependency notices. The source-loading and browser-authority migrations must pass regression and package inspection before that distribution is released.
+## Preview packages
 
-Compiled local execution does not make a user's machine a trusted evaluator. Runtime assets and state can be inspected, and compiled code can be analyzed. Official results therefore rely on maintainer-controlled reruns rather than a local success flag.
+The [quickstart](quickstart.md) lists the current [v0.1.0a4 release assets](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4), prerequisites and startup commands. Check availability for the robot you intend to test. A Git clone or GitHub source archive contains the client and support files. Obtain the matching runtime separately.
+
+The development packages target Linux x86_64, CPython 3.12 and Node.js 22.18.0. G1/F and AlohaMini2 use MuJoCo 3.3.7. Quanta X1 Pro/G uses a separate MuJoCo 4.1.0 package. Follow each package's instructions and retain its notices. The Docker launcher in `scripts/runtime.py` has a separate manifest for a certified image and remains gated pending acceptance.
+
+Only the six even-numbered scenes are in scope for a public self-test. The preview keeps official instances of the remaining six scenes outside the download. Public site demonstrations include all twelve scene families.
+
+## Official evaluation
+
+A local user can inspect runtime assets, binary code and state. Public scores require an independent maintainer run across all 96 episodes in a fixed environment. Local reports are optional. [Register a request](submissions.md) without sharing credentials.
+
+## Asset provenance
 
 Third-party models, textures, meshes, libraries and robot definitions keep their original distribution conditions. Runtime packaging must include an inventory, provenance, notices and the applicable permissions. Inclusion in this source tree or a simulation screenshot is not a blanket grant for third-party redistribution.
 

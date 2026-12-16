@@ -231,6 +231,53 @@ assert.deepEqual([...declaredFaces].sort(),fonts.files.flatMap(font=>font.weight
 // Pages serves the bilingual selector. Test its navigation without starting a
 // simulator or loading any remote content from the secure page.
 const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
+// Public plans and requests must be usable without implying runtime certification.
+{
+  const repo='https://github.com/Tulirous/ARC-AGI-3D';
+  const quickstart=repo+'/blob/main/docs/quickstart.md';
+  const request=repo+'/issues/new?template=evaluation.yml';
+  const section=homepage.match(/<section id="evaluate"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section && homepage.includes('href="#evaluate"'));
+  const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(guide.map(([,lang])=>lang),['en','zh']);
+  for(const [,lang,html] of guide){
+    for(const track of ['g1-f','mini2-sdk','quanta-x1']){
+      assert.ok(html.includes('arc-eval matrix --track '+track+'\n') ||
+        html.includes('arc-eval matrix --track '+track+'</code>'),lang+' local plan '+track);
+    }
+    assert.ok(html.includes('arc-eval matrix --track g1-f --paper-transfer'));
+    assert.ok(html.includes('24 × 2 = 48') && html.includes('48 × 2 = 96'));
+    assert.doesNotMatch(html,/--task RF(?:0[13579]|11)-/);
+    for(const content of [html,section]){
+      for(const token of [quickstart,request,'0.1.0a4','Semantic','Native','AlohaMini2','Quanta X1 Pro/G']){
+        assert.ok(content.includes(token),'Missing evaluation information '+token);
+      }
+      const link=[...content.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(a=>a.href===request);
+      const warning=link?.['aria-describedby'];
+      assert.ok(warning && content.includes('id="'+warning+'"'),'Request needs a public issue warning');
+    }
+    assert.match(html,lang==='en'?/GitHub issues are public/:/GitHub 申请内容公开/);
+  }
+  for(const key of ['title','intro','public.title','public.scope','public.status','public.link',
+    'official.title','official.scope','official.status','official.link']){
+    assert.ok(section.includes('data-i18n="eval.'+key+'"') && appSource.includes("'eval."+key+"':"));
+  }
+  assert.ok(section.includes('48 episodes') && section.includes('96 episodes'));
+  assert.ok(appSource.includes('48 局') && appSource.includes('96 局'));
+  assert.ok(section.includes('Never post credentials') && appSource.includes('请勿填写密钥'));
+  assert.ok(homepage.includes('data-track="g1">Semantic') && homepage.includes('data-track="mini2">Native'));
+  // Both robots share the existing v1 Native board key. No test rows reach the page.
+  const row={model:'example',verified:true,score:0,protocol:'test',report:'https://example.invalid/report'};
+  const fixture={leaderboards:{g1:[row],mini2:[
+    {...row,robot:'AlohaMini2'},{...row,robot:'Quanta X1 Pro/G'},
+    {...row,robot:'Quanta X1 Pro/G',verified:false},row
+  ]}};
+  const helpers=appSource.slice(appSource.indexOf('function safeLink('),appSource.indexOf('function el('))
+    +appSource.slice(appSource.indexOf('function publishedRows('),appSource.indexOf('function renderBoard('));
+  const board=runInNewContext(helpers+';publishedRows',{release:fixture,URL});
+  assert.equal(board('g1').length,1);
+  assert.deepEqual(board('mini2').map(r=>r.robot),['AlohaMini2','Quanta X1 Pro/G']);
+}
 // The completion chart is the sole comparison across configurations.
 const chartSource=fs.readFileSync(path.join(root,'paper-charts.js'),'utf8');
 assert.doesNotMatch(homepage+appSource+chartSource,/View the full result table|查看完整结果表|renderPaperResults|results\.table|paper-findings|transfer-bars|id="paper-results"/);
@@ -614,7 +661,15 @@ for(const scene of catalog){
     assert.doesNotThrow(()=>meshDecoder.decodeGltfBuffer(target,compressed.count,compressed.byteStride,source,compressed.mode,compressed.filter||'NONE'),`${scene.id}: compressed visual buffer cannot be decoded`);
   }
 }
-for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
+for(const [track,entries] of Object.entries(release.leaderboards)){
+  assert.ok(['g1','mini2'].includes(track));
+  for(const item of entries){
+    assert.equal(item.verified,true);
+    assert.ok(item.model&&item.protocol&&item.report);
+    assert.ok(Number.isFinite(item.score));
+    if(track==='mini2')assert.ok(['AlohaMini2','Quanta X1 Pro/G'].includes(item.robot),'Native entries must specify the robot');
+  }
+}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
 console.log(`Site checks passed: ${catalog.length*4} task configurations, 440 RF03 replay samples, two control levels, ${distinctMovies.size-1} Native rollouts and a ${rollouts.preview.frames/rollouts.fps}-second preview, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
 

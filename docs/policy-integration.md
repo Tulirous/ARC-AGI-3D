@@ -1,16 +1,24 @@
 # Integrating a policy
 
-ARC owns environment execution, time, observations and judging. Your policy consumes the permitted observation and returns actions. The browser is an optional viewer; neither it nor model inference advances the candidate runtime's physics or task clock. Actions advance the backend. This new headless runtime still needs the release checks in [release status](release-status.md); the historical paper renderer and timing equivalence are not certified.
+ARC runs the environment, clocks, sensors and judge. Your policy consumes the permitted observation and returns a list of actions for the selected robot. Check the [quickstart](quickstart.md) for current Linux package availability and the [release status](release-status.md) for acceptance limits.
 
 ## In-process Python policy
 
-For either track, `--policy module:factory` loads a zero-argument factory. Its object implements `reset()` and `act(observation)`. The evaluator resets it for each fresh episode and calls `act` with the selected track's observation. Return a list of actions matching that track. See [the idle example](../examples/idle_policy.py) and [the protocol](protocol.md).
+For all three SDK tracks, `--policy module:factory` loads a zero-argument factory. Its object implements `reset()` and `act(observation)`. The evaluator resets it for each fresh episode and calls `act` with the selected track's observation. See the [installed idle policy](../src/arc_agi3d/idle_policy.py) and [protocol](protocol.md).
 
-Model inference runs outside the runtime. Keep weights, prompts and model dependencies in your policy environment, and record exact revisions for reproduction. For a standalone command, start from a clean policy state; for a suite, do not carry task memory across independent episodes.
+| Control level | Track | Per-call action list | Example configuration |
+|---|---|---|---|
+| Semantic | `g1-f` | 1–5 discrete G1/F actions with a `type` | [G1/F](../env_cfg/eval/g1-f-independent.json) |
+| Native | `mini2-sdk` | 1–64 AlohaMini2 commands | [AlohaMini2](../env_cfg/eval/mini2-sdk-independent.json) |
+| Native | `quanta-x1` | 1–64 Quanta X1 Pro/G commands | [Quanta X1 Pro/G](../env_cfg/eval/quanta-x1-independent.json) |
+
+Read the robot's own action schema and units before sending commands. For example, the idle policy uses `x`, `y` and `yaw` in the Mini2 base velocity object and only `x` and `yaw` for Quanta X1. The two robots share one Native leaderboard and have distinct control contracts.
+
+Model inference runs outside the runtime. Keep weights, prompts and model dependencies in your policy environment. Record exact revisions and clear task memory for every independent episode. A local suite has 48 episodes and the official evaluation has 96, including a fresh run of all public tasks.
 
 ## XPolicyLab for Mini2
 
-The public adapter uses the official XPolicyLab WebSocket client and server at the commit in [`xpolicylab.lock.json`](../protocols/xpolicylab.lock.json). Initialize the submodule and install it in the environment running the ARC evaluator, and in the policy environment if those are separate:
+The public adapter uses the official XPolicyLab WebSocket client and server at the commit in [`xpolicylab.lock.json`](../protocols/xpolicylab.lock.json). Initialize the submodule and install it in the environment running the ARC evaluator, and in the policy environment if those are separate.
 
 ```bash
 git submodule update --init XPolicyLab
@@ -18,11 +26,11 @@ python -m pip install -e . -e ./XPolicyLab
 python scripts/serve_policy.py --config policy/arc_echo/deploy.json
 ```
 
-The SDK's base installation remains independent of XPolicyLab. The official checkout supplies the optional NumPy, OpenCV, WebSocket and message-codec dependencies. Use `--xpl-url ws://127.0.0.1:19090` in place of `--policy` for Mini2. G1/F uses the discrete ARC policy interface; this Mini2 joint adapter does not translate G1 commands. The runnable [echo example](../policy/arc_echo/README.md) demonstrates the connection without claiming task performance.
+The SDK's base installation remains independent of XPolicyLab. The official checkout supplies the optional NumPy, OpenCV, WebSocket and message-codec dependencies. Use `--xpl-url ws://127.0.0.1:19090` in place of `--policy` for Mini2. Use `--policy` for G1/F and Quanta X1 Pro/G. The runnable [echo example](../policy/arc_echo/README.md) demonstrates the connection without claiming task performance.
 
 The launcher resolves the `XPolicyLab/` submodule next to this repository's scripts, including the upstream `XPolicyLab.utils` namespace. No additional `PYTHONPATH` is needed for these commands. Keep that pinned checkout available when running the server; installing dependencies alone is not a substitute for it.
 
-The launcher imports `Model(config)` from `model_file`, relative to `deploy.json`. Implement:
+The launcher imports `Model(config)` from `model_file`, relative to `deploy.json`. Implement the four methods below.
 
 | Method | Responsibility |
 | --- | --- |
@@ -57,6 +65,8 @@ The adapter does not send `extra_info.detailed_instruction`: Abstract conditions
 
 The pinned official policy server serves one evaluation identity per process. Restart it between separate `run` or `suite` commands. A single suite retains one client connection, sets a new trial identity and resets the policy for every independent episode. The example's loopback binding is suitable for local use; remote policy serving needs your own access-controlled deployment. It is not a public unauthenticated hosting service. [Official PolicyServer implementation](https://github.com/XPolicyLab/XPolicyLab/blob/e17e8b0934d193374a1aa16d90c9f0c64ca46d2e/client_server/ws/model_server.py).
 
-Record policy code SHA, model/checkpoint revision, dependency versions, preprocessing, action conversion and inference configuration. Submit these with the declared runtime digest and reports using [the submission guide](submissions.md). An XPolicyLab adapter supplies interoperability; ARC maintainers still rerun and review results before listing them.
+Record policy code SHA, model/checkpoint revision, dependency versions, preprocessing, action conversion and inference configuration. Follow the [submission guide](submissions.md) to register a request. If you include a local report, identify the corresponding runtime and digest. Only reviewed official runs qualify for listing.
 
-中文：XPolicyLab 负责策略服务，ARC 负责环境与裁判。Mini2 使用两组 6+1 关节字段，夹爪是 0 开 / 1 闭；RGB 已解码。G1/F 继续使用离散动作接口。策略不能读取 viewer、隐藏任务状态或抽象条件以外的说明。接线示例不代表通关，正式成绩以维护者复跑审核为准。
+## 中文要点
+
+三种 SDK 参数均可通过 `--policy` 接入 Python 策略。G1/F 使用离散动作，AlohaMini2 和 Quanta X1 Pro/G 使用各自的原生动作协议。XPolicyLab 适配器仅适用于 AlohaMini2，双臂各有 6 个关节值和 1 个归一化夹爪值，0 表示张开，1 表示闭合。RGB 已解码。策略只接收当前协议允许的观测，每局清空历史。官方重测全部 96 局，本地 48 局自测可选。

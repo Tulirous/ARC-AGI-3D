@@ -5,7 +5,7 @@
   <meta name="description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=results1">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=eval4">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
@@ -14,7 +14,7 @@
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="site-header"><div class="header-inner">
     <a class="brand" href="#"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC<span class="brand-muted">–AGI–3D</span></span></a>
-    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">SDK</a><a href="#demo" class="nav-demo" data-i18n="nav.demo">Try it</a></nav>
+    <nav aria-label="Main navigation"><a href="#benchmark" data-i18n="nav.benchmark">Benchmark</a><a href="#leaderboard" data-i18n="nav.results">Results</a><a href="#explore" data-i18n="nav.scenes">Scenes</a><a href="#evaluate" data-i18n="nav.evaluate">Evaluate</a><a href="#demo" class="nav-demo" data-i18n="nav.demo">Try it</a></nav>
     <button id="language" class="language" type="button" aria-label="Switch to Chinese">中文</button>
   </div></header>
   <main id="main">
@@ -27,8 +27,8 @@
           <h1 id="hero-title" data-i18n-html="hero.title">Task execution.<br>From abstract goals.</h1>
           <p class="hero-lead" data-i18n="hero.lead">How much can an agent infer from a goal? Test it with detailed or abstract instructions, using high-level interactions or direct robot control.</p>
 
-          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#benchmark" data-i18n="hero.compare">Instructions &amp; control</a></div>
-          <p class="release-note" id="release-status">SDK preview available · Paper, runtime and submissions pending</p>
+          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#evaluate" data-i18n="hero.evaluate">Evaluate a model</a></div>
+          <p class="release-note" id="release-status">SDK 0.1.0a4 preview · Evaluation requests open · Certification pending</p>
         </div>
 
       </section>
@@ -83,7 +83,7 @@
       <div class="section-heading">
         <p class="eyebrow">ARC-AGI-3D Native · Quanta X1 Pro/G</p>
         <h2 id="rollouts-title" data-i18n="rollouts.title">Task rollouts.</h2>
-        <p data-i18n="rollouts.intro">Watch the 60-second highlights or explore 48 runs across 12 scenes. Each run follows the robot from its starting position to the goal shown.</p>
+        <p data-i18n="rollouts.intro">Watch the 60-second highlights or explore 48 runs across 12 scenes. These demo runs use simulator ground truth and do not count toward official scores.</p>
       </div>
       <div class="rollout-player">
         <div class="rollout-main">
@@ -109,7 +109,7 @@
     </div></section>
     <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
       <div class="section-heading">
-        <p class="eyebrow" data-i18n="demo.label">Web demo</p>
+        <p class="eyebrow" data-i18n="demo.label">Demo version · Unscored</p>
         <h2 id="demo-title" data-i18n="demo.title">Your turn.</h2>
         <p data-i18n="demo.intro">Try G1/F Semantic control in MuJoCo. Standard instructions spell out the requirements. Abstract instructions leave more details for you to infer. Play is unscored in both languages.</p>
       </div>
@@ -197,7 +197,7 @@
         <summary data-i18n="results.execution">Termination reasons, resource use and timing</summary>
         <div id="paper-appendix" class="paper-appendix"></div>
       </details>
-      <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">G1 / F</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">AlohaMini2</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
+      <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">Semantic</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">Native</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
     <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
       <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
@@ -252,15 +252,32 @@
         <figcaption id="engine-caption"><a href="assets/engine/rf03.mp4" data-i18n="engine.replay">RF03 replay</a> · <span data-i18n="engine.caption">The robot starts beside the rack. Blue highlights the T-shirt. Height tracks its lowest vertex above the floor.</span></figcaption>
       </figure>
     </section>
-    <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title"><div class="section-heading"><div><h2 id="evaluate-title" data-i18n="eval.title">Try the SDK preview.</h2></div><p data-i18n="eval.intro">Inspect both protocols and plan runs locally. The public runtime and official submissions are still pending.</p></div>
-      <ol class="evaluation-steps"><li><h3 data-i18n="eval.step1title">Install the client</h3><p data-i18n="eval.step1">Use Python 3.10 or later in a virtual environment.</p></li><li><h3 data-i18n="eval.step2title">Check prerequisites</h3><p data-i18n="eval.step2">Run arc-eval doctor to inspect your local setup.</p></li><li><h3 data-i18n="eval.step3title">Plan a suite</h3><p data-i18n="eval.step3">Use arc-eval matrix to inspect the trials without starting a simulator.</p></li><li><h3 data-i18n="eval.step4title">Prepare a policy</h3><p data-i18n="eval.step4">Review the G1/F or Mini2 interface and record model and policy versions.</p></li></ol>
-      <div class="resource-panel"><div><h3 data-i18n="resources.title">Evaluation guide</h3></div><div id="resource-links" class="resource-links"><a class="button primary" href="guide.html" data-i18n="resources.docs">Read documentation</a></div></div>
+    <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title">
+      <div class="section-heading">
+        <h2 id="evaluate-title" data-i18n="eval.title">Evaluate your model.</h2>
+        <p data-i18n="eval.intro">Semantic and Native have separate leaderboards. Choose G1/F for Semantic or one robot for Native. AlohaMini2 and Quanta X1 Pro/G share the Native leaderboard, with the robot shown for each result.</p>
+      </div>
+      <div class="evaluation-options">
+        <article aria-labelledby="self-test-title">
+          <h3 id="self-test-title" data-i18n="eval.public.title">Local testing · 48 episodes</h3>
+          <p data-i18n="eval.public.scope">The six even-numbered scenes cover 24 tasks. Each has a Standard and an Abstract instruction. Local testing is optional.</p>
+          <p data-i18n="eval.public.status">Download SDK 0.1.0a4 and a Linux x86_64 runtime. The guide includes a camera and motion test you can run without a model.</p>
+          <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md" data-i18n="eval.public.link">Downloads and setup</a>
+        </article>
+        <article aria-labelledby="official-test-title">
+          <h3 id="official-test-title" data-i18n="eval.official.title">Official evaluation · 96 episodes</h3>
+          <p data-i18n="eval.official.scope">The team evaluates all 12 scenes under both instruction types, including a fresh run of the public tasks. Only official runs count.</p>
+          <p id="request-warning" data-i18n="eval.official.status">A request registers your model for review. Runs depend on reproducibility checks and runtime acceptance. GitHub issues are public. Never post credentials.</p>
+          <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" data-i18n="eval.official.link" aria-describedby="request-warning">Request a full evaluation</a>
+        </article>
+      </div>
+      <div id="resource-links" class="resource-links"><a class="button secondary" href="guide.html" data-i18n="resources.docs">Evaluation guide</a></div>
     </section>
     <section id="paper" class="section-width section-space paper-section"><div class="section-heading"><h2 data-i18n="paper.title">Paper &amp; citation</h2><p class="paper-title">Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments</p><p data-i18n="paper.note">The paper link and citation are pending author confirmation.</p><div id="paper-link"></div></div><div class="citation-panel"><div class="citation-top"><span data-i18n="paper.citation">Citation</span><button id="copy-citation" type="button" disabled data-i18n="paper.copy">Copy</button></div><pre id="citation-text" data-i18n="paper.pending">Citation pending author-confirmed publication metadata.</pre><p id="copy-status" aria-live="polite"></p></div></section>
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=rf02table"></script>
+  <script type="module" src="app.js?v=eval4"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
   <script type="module" src="demo.js?v=study2"></script>

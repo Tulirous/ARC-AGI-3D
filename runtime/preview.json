@@ -1,0 +1,40 @@
+{
+  "split": "public-even-v1",
+  "sdk_version": "0.1.0a4",
+  "official": false,
+  "seed": 42,
+  "episodes_per_track": 48,
+  "download_base": "https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a4/",
+  "runtimes": [
+    {
+      "file": "arc-even-linux-x86_64.tar.gz",
+      "bytes": 180348563,
+      "sha256": "6dd8ffa2ceb78ec4e4f4ada1cda5a7574e8413a6d04232da002e5d44026332ce",
+      "platform": "linux-x86_64",
+      "python": "3.12",
+      "port": 4460,
+      "mujoco": "3.3.7",
+      "tracks": [
+        "g1-f",
+        "mini2-sdk"
+      ]
+    },
+    {
+      "file": "arc-quanta-x1-linux-x86_64.tar.gz",
+      "bytes": 85483399,
+      "sha256": "483a5f010c60b4e536bfaa4a368b20e69667722d57124b90ce245c3795c29ad0",
+      "platform": "linux-x86_64",
+      "python": "3.12",
+      "port": 4461,
+      "mujoco": "4.1.0",
+      "tracks": [
+        "quanta-x1"
+      ]
+    }
+  ],
+  "sdk": {
+    "file": "arc_agi3d-0.1.0a4-py3-none-any.whl",
+    "bytes": 26209,
+    "sha256": "cd27db70c2b4eab5280143547a0f6a4b6e63fad0730486e34fc8d77ca6f8bd7b"
+  }
+}

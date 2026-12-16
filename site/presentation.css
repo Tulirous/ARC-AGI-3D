@@ -240,3 +240,19 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 .execution-details>.paper-appendix{margin-top:18px}
 #difficulty-choice{max-width:320px}
 @media(max-width:734px){.result-metrics button[data-result-metric=difficulty]{grid-column:1/-1}}
+
+/* Optional local testing and the official rerun are independent entry points. */
+#evaluate{padding-block:clamp(56px,7vw,96px)}
+#evaluate .section-heading p{text-wrap:pretty}
+.evaluation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+.evaluation-options article{display:flex;flex-direction:column;align-items:flex-start;background:var(--wash);border-radius:26px;padding:clamp(22px,3vw,36px)}
+.evaluation-options h3{font-size:clamp(22px,2vw,28px);line-height:1.2;margin:0 0 18px;text-wrap:balance}
+.evaluation-options p{font-size:16px;line-height:1.55;color:#515157;text-wrap:pretty;margin:0 0 14px}
+.evaluation-options p:last-of-type{margin-bottom:24px}
+.evaluation-options a{margin-top:auto}
+.evaluation-options a,.guide .button{white-space:normal;text-align:center}
+#evaluate .resource-links{margin-top:28px;justify-content:center}
+@media(max-width:734px){
+  .evaluation-options{grid-template-columns:1fr}
+  #evaluate,.guide section{scroll-margin-top:116px}
+}

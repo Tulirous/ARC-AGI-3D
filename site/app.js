@@ -13,7 +13,7 @@ const zh = {
   'engine.grasp':'夹住','engine.lift':'抬起','engine.hold':'悬持','engine.release':'松开',
   'engine.controls':'控制步','engine.substeps':'物理子步','engine.height':'最低点离地',
   'engine.replay':'RF03 仿真回放','engine.caption':'机器人从架子旁开始操作。蓝色标出 T 恤，离地高度取每帧衣物网格最低的顶点。',
-  "demo.label": "网页试玩",
+  "demo.label": "展示版 · 试玩不计分",
   "results.overall": "总计 · 120",
 
   'nav.scenes':'场景','nav.demo':'试玩',
@@ -23,9 +23,9 @@ const zh = {
   'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
   'demo.help':'点击后将在当前标签页打开 HTTP 仿真站。可使用键盘或画面下方的按钮操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
-  skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'SDK','nav.results':'结果','nav.docs':'文档',
+  skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'评测','nav.results':'结果','nav.docs':'文档',
   'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从普通指令到抽象指令，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
-  'hero.watch':'观看回放','hero.compare':'对比指令与控制',
+  'hero.watch':'观看回放','hero.evaluate':'评测模型',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站',
   'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.instructions':'指令抽象程度','stats.controls':'控制层级',
   'flow.title':'论文评测流程。',
@@ -48,13 +48,21 @@ const zh = {
   'actions.native.title':'原生控制版','actions.native.focus':'自主决策、运动控制、物理接触与精细操作',
   'actions.native.description':'智能体移动底盘，伸出机械臂，闭合夹爪，再把书送上书架并松开。接触位置和摩擦力会影响抓取是否稳固。',
   'actions.native.try':'观看原生控制版还书回放',
-  'rollouts.title':'任务回放。','rollouts.intro':'先看 60 秒合辑，或浏览 12 个场景的 48 条完整回放。每条都记录了机器人从初始位置到完成所示任务的全过程。',
+  'rollouts.title':'任务回放。','rollouts.intro':'观看 60 秒合辑，或浏览 12 个场景的 48 条回放。展示版使用了仿真真值，回放不计入官方成绩。',
   'rollouts.preview':'12 个场景合辑','rollouts.choose':'按场景选择完整回放','rollouts.speed':'仿真速度','rollouts.play':'播放视频',
   'rollouts.error':'播放失败，可尝试直接打开 MP4 或选择其他回放。',
 
-  'eval.title':'试用 SDK 预览版。','eval.intro':'现在可以在本地查看两条赛道的协议、生成运行计划。公开运行包与正式提交入口尚未开放。',
-  'eval.step1title':'安装客户端','eval.step1':'用 Python 3.10 或更高版本创建虚拟环境。','eval.step2title':'检查本机环境','eval.step2':'运行 arc-eval doctor，查看本机环境信息。','eval.step3title':'生成评测计划','eval.step3':'用 arc-eval matrix 查看计划，无需启动仿真。','eval.step4title':'准备策略','eval.step4':'查阅 G1/F 或 Mini2 接口，记录模型与策略版本。',
-  'resources.title':'测评指南','resources.docs':'阅读文档',
+  'eval.title':'评测你的模型。',
+  'eval.intro':'Semantic 和 Native 分榜。语义控制使用 G1/F。原生控制每次选择 AlohaMini2 或 Quanta X1 Pro/G，两款机器人共用 Native 榜，成绩标明所用机器人。',
+  'eval.public.title':'本地自测 · 48 局',
+  'eval.public.scope':'6 个偶数编号场景共 24 关，每关分别使用普通指令和抽象指令。是否自测由你决定。',
+  'eval.public.status':'下载 SDK 0.1.0a4 和 Linux x86_64 运行包。无需接入模型，就能先看机器人动作前后的相机画面。',
+  'eval.public.link':'自测包下载与使用指南',
+  'eval.official.title':'官方代测 · 96 局',
+  'eval.official.scope':'官方用两种指令评测全部 12 个场景，公开部分也会重新运行。榜单只采用官方实测成绩。',
+  'eval.official.status':'提交申请后先登记，待复现检查和运行环境验收通过后再安排评测。GitHub 申请内容公开，请勿填写密钥或密码。',
+  'eval.official.link':'申请全量代测',
+  'resources.docs':'测评指南',
   'results.title':'论文实验结果。','results.intro':'10 种智能体配置在 G1/F 语义控制下分别挑战相同的 48 关。使用普通指令时，480 局中完成了 95 局。换成抽象指令后，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
   'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.status':'发布状态'
@@ -124,7 +132,7 @@ function setLanguage(){
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Instructions & control','对比指令与控制'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link('MuJoCo 4.1.0','#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
+  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Evaluate a model','评测模型'),'#evaluate'),link(t('Paper results','论文结果'),'#leaderboard'),link('MuJoCo 4.1.0','#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
   const repository=safeLink(release.repository);
   if(repository)heroLinks.append(link('GitHub',repository));
   const paper=safeLink(release.paper);
@@ -133,18 +141,51 @@ function renderRelease(){
   note.hidden=Boolean(paper && release.citation);
   if(paper)note.textContent=t('Citation pending author confirmation.','引用信息待作者确认。');
   else if(release.citation)note.textContent=t('Paper link pending author confirmation.','论文链接待作者确认。');
-  const pending=[
-    [paper,'paper','论文链接'],
-    [safeLink(release.runtime),'runtime','运行包'],
-    [safeLink(release.submission),'submissions','正式提交']
-  ].filter(([available])=>!available).map(([,en,cn])=>t(en,cn));
   const status=document.getElementById('release-status');
   status.textContent=releaseFailed ? t('Release information could not be loaded.','暂时无法加载发布信息。')
     : release.status==='published'
     ? t('Benchmark release available','测评版本已发布')
-    : t('SDK preview available','SDK 预览版已开放')+(pending.length?t(' · Pending — '+pending.join(', '),' · '+pending.join('、')+'待开放'):'');
-  const links=document.getElementById('resource-links');links.replaceChildren(link(t('Read documentation','阅读文档'),`guide.html?lang=${lang}`,'button primary'));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
-function renderBoard(){document.querySelector('.official-results').hidden=!Object.values(release.leaderboards||{}).some(rows=>Array.isArray(rows)&&rows.some(r=>r?.verified===true));const board=document.getElementById('board');board.setAttribute('aria-labelledby',`tab-${track}`);board.replaceChildren();const entries=release.leaderboards?.[track];const rows=(Array.isArray(entries)?entries:[]).filter(r=>r&&r.verified===true&&typeof r.model==='string'&&typeof r.protocol==='string'&&typeof r.score==='number'&&Number.isFinite(r.score)&&safeLink(r.report));if(!rows.length){const box=el('div','empty-board');box.append(el('p','',t('No official entries published yet.','官方成绩待发布。')));board.append(box);return;}const wrap=el('div','board-table-wrap'),table=el('table','board-table'),thead=el('thead'),head=el('tr');for(const label of [t('Model','模型'),t('Score','分数'),t('Protocol','协议'),t('Evidence','证据')])head.append(el('th','',label));thead.append(head);const body=el('tbody');for(const r of rows){const row=el('tr');row.append(el('td','',r.model),el('td','',String(r.score)),el('td','',r.protocol));const report=el('td');report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));row.append(report);body.append(row);}table.append(thead,body);wrap.append(table);board.append(wrap);}
+    : t('SDK 0.1.0a4 preview · Evaluation requests open · Certification pending',
+        'SDK 0.1.0a4 预览版 · 可登记代测申请 · 正式认证待完成');
+  const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
+// The v1 metadata uses the original robot names as its two board keys.
+function publishedRows(key){
+  const entries=release.leaderboards?.[key];
+  return (Array.isArray(entries)?entries:[]).filter(row=>
+    row?.verified===true && typeof row.model==='string' && typeof row.protocol==='string'
+    && Number.isFinite(row.score) && safeLink(row.report)
+    && (key==='g1' || ['AlohaMini2','Quanta X1 Pro/G'].includes(row.robot)));
+}
+function renderBoard(){
+  document.querySelector('.official-results').hidden=!['g1','mini2'].some(key=>publishedRows(key).length);
+  const board=document.getElementById('board');
+  board.setAttribute('aria-labelledby',`tab-${track}`);
+  board.replaceChildren();
+  const rows=publishedRows(track);
+  if(!rows.length){
+    const box=el('div','empty-board');
+    box.append(el('p','',t('No official entries published yet.','官方成绩待发布。')));
+    board.append(box);
+    return;
+  }
+  const wrap=el('div','board-table-wrap'),table=el('table','board-table');
+  const thead=el('thead'),head=el('tr'),body=el('tbody');
+  for(const label of [t('Model','模型'),t('Robot','机器人'),t('Score','分数'),t('Protocol','协议'),t('Evidence','证据')]){
+    head.append(el('th','',label));
+  }
+  thead.append(head);
+  for(const r of rows){
+    const row=el('tr');
+    row.append(el('td','',r.model),el('td','',track==='g1'?'G1/F':r.robot),el('td','',String(r.score)),el('td','',r.protocol));
+    const report=el('td');
+    report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));
+    row.append(report);
+    body.append(row);
+  }
+  table.append(thead,body);
+  wrap.append(table);
+  board.append(wrap);
+}
 demoLanguage.addEventListener('change',()=>{
   if(demoLanguage.value!==lang)document.getElementById('language').click();
 });
@@ -153,7 +194,7 @@ for(const button of document.querySelectorAll('[data-track]'))button.addEventLis
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
 // Settle the initial anchor after charts and fonts load unless the visitor has moved on.
 const initialSection=document.URL.split('#')[1];
-let alignSection=['demo','study','leaderboard'].includes(initialSection);
+let alignSection=['demo','study','leaderboard','evaluate'].includes(initialSection);
 if(alignSection){
   for(const event of ['wheel','pointerdown','touchstart','keydown']){
     window.addEventListener(event,()=>{alignSection=false;},{once:true,passive:true});

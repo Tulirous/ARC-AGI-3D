@@ -31,8 +31,8 @@ function apply(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('Evaluation guide — ARC-AGI-3D','测评指南 — ARC-AGI-3D');
   document.querySelector('meta[name="description"]').content=t(
-    'Compare Standard and Abstract instructions at both the Semantic and Native control levels, then explore the ARC-AGI-3D SDK preview.',
-    '了解普通指令与抽象指令如何搭配语义控制版和原生控制版，并使用 ARC-AGI-3D SDK 预览版查看 G1/F 和 Mini2 协议。'
+    'Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for G1/F, AlohaMini2 or Quanta X1 Pro/G.',
+    '下载 ARC-AGI-3D Linux 预览版，使用 G1/F、AlohaMini2 或 Quanta X1 Pro/G 运行 48 局自测，或申请 96 局官方代测。'
   );
   document.querySelectorAll('[data-lang]').forEach(n=>{n.hidden=n.dataset.lang!==lang;});
   for(const node of document.querySelectorAll('[data-guide-text]')){

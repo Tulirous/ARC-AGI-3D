@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 from arc_agi3d import ArcClient, ArcError
 from arc_agi3d.client import validate_config
-from arc_agi3d.protocol import matrix
-from arc_agi3d.runner import package_submission, run_episode, run_suite
+from arc_agi3d.protocol import matrix, validate_actions
+from arc_agi3d.runner import load_policy, package_submission, run_episode, run_suite
 from arc_agi3d.xpolicylab import JOINTS, XPolicyLabPolicy, action_from_xpl, observation_to_xpl
 
 
@@ -68,6 +68,11 @@ class AdapterTests(unittest.TestCase):
 
 
 class MatrixTests(unittest.TestCase):
+    def test_matrix_refuses_invalid_seeds(self):
+        for seed in (True, -1, 2**32, 42.0):
+            with self.subTest(seed=seed), self.assertRaises(ValueError):
+                matrix("g1-f", seed)
+
     def test_paper_denominators(self):
         jobs=matrix("g1-f",transfer=True)
         self.assertEqual(len(jobs),144)
@@ -75,13 +80,53 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(sum(j["kind"]=="independent" for j in jobs),96)
         self.assertEqual(len({j["chain_id"] for j in jobs if "chain_id" in j}),24)
 
-    def test_mini2_separate_protocol(self):
-        self.assertEqual(len(matrix("mini2-sdk")),96)
-        with self.assertRaises(ValueError):matrix("mini2-sdk",transfer=True)
+    def test_three_public_schedules_keep_full_scenes_and_instruction_pairs(self):
+        for track in ("g1-f", "mini2-sdk", "quanta-x1"):
+            with self.subTest(track=track):
+                jobs = matrix(track, seed=43)
+                expected = [(f"RF{scene:02d}-L{level}", condition)
+                            for condition in ("standard", "abstract")
+                            for scene in (2, 4, 6, 8, 10, 12) for level in range(1, 5)]
+                self.assertEqual([(j["task_id"], j["condition"]) for j in jobs], expected)
+                self.assertTrue(all(j["track"] == track and j["seed"] == 43 and j["scored"]
+                                    and j["kind"] == "independent" for j in jobs))
+                if track != "g1-f":
+                    with self.assertRaises(ValueError):
+                        matrix(track, transfer=True)
+
+    def test_reserved_scenes_rejected_before_http_or_record_creation(self):
+        client = ArcClient()
+        with patch.object(client, "_request", side_effect=AssertionError), tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "reserved"
+            for track in ("g1-f", "mini2-sdk", "quanta-x1"):
+                for scene in (1, 3, 5, 7, 9, 11):
+                    for level in range(1, 5):
+                        for condition in ("standard", "abstract"):
+                            selection = dict(track=track, task_id=f"RF{scene:02d}-L{level}",
+                                             seed=42, condition=condition)
+                            with self.subTest(**selection):
+                                with self.assertRaisesRegex(ValueError, "reserved"):
+                                    client.create(**selection)
+                                with self.assertRaisesRegex(ValueError, "reserved"):
+                                    run_episode(client, None, output=output, **selection)
+            self.assertFalse(output.exists())
+
+    def test_idle_policy_and_chunk_boundaries_for_every_track(self):
+        for track, limit in (("g1-f", 5), ("mini2-sdk", 64), ("quanta-x1", 64)):
+            with self.subTest(track=track):
+                obs = {"track": track}
+                actions = load_policy("arc_agi3d.idle_policy:create").act(obs)
+                self.assertEqual(actions, load_policy("examples.idle_policy:create").act(obs))
+                validate_actions(actions * limit, track)
+                for invalid in ([], [None], [{}], actions * (limit + 1)):
+                    with self.assertRaises(ValueError):
+                        validate_actions(invalid, track)
+                if track == "quanta-x1":
+                    self.assertEqual(actions, [{"base_velocity": {"x": 0, "yaw": 0}}])
 
     def test_invalid_selection(self):
-        for config in (("g1-f","RF13-L1","standard",42),("g1-f","RF01-L1","detailed",42),
-                       ("g1-f","RF01-L1","standard",True),("g1-f","../RF01-L1","standard",42)):
+        for config in (("g1-f","RF13-L1","standard",42),("g1-f","RF02-L1","detailed",42),
+                       ("g1-f","RF02-L1","standard",True),("g1-f","../RF02-L1","standard",42)):
             with self.assertRaises(ValueError):validate_config(*config)
 
     def test_suite_preserves_failure_denominator_and_trial_boundaries(self):
@@ -98,10 +143,10 @@ class MatrixTests(unittest.TestCase):
             return {"error":None,"result":{"status":"success","success":True}}
         with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.run_episode",episode):
             result=run_suite(None,policy,track="mini2-sdk",seed=42,output=Path(directory)/"suite")
-            self.assertEqual((result["attempted"],result["successes"],result["incomplete"]),(96,95,1))
+            self.assertEqual((result["attempted"],result["successes"],result["incomplete"]),(48,47,1))
             self.assertFalse(result["complete"])
-            self.assertEqual(len(set(policy.trials)),96)
-            self.assertEqual(len({str(a["output"]) for a in attempts}),96)
+            self.assertEqual(len(set(policy.trials)),48)
+            self.assertEqual(len({str(a["output"]) for a in attempts}),48)
             self.assertEqual(result["records"][1]["error"],"client_call_limit")
 
 
@@ -114,6 +159,12 @@ class TransportTests(unittest.TestCase):
             def do_POST(self):
                 payload=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 parent.requests.append((self.path,payload,self.headers.get("Authorization")))
+                if self.path.endswith("/close") and hasattr(parent, "raw_close"):
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(parent.raw_close)))
+                    self.end_headers()
+                    self.wfile.write(parent.raw_close)
+                    return
                 if self.path.endswith("/episodes"):
                     self.reply({"episode_id":"test","control_token":"private-token","manifest":{"build":"fixture"},"observation":{"track":"g1-f","status":"running"}})
                 elif self.path.endswith("/actions"):
@@ -129,12 +180,37 @@ class TransportTests(unittest.TestCase):
         self.server.shutdown();self.server.server_close();self.thread.join()
 
     def test_lifecycle_and_token_redaction(self):
-        episode=self.client.create(track="g1-f",task_id="RF01-L1")
+        episode=self.client.create(track="g1-f",task_id="RF02-L1")
         self.assertNotIn("private-token",repr(episode))
         episode.act([{"type":"wait","s":1}]);self.assertTrue(episode.done)
         episode.close()
         self.assertEqual(self.requests[1][2],"Bearer private-token")
         with self.assertRaises(ArcError):episode.observe()
+
+    def test_invalid_wire_close_is_incomplete_and_never_retried(self):
+        class Policy:
+            def reset(self):
+                pass
+
+            def act(self, obs):
+                return [{"type": "wait", "s": 1}]
+
+        for raw in (b'{"result":{"status":"failed","status":"success","success":true}}',
+                    b'{"result":{"score":NaN,"status":"success","success":true}}',
+                    b'{"result":{"score":1e999,"status":"success","success":true}}',
+                    b'{"ok":false,"result":{"status":"success","success":true}}',
+                    b'{"error":"rejected","result":{"status":"success","success":true}}'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as directory:
+                self.requests.clear()
+                self.raw_close = raw
+                root = Path(directory) / "run"
+                report = run_episode(self.client, Policy(), track="g1-f", task_id="RF02-L1",
+                                     condition="standard", seed=42, output=root)
+                self.assertEqual(report["error"], "close_ArcError")
+                self.assertIsNone(report["result"])
+                self.assertEqual([path.rsplit("/", 1)[-1] for path, _, _ in self.requests],
+                                 ["episodes", "actions", "close"])
+                self.assertEqual(report, json.loads((root / "report.json").read_text()))
 
     def test_run_and_safe_package(self):
         class Policy:
@@ -142,7 +218,7 @@ class TransportTests(unittest.TestCase):
             def act(self,obs):return [{"type":"wait","s":1}]
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"run"
-            report=run_episode(self.client,Policy(),track="g1-f",task_id="RF01-L1",condition="abstract",seed=42,output=path)
+            report=run_episode(self.client,Policy(),track="g1-f",task_id="RF02-L1",condition="abstract",seed=42,output=path)
             self.assertEqual(report["verification"],"unverified-local")
             self.assertIsNone(report["error"])
             (path/".env").write_text("DO_NOT_PACKAGE")
@@ -157,7 +233,7 @@ class TransportTests(unittest.TestCase):
             def reset(self):raise RuntimeError("secret-provider-key")
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"run"
-            report=run_episode(self.client,Policy(),track="g1-f",task_id="RF01-L1",condition="standard",seed=42,output=path)
+            report=run_episode(self.client,Policy(),track="g1-f",task_id="RF02-L1",condition="standard",seed=42,output=path)
             self.assertEqual(report["error"],"RuntimeError")
             self.assertTrue(self.requests[-1][0].endswith("/close"))
             self.assertNotIn("secret-provider-key",(path/"report.json").read_text())

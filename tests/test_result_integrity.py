@@ -1,5 +1,7 @@
 """Regression cases for outcomes that must never become completed scores."""
+import hashlib
 import json
+import zipfile
 from pathlib import Path
 import tempfile
 import unittest
@@ -39,7 +41,7 @@ class Policy:
 
 
 def run(path, runtime=None, policy=None, **kwargs):
-    return run_episode(runtime or Runtime(), policy or Policy(), track="g1-f", task_id="RF01-L1",
+    return run_episode(runtime or Runtime(), policy or Policy(), track="g1-f", task_id="RF02-L1",
                        condition="standard", seed=42, output=path, **kwargs)
 
 
@@ -65,6 +67,8 @@ class OutcomeTests(unittest.TestCase):
                        {"status": "failed", "success": True},
                        {"status": "failed", "success": False},
                        {"status": "success", "success": 1},
+                       {"status": "success", "success": True, "error": "execution_error"},
+                       {"status": "success", "success": True, "official": True},
                        {"status": "success"}, None):
             with self.subTest(result=result), tempfile.TemporaryDirectory() as directory:
                 runtime = Runtime()
@@ -112,8 +116,8 @@ class OutcomeTests(unittest.TestCase):
                 self.trials.append(trial)
                 if len(self.trials) == 2:
                     raise ConnectionError("provider-secret")
-        jobs = [{"task_id": "RF01-L1", "condition": condition} for condition in ("standard", "abstract")]
-        jobs.append({"task_id": "RF01-L2", "condition": "standard"})
+        jobs = [{"task_id": "RF02-L1", "condition": condition} for condition in ("standard", "abstract")]
+        jobs.append({"task_id": "RF02-L2", "condition": "standard"})
         with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.matrix", return_value=jobs):
             root = Path(directory) / "suite"
             runtime, policy = Runtime(), ConnectionPolicy()
@@ -128,7 +132,7 @@ class OutcomeTests(unittest.TestCase):
             self.assertEqual(json.loads(text)["manifest"]["trial_id"], record["trial_id"])
 
     def test_contradictory_results_cannot_inflate_suite_successes(self):
-        jobs = [{"task_id": "RF01-L1", "condition": "standard"}]
+        jobs = [{"task_id": "RF02-L1", "condition": "standard"}]
         bad = {"error": None, "result": {"status": "failed", "success": True}}
         with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.matrix", return_value=jobs), \
                 patch("arc_agi3d.runner.run_episode", return_value=bad):
@@ -139,7 +143,7 @@ class OutcomeTests(unittest.TestCase):
         class Interrupted(Policy):
             def act(self, observation):
                 raise KeyboardInterrupt()
-        jobs = [{"task_id": "RF01-L1", "condition": condition} for condition in ("standard", "abstract")]
+        jobs = [{"task_id": "RF02-L1", "condition": condition} for condition in ("standard", "abstract")]
         with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.matrix", return_value=jobs):
             root = Path(directory) / "suite"
             with self.assertRaises(KeyboardInterrupt):
@@ -147,7 +151,7 @@ class OutcomeTests(unittest.TestCase):
             summary = json.loads((root / "suite-report.json").read_text())
             self.assertEqual((summary["expected_conditions"], summary["attempted"], summary["incomplete"]), (2, 1, 1))
             self.assertEqual(summary["records"][0]["error"], "KeyboardInterrupt")
-            self.assertFalse((root / "001-RF01-L1-abstract-s42").exists())
+            self.assertFalse((root / "001-RF02-L1-abstract-s42").exists())
 
     def test_initial_terminal_state_needs_no_policy_action(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -194,7 +198,7 @@ class OutcomeTests(unittest.TestCase):
                             self.closed += 1
                             raise stop
                         return super()._request(method, path, payload, token)
-                jobs = [{"task_id": "RF01-L1", "condition": condition} for condition in ("standard", "abstract")]
+                jobs = [{"task_id": "RF02-L1", "condition": condition} for condition in ("standard", "abstract")]
                 root = Path(directory) / "suite"
                 runtime = CloseInterrupted(initial="success")
                 with patch("arc_agi3d.runner.matrix", return_value=jobs), self.assertRaises(exception_type) as caught:
@@ -204,7 +208,7 @@ class OutcomeTests(unittest.TestCase):
                 self.assertEqual((summary["expected_conditions"], summary["attempted"], summary["completed"], summary["incomplete"]), (2, 1, 0, 1))
                 self.assertEqual(summary["records"][0]["error"], "close_" + exception_type.__name__)
                 self.assertEqual((runtime.created, runtime.closed, runtime.actions), (1, 1, 0))
-                self.assertFalse((root / "001-RF01-L1-abstract-s42").exists())
+                self.assertFalse((root / "001-RF02-L1-abstract-s42").exists())
 
     def test_cleanup_interrupt_does_not_replace_original_action_interrupt(self):
         original, during_close = KeyboardInterrupt(), SystemExit()
@@ -227,7 +231,156 @@ class OutcomeTests(unittest.TestCase):
             self.assertEqual(report["cleanup_error"], "close_SystemExit")
 
 
+    def test_selection_mismatch_is_incomplete_and_not_sent_to_policy(self):
+        for where in ("manifest", "initial", "final", "close"):
+            for field, wrong in (("track", "mini2-sdk"), ("task_id", "RF02-L2"),
+                                 ("condition", "abstract"), ("seed", 42.0)):
+                class MixedRuntime(Runtime):
+                    def create(self, **kwargs):
+                        episode = super().create(**kwargs)
+                        episode.manifest.update(kwargs)
+                        if where == "manifest":
+                            episode.manifest[field] = wrong
+                        if where == "initial":
+                            episode.observation[field] = wrong
+                        return episode
+
+                    def _request(self, *args):
+                        reply = super()._request(*args)
+                        if where == "final" and "observation" in reply:
+                            reply["observation"][field] = wrong
+                        if where == "close" and "result" in reply:
+                            reply["result"][field] = wrong
+                        return reply
+
+                with self.subTest(where=where, field=field), tempfile.TemporaryDirectory() as directory:
+                    runtime = MixedRuntime()
+                    root = Path(directory)
+                    report = run(root / "run", runtime)
+                    self.assertIsNotNone(report["error"])
+                    self.assertEqual((runtime.actions, runtime.closed), (int(where in {"final", "close"}), 1))
+                    with self.assertRaises(ValueError):
+                        package_submission(root / "run", root / "bad.zip")
+
+    def test_contradictory_observation_does_not_score(self):
+        class Contradiction(Runtime):
+            def _request(self, *args):
+                reply = super()._request(*args)
+                if "observation" in reply:
+                    reply["observation"]["success"] = False
+                return reply
+
+        with tempfile.TemporaryDirectory() as directory:
+            report = run(Path(directory) / "run", Contradiction())
+            self.assertIsNotNone(report["error"])
+            self.assertTrue(report["result"]["success"])
+
+    def test_bad_in_process_metadata_does_not_drop_attempts(self):
+        class Malformed(Runtime):
+            def create(self, **kwargs):
+                episode = super().create(**kwargs)
+                if self.created == 1:
+                    episode.manifest["time"] = float("nan")
+                return episode
+
+            def _request(self, *args):
+                reply = super()._request(*args)
+                if self.created == 2 and "result" in reply:
+                    reply["result"] = dict(self.result, time=float("inf"))
+                return reply
+
+        jobs = [{"task_id": f"RF02-L{i}", "condition": "standard"} for i in range(1, 4)]
+        with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.matrix", return_value=jobs):
+            runtime = Malformed()
+            result = run_suite(runtime, Policy(), track="g1-f", seed=42, output=Path(directory) / "suite")
+            self.assertEqual((result["attempted"], result["incomplete"], result["successes"]), (3, 2, 1))
+            self.assertEqual(runtime.closed, 3)
+
+    def test_suite_does_not_pool_different_runtime_builds(self):
+        class ChangingRuntime(Runtime):
+            def create(self, **kwargs):
+                episode = super().create(**kwargs)
+                episode.manifest.update(kwargs, protocol="v1", runtime_core_sha256="a"*64)
+                if self.created == 2:
+                    episode.manifest["runtime_core_sha256"] = "b"*64
+                if self.created == 3:
+                    del episode.manifest["protocol"]
+                return episode
+
+        jobs = [{"task_id": f"RF02-L{i}", "condition": "standard"} for i in range(1, 5)]
+        with tempfile.TemporaryDirectory() as directory, patch("arc_agi3d.runner.matrix", return_value=jobs):
+            root = Path(directory) / "suite"
+            result = run_suite(ChangingRuntime(), Policy(), track="g1-f", seed=42, output=root)
+            self.assertEqual((result["attempted"], result["completed"], result["successes"]), (4, 2, 2))
+            self.assertFalse(result["complete"])
+            for record in result["records"][1:3]:
+                self.assertEqual(record["error"], "runtime_binding_mismatch")
+                self.assertNotEqual(record["runtime_binding_sha256"], result["runtime_binding_sha256"])
+                original = json.loads((root / record["trial_id"] / "report.json").read_text())
+                self.assertIsNone(original["error"])
+
+    def test_invalid_chunks_prevent_requests_even_with_permissive_runtime(self):
+        for chunk in ([None], [{}], [{"type": "wait", "s": 1}]*6):
+            with self.subTest(chunk=chunk), tempfile.TemporaryDirectory() as directory:
+                runtime = Runtime()
+                with patch.object(Policy, "act", return_value=chunk):
+                    report = run(Path(directory) / "run", runtime)
+                self.assertIsNotNone(report["error"])
+                self.assertEqual((runtime.actions, runtime.closed), (0, 1))
+
+
 class SubmissionTests(unittest.TestCase):
+    def test_trajectory_identity_bound_at_recording_and_legacy_compatibility(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "run"
+            report = run(path)
+            trace = path / "trajectory.jsonl"
+            expected = hashlib.sha256(trace.read_bytes()).hexdigest()
+            self.assertEqual(report["trajectory_sha256"], expected)
+            index = package_submission(path, root / "original.zip")
+            self.assertEqual(index["trajectory.jsonl"], expected)
+            with zipfile.ZipFile(root / "original.zip") as archive:
+                self.assertEqual(archive.read(trace.name), trace.read_bytes())
+                self.assertEqual(json.loads(archive.read("checksums.json")), index)
+            with patch.object(Policy, "act", return_value=[{"type": "wait", "s": 2}]):
+                run(root / "other")
+            trace.write_bytes((root / "other" / trace.name).read_bytes())
+            with self.assertRaises(ValueError):
+                package_submission(path, root / "swapped.zip")
+            del report["trajectory_sha256"]
+            (path / "report.json").write_text(json.dumps(report))
+            with self.assertRaises(ValueError):
+                package_submission(path, root / "missing.zip")
+            for version in ("0.1.0a1", "0.1.0a2"):
+                report["manifest"]["sdk_version"] = version
+                (path / "report.json").write_text(json.dumps(report))
+                (path / "run.json").write_text(json.dumps(report["manifest"]))
+                package_submission(path, root / (version + ".zip"))
+
+    def test_matching_digest_does_not_replace_validation(self):
+        for bad in ("cross_track", "wrong_seed", "malformed_actions", "too_many_actions"):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path = root / "run"
+                report = run(path)
+                trace = path / "trajectory.jsonl"
+                rows = [json.loads(line) for line in trace.read_bytes().splitlines()]
+                if bad == "cross_track":
+                    rows[0]["observation"]["track"] = "mini2-sdk"
+                elif bad == "wrong_seed":
+                    rows[-1]["observation"]["seed"] = 43
+                elif bad == "malformed_actions":
+                    rows[1]["actions"] = [False]
+                else:
+                    rows[1]["actions"] *= 6
+                trace.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                report["trajectory_sha256"] = hashlib.sha256(trace.read_bytes()).hexdigest()
+                (path / "report.json").write_text(json.dumps(report))
+                with self.assertRaises(ValueError):
+                    package_submission(path, root / "bad.zip")
+                self.assertFalse((root / "bad.zip").exists())
+
     def test_rejects_substituted_or_incomplete_records_before_creating_zip(self):
         def edit_json(root, name, edit):
             path = root / name
@@ -239,6 +392,9 @@ class SubmissionTests(unittest.TestCase):
             "running_result": lambda p: edit_json(p, "report.json", lambda d: d.update(result={"status": "running", "success": False})),
             "success_mismatch": lambda p: edit_json(p, "report.json", lambda d: d.update(result={"status": "failed", "success": True})),
             "changed_manifest": lambda p: edit_json(p, "run.json", lambda d: d.update(seed=7)),
+            "wrong_seed_type": lambda p: edit_json(p, "report.json", lambda d: d["manifest"].update(seed=42.0)),
+            "missing_error": lambda p: edit_json(p, "report.json", lambda d: d.pop("error")),
+            "cleanup_error": lambda p: edit_json(p, "report.json", lambda d: d.update(cleanup_error="close_ArcError")),
             "wrong_count": lambda p: edit_json(p, "report.json", lambda d: d.update(calls=0)),
             "missing_terminal": lambda p: (p / "trajectory.jsonl").write_text((p / "trajectory.jsonl").read_text().replace('"status": "success"', '"status": "running"')),
             "duplicate_step": lambda p: (p / "trajectory.jsonl").write_text((p / "trajectory.jsonl").read_text().replace('"step": 1', '"step": 0')),

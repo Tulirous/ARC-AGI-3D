@@ -2,54 +2,68 @@
 
 **在三维仿真环境中评测从抽象目标到任务执行的能力**
 
-[项目主页](https://tulirous.github.io/ARC-AGI-3D/?lang=zh) · [English](README.md) · [快速开始](docs/quickstart.md) · [评测协议](docs/protocol.md) · [正式提交](docs/submissions.md) · [发布状态](docs/release-status.md)
+[项目主页](https://tulirous.github.io/ARC-AGI-3D/?lang=zh) · [English](README.md) · [快速开始](docs/quickstart.md) · [评测协议](docs/protocol.md) · [发布状态](docs/release-status.md)
 
-ARC-AGI-3D 研究智能体如何理解目标、观察环境、操作物体并完成多步骤任务。基准包含 12 个场景 × 4 个难度，共 48 个任务配置；配合 Standard / Abstract 两种描述条件，共 96 个独立条件任务。
+ARC-AGI-3D 评测智能体如何在三维仿真场景中理解指令、观察环境并完成多步骤任务。每关分别用普通指令（Standard）和抽象指令（Abstract）独立评测。
 
-此仓库提供公开 Python 客户端、评测工具、策略示例、XPolicyLab 适配器及项目主页。关卡实现源码不在公开仓库中，环境将以独立的固定版本运行包分发。
+| 参与方式 | 每个模型与机器人组合的评测范围 |
+|---|---|
+| [下载与自测指南](docs/quickstart.md) · [v0.1.0a4 预览版](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) | **48 局**。6 个偶数编号场景 × 4 级 × 2 种指令。自测可选。 |
+| [申请官方代测](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) · [申请说明](docs/submissions.md) | **96 局**。官方从头运行全部 12 个场景，公开部分也会重测。榜单只采用经审核的官方实测成绩。 |
 
-> **当前公开发布范围（2026-12-11）：优先公开项目主页与论文，完整评测代码与运行包后续开放。** 中英双语[项目主页](https://tulirous.github.io/ARC-AGI-3D/?lang=zh)已上线，论文正结合 **ARC-AGI-3D v2** 真实物理仿真与全本体连续控制更新并准备提交 arXiv。完整闭源评测运行包、48 任务全流程合法动作通关认证及官方排行榜提交将在后续版本开放。请先查看[发布状态](docs/release-status.md)。
+现可登记代测申请。团队先核对复现材料，待复现检查和运行环境验收通过后再安排评测。**GitHub 申请内容公开**，请勿填写密钥、令牌、密码或附上私有文件。
 
-## ARC-AGI-3D v2 真实物理与两条独立赛道
+## 选择控制层级
 
-ARC-AGI-3D v2 已将全部 12 场景 × 4 难度（48 个配置）升级至 **MuJoCo 4.1.0**，具备真实刚体动力学与 RF03 的 **IPC 柔体布料**，通过 50 Hz 原生连续控制与动作块 API 支持五类移动操作本体（Unitree G1+Dex3、AlohaMini2、Quanta X1 Pro/G、Quanta X2 Lite/Pro）的全自由度操控。全部 48 关已通过物理实体属性与静置稳态核查，端到端全任务可行性认证仍在进行中。论文主实验成绩严格绑定冻结版 `g1-f` 高层协议，不与连续控制赛道混排。
+| 榜单 | 机器人 | SDK 参数 | 本地预览版 |
+|---|---|---|---|
+| Semantic 语义控制 | G1/F | `g1-f` | 高层动作与 F 上下文交互，MuJoCo 3.3.7 |
+| Native 原生控制 | AlohaMini2 | `mini2-sdk` | 机器人控制指令，可选 [XPolicyLab 适配器](docs/policy-integration.md)，MuJoCo 3.3.7 |
+| Native 原生控制 | Quanta X1 Pro/G | `quanta-x1` | 机器人专用控制指令，独立 MuJoCo 4.1.0 运行包 |
 
-| 赛道 | 接口 | 结果口径 |
-|---|---|---|
-| `g1-f` | 原有 EVAL / legacy F 动作协议 | 固定到论文环境与实验协议。 |
-| `mini2-sdk` | 机器人 SDK 与 XPolicyLab | 单独的机器人控制赛道，不与 G1/F 分数混排。 |
+每份申请选择一个控制层级和一款机器人。两款原生机器人共用 Native 榜，每条成绩注明所用机器人。请分别保留机器人配置、模型版本及[回合记录](docs/results.md)。
 
-MuJoCo 执行物理仿真并生成 RGB 观测，浏览器显示缓存画面。XPolicyLab 提供策略接入，ARC 负责环境执行、任务规则、观测边界与评分。
+## 无需仿真器即可试用 SDK
 
-发行架构将关卡生成、物理、任务计时、事件、评分与 RGB 传感器放在后端，浏览器只作可选查看器。开发候选已实现此运行路径，完整任务与发行验收仍待完成；历史 G1/Puppeteer 路径保留作论文协议对照。
-
-## 安装 SDK
-
-需要 Python 3.10 或更新版本。在仓库目录运行：
+在仓库根目录使用 Python 3.10 或更新版本执行下列命令。检查环境与生成计划无需 Docker 或模型。
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 arc-eval doctor
-arc-eval matrix --track g1-f --paper-transfer
+arc-eval matrix --track g1-f
+arc-eval matrix --track mini2-sdk
+arc-eval matrix --track quanta-x1
 ```
 
-`matrix` 仅生成计划，不执行任务。G1 论文完整计划包含 144 个执行阶段、120 个计分单元；24 个迁移源 L2 不重复计入总体成绩。该命令尚不代表完整 H0 迁移执行器已实现。
+未指定端点时，`doctor` 检查本机依赖，`runtime_verified` 保持 false。每条 `matrix` 命令列出 48 局自测计划。实际运行策略还需要配套仿真器。开发包面向 Linux x86_64、CPython 3.12 和 Node.js 22.18.0，当前可用包、依赖和启动命令以[快速开始](docs/quickstart.md)为准。
 
-依赖环境运行包的单任务命令见[快速开始](docs/quickstart.md)。`idle_policy` 只用于检查接线，不是能通关的基线策略。
+配套运行环境启动后，`arc-eval suite` 可运行公开自测集。`arc-eval verify-suite` 在本地离线核对 48 条记录。预览版尚未完成整关验收，本地记录不能直接入榜。
 
-## 从本地自测到官方成绩
+## 公开演示和论文结果
 
-1. 使用正式运行包在本地开发与测试策略。
-2. 保留准确的代码、模型版本、配置及完整回合报告。
-3. 提交可复现的推理材料，申请评测。
-4. 维护者在官方固定环境中复跑并审核后发布成绩。
+可在主页[探索三维场景](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#explore)、[试玩 G1/F](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#demo)或[观看 Quanta 回放](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#rollouts)。主页使用展示版本，6 个奇数场景的正式评测实例由官方另行封存。网页试玩地址无法用作 SDK 端点。
 
-本地上传分数不会自动成为官方成绩。模型与 harness 必须可供官方执行；API 密钥与私有下载凭据不进入 Git 或公开 issue。
+[布料回放](site/assets/engine/rf03.mp4)展示 AlohaMini2 在独立 MuJoCo 4.1.0 开发环境中的单次抓取技能。Quanta 演示使用了仿真真值。两类演示均不计入模型自主评测成绩。
 
-首版运行环境目标为 Linux x86_64 + Docker。客户端可与仿真分开安装。硬件要求随通过验收的镜像发布。
+[论文历史结果](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#leaderboard)沿用冻结的 G1/F 协议。`arc-eval matrix --track g1-f --paper-transfer` 仅列出论文的 144 个执行阶段和 120 个计分单元。本地自测与官方代测均不执行论文的 24 条迁移链。论文链接和引用信息待确认。
 
-## 论文与分发
+## 仓库导航
 
-最终论文和 arXiv 上传由作者单独准备，确认后接入论文链接与引用信息；不会从 GitHub 账号推断作者名单。SDK 与环境的分发边界不同，下载的运行包与依赖需要保留其第三方许可。详情见[分发说明](docs/distribution.md)。
+| 位置 | 内容 |
+|---|---|
+| [src/arc_agi3d](src/arc_agi3d/) | 客户端、回合执行器、报告与策略接入 |
+| `XPolicyLab/` | 可选的固定版本上游 Git 子模块 |
+| [policy](policy/) 与 [scripts](scripts/) | 策略服务示例、评测和运行包入口 |
+| [env_cfg/eval](env_cfg/eval/) | 单任务与独立套件配置 |
+| [runtime](runtime/) | 运行包发布信息 |
+| [submissions](submissions/) | 机器可读的复现材料模板 |
+| [examples](examples/) | 最小策略示例 |
+| [protocols](protocols/) | 版本化协议与 XPolicyLab 依赖锁定文件 |
+| [docs](docs/) | 安装、协议、提交和发布状态 |
+| [site](site/) | 静态主页与公开发布信息 |
+
+## 分发范围
+
+Git 源码树不包含私有关卡源码与运行包二进制文件。SDK 的许可范围不包括未发布的环境或第三方资产。使用运行包与依赖时须保留随附许可，详见[分发说明](docs/distribution.md)与[仓库边界](docs/repository-boundary.md)。

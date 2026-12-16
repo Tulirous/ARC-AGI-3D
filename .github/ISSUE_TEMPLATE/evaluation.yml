@@ -1,77 +1,58 @@
-name: Official evaluation request
-description: Supply reproducible policy materials for a maintainer-run evaluation. Acceptance opens with the formal runtime release.
-title: '[Evaluation] '
+name: Official evaluation request / 申请官方全量代测
+description: Register for a 96-episode maintainer run. 官方全量代测登记，公开部分也会重测。
+title: "[Evaluation] "
 body:
   - type: markdown
     attributes:
       value: |
-        Requests are reviewed manually after formal runtime acceptance. A local score is not an official result. Never include API keys, passwords, private tokens or hidden task-state dumps. Describe any private-access requirement without exposing credentials.
+        **This issue is public.** Do not post credentials, private links, personal contact details, confidential files or prompts. Use your GitHub handle. The team reviews reproducibility and access before scheduling a run. A request does not guarantee a slot or a score.
+
+        **此申请公开可见。** 请勿填写密钥、私人链接、个人联系方式、保密文件或提示词。使用 GitHub 用户名联系。项目方核对材料和环境后再安排代测。自测可选，正式成绩仅来自官方独立运行的全部 96 局。
+
+        [Instructions / 申请说明](https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md)
   - type: dropdown
     id: track
     attributes:
-      label: Track
+      label: Control and robot / 控制层级及机器人
+      description: One selection per request. Both Native robots share a leaderboard. 每份申请选一项，两款原生机器人共榜。
       options:
-        - G1/F paper track
-        - Mini2 SDK track
+        - "Semantic · G1/F (g1-f)"
+        - "Native · AlohaMini2 (mini2-sdk)"
+        - "Native · Quanta X1 Pro/G (quanta-x1)"
     validations:
       required: true
   - type: input
-    id: release
-    attributes:
-      label: Runtime release and protocol
-      description: Include exact runtime digest and protocol version.
-    validations:
-      required: true
-  - type: input
-    id: source
-    attributes:
-      label: Policy / harness source and commit SHA
-      description: Include prompts, action conversion and complete inference code.
-    validations:
-      required: true
-  - type: textarea
     id: model
     attributes:
-      label: Model and reproducible access
-      description: Exact model revision, weight download instructions or API configuration. No credentials.
+      label: Model and exact version / 模型名称及版本
+      description: Give the model name and checkpoint ID or API snapshot.
     validations:
       required: true
   - type: textarea
-    id: configuration
+    id: source
     attributes:
-      label: Tasks and configuration
-      description: Task IDs, Standard/Abstract conditions, seeds, repeats, budgets and any deviations.
+      label: Policy and model access / 策略及模型获取方式
+      description: Provide public locations and exact revisions, or describe what needs private coordination. Only list public information.
     validations:
       required: true
   - type: textarea
-    id: commands
+    id: setup
     attributes:
-      label: Installation and inference commands
-      description: Include hardware and dependency requirements. Remove secrets from command lines.
+      label: Reproduction / 复现方式
+      description: SDK version, dependency lock, inference entry point, hardware, preprocessing, action conversion, external tools and known limitations. Describe any private steps without revealing secrets.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Local report and evidence links
-      description: Preserve failed and incomplete runs. Explain differences from the official protocol.
-    validations:
-      required: true
-  - type: input
-    id: contact
-    attributes:
-      label: Contact or issue handle
-      description: Private model-access requirements will be arranged separately.
-    validations:
-      required: true
+      label: Optional local checks / 可选自测信息
+      description: Provide only a public summary or sanitized report link. This does not count toward the official score.
   - type: checkboxes
     id: declarations
     attributes:
-      label: Declarations
+      label: Confirmation / 确认
       options:
-        - label: The policy uses only the observations permitted by the selected protocol.
+        - label: I can authorize a reproducible run and will use only the permitted observations and actions. 我有权授权复测，策略只使用允许的观测与动作。
           required: true
-        - label: The materials allow maintainers to rerun the declared model and harness.
-          required: true
-        - label: I understand that listing requires an official rerun and review.
+        - label: This public request contains no secrets. I understand that official scoring requires a full rerun and review. 本申请无敏感信息，正式成绩需官方全量运行并审核。
           required: true
