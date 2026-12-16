@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=inline1">
-  <link rel="stylesheet" href="demo.css">
+  <link rel="stylesheet" href="demo.css?v=mu1">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -112,6 +112,43 @@
         </details>
       </div>
     </div></section>
+    <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="demo.label">Web demo</p>
+        <h2 id="demo-title" data-i18n="demo.title">Your turn.</h2>
+        <p data-i18n="demo.intro">Control G1 in the original MuJoCo simulation. Pick one of 12 scenes and four difficulty levels. Play sessions are unscored.</p>
+      </div>
+      <div class="demo-card" id="demo-game" data-mode="idle">
+        <div class="demo-bar">
+          <label for="demo-scene" data-i18n="demo.choose">Choose a scene</label>
+          <select id="demo-scene">
+            <option value="rf01" data-zh="工业园区" data-en="Industrial park">RF01 · Industrial park</option>
+            <option value="rf02" data-zh="图书馆" data-en="Library" selected>RF02 · Library</option>
+            <option value="rf03" data-zh="家庭洗衣" data-en="Home laundry">RF03 · Home laundry</option>
+            <option value="rf04" data-zh="酒店客房" data-en="Hotel room">RF04 · Hotel room</option>
+            <option value="rf05" data-zh="家庭漏水" data-en="Household leak">RF05 · Household leak</option>
+            <option value="rf06" data-zh="冷链转运" data-en="Cold-chain transfer">RF06 · Cold-chain transfer</option>
+            <option value="rf07" data-zh="会议室" data-en="Meeting room">RF07 · Meeting room</option>
+            <option value="rf08" data-zh="中国家庭厨房" data-en="Home kitchen">RF08 · Home kitchen</option>
+            <option value="rf09" data-zh="社区诊所" data-en="Community clinic">RF09 · Community clinic</option>
+            <option value="rf10" data-zh="网球场" data-en="Tennis court">RF10 · Tennis court</option>
+            <option value="rf11" data-zh="农产品冷链" data-en="Produce cold chain">RF11 · Produce cold chain</option>
+            <option value="rf12" data-zh="快递服务站" data-en="Parcel station">RF12 · Parcel station</option>
+          </select>
+          <label for="demo-level" data-i18n="demo.level">Difficulty</label>
+          <select id="demo-level"><option>L1</option><option>L2</option><option>L3</option><option>L4</option></select>
+          <a id="demo-launch" class="button primary" href="http://82.157.251.121:4219/?lang=en&amp;play=rf02-L1#demo" data-i18n="demo.launch" aria-describedby="demo-help">Start playing</a>
+        </div>
+        <div id="demo-stage">
+          <img id="demo-poster" src="assets/paper/rf02-cutaway.png" width="960" height="540" loading="lazy" alt="RF02 · Library">
+        </div>
+        <div class="demo-info">
+          <span>MuJoCo · G1 / F</span>
+          <span data-i18n="demo.keys">WASD move · Q/E turn · C camera · F interact · R restart</span>
+        </div>
+        <p id="demo-help" data-i18n="demo.help">The simulation opens in this tab on our HTTP server. Use the keyboard or the on-screen controls.</p>
+      </div>
+    </section>
     <section class="section-width" aria-labelledby="flow-title">
       <div class="benchmark-flow" aria-labelledby="flow-title">
         <h3 id="flow-title" data-i18n="flow.title">Paper evaluation flow.</h3>
@@ -144,41 +181,6 @@
       <div id="paper-appendix" class="paper-appendix"></div>
       <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">G1 / F</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">AlohaMini2</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
-    <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
-      <div class="section-heading">
-        <p class="eyebrow" data-i18n="demo.label">Web demo</p>
-        <h2 id="demo-title" data-i18n="demo.title">Your turn.</h2>
-        <p data-i18n="demo.intro">Play three Semantic tasks right here. This unscored browser demo uses simplified interactions and runs independently of the MuJoCo simulator.</p>
-      </div>
-      <div class="demo-card" id="demo-game">
-        <div class="demo-bar">
-          <label for="demo-scene" data-i18n="demo.choose">Choose a scene</label>
-          <select id="demo-scene">
-            <option value="rf02-L1">RF02 · Library</option>
-            <option value="rf01-L1">RF01 · Industrial park</option>
-            <option value="rf12-L1">RF12 · Parcel station</option>
-          </select>
-          <button type="button" class="button primary" id="demo-launch">Start playing</button>
-          <button type="button" class="button secondary" id="demo-stop" hidden data-i18n="demo.stop">Exit</button>
-        </div>
-        <div id="demo-stage" tabindex="-1" aria-labelledby="demo-goal" aria-describedby="demo-help">
-          <img id="demo-poster" src="assets/paper/rf02-cutaway.png" width="960" height="540" loading="lazy" alt="Library scene preview">
-          <div id="demo-pins" aria-hidden="true"></div>
-          <div class="demo-overlay">
-            <span class="demo-tag">G1/F · L1</span>
-            <span id="demo-view" hidden></span>
-          </div>
-          <div id="demo-feedback" role="status" hidden></div>
-          <div id="demo-prompt" hidden></div>
-        </div>
-        <div id="demo-objective">
-          <strong id="demo-goal"></strong>
-          <span id="demo-hint" aria-live="polite"></span>
-        </div>
-        <div id="demo-pad" role="group" aria-describedby="demo-help"></div>
-        <p id="demo-help" data-i18n="demo.help">Use the keyboard or press the buttons below the scene. Hold to move or turn. Switching scenes or languages restarts the task.</p>
-      </div>
-    </section>
     <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
       <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
       <div class="scene-explorer" id="scene-explorer">
@@ -241,9 +243,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=inline2"></script>
+  <script type="module" src="app.js?v=mu1"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
-  <script type="module" src="demo.js?v=inline2"></script>
+  <script type="module" src="demo.js?v=mu1"></script>
   <script type="module" src="reveal.js"></script>
 </body></html>

@@ -4,11 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {scenes as demoScenes,keys as demoKeys,instant,aim,movePlayer} from './demo-game.js';
-import {readScene} from './demo-assets.js';
-import {bindControls} from './demo-input.js';
-import {loadModel,release as releaseModel} from './demo-view.js';
-import {THREE as T} from './vendor/scene-three.js';
+import {runInNewContext} from 'node:vm';
 import {resolveRollout,durationLabel} from './rollouts.js';
 import {sampleState} from './engine.js';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
@@ -231,156 +227,84 @@ for(const [,body] of fs.readFileSync(path.join(root,'fonts.css'),'utf8').matchAl
 }
 assert.deepEqual([...declaredFaces].sort(),fonts.files.flatMap(font=>font.weights.map(weight=>`${font.family}:${weight}`)).sort());
 
-// Practice is local. Exercise the same level modules, controls, decoder and
-// targeting logic as the browser without a graphics context or network.
-const demoIds=['rf02-L1','rf01-L1','rf12-L1'];
-assert.deepEqual(Object.keys(demoScenes),demoIds);
-for(const id of ['demo','demo-game','demo-scene','demo-stage','demo-launch','demo-stop','demo-pad','demo-poster','demo-goal','demo-hint','demo-pins']){
-  assert.ok(homeIds.has(id),`Missing demo interface: ${id}`);
-}
-const demoSection=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert.ok(demoSection);
-assert.doesNotMatch(demoSection,/<(?:a|iframe|object|embed)\b|\b(?:href|formaction)\s*=/i);
-const buttons=[...demoSection.matchAll(/<button\b[^>]*>/g)].map(([tag])=>attributes(tag));
-for(const id of ['demo-launch','demo-stop'])assert.equal(buttons.find(b=>b.id===id)?.type,'button',id);
-const selectBody=demoSection.match(/<select\b[^>]*\bid="demo-scene"[^>]*>([\s\S]*?)<\/select>/)?.[1];assert.ok(selectBody);
-assert.deepEqual([...selectBody.matchAll(/<option\b[^>]*>/g)].map(([tag])=>attributes(tag).value),demoIds);
-for(const file of ['demo.js','demo-game.js','demo-input.js','demo-assets.js','demo-view.js',...demoIds.map(id=>'demo-'+id.slice(0,4)+'.js')]){
-  assert.ok(checkedModules.has(path.join(root,file)),`Unreachable demo module: ${file}`);
-  const source=fs.readFileSync(path.join(root,file),'utf8');
-  assert.doesNotMatch(source,/(?:https?:|['"])\/\/|\b(?:window\.open|location|WebSocket|EventSource|XMLHttpRequest)\b/);
-  for(const call of source.matchAll(/\bfetch\s*\(\s*([^,\n]+)/g))assert.match(call[1],/^['"]assets\/scenes\//);
-}
-const expectedKeys=[...'WASDCQEFR'].map(k=>'Key'+k).concat('ArrowUp','ArrowDown');
-assert.deepEqual(demoKeys.map(k=>k[0]).sort(),expectedKeys.sort());
-assert.deepEqual([...instant].sort(),['KeyC','KeyF','KeyR']);
-
-// Exercise range loading, a truncated response and whole-file-only previews.
+// Pages serves the bilingual selector. Test its navigation without starting a
+// simulator or loading any remote content from the secure page.
 {
-  const scene=fs.readFileSync(path.join(root,'assets/scenes/rf02.glb'));
-  const signal=new AbortController().signal,progress=[],starts=[];
-  const result=await readScene(async ({headers})=>{
-    const [start,end]=headers.Range.slice(6).split('-').map(Number),last=Math.min(end,scene.length-1);
-    starts.push(start);
-    const truncate=start===1048576 && starts.filter(s=>s===start).length===1;
-    return new Response(scene.subarray(start,last+(truncate?0:1)),{status:206,
-      headers:{'Content-Range':'bytes '+start+'-'+last+'/'+scene.length,'ETag':'demo'}});
-  },signal,p=>progress.push(p));
-  assert.ok(scene.equals(Buffer.from(result)));
-  assert.equal(starts.filter(start=>start===0).length,1);
-  assert.equal(starts.filter(start=>start===1048576).length,2);
-  assert.equal(progress.at(-1),100);
-  assert.ok(progress.every((p,i)=>!i || p>progress[i-1]));
-  const whole=await readScene(async()=>new Response(scene),signal,()=>{});
-  assert.ok(scene.equals(Buffer.from(whole)));
-  const aborted=new AbortController();
-  aborted.abort();
-  await assert.rejects(readScene(()=>assert.fail('canceled request'),aborted.signal,()=>{}),{name:'AbortError'});
-}
-
-async function demoModel(scene){
-  // Remove texture references only in the in-memory JSON chunk. Positions,
-  // indices, transforms and compressed data stay exactly as shipped.
-  const data=fs.readFileSync(path.join(root,'assets/scenes',scene+'.glb'));
-  const end=20+data.readUInt32LE(12),json=JSON.parse(data.subarray(20,end));
-  delete json.images;delete json.textures;
-  for(const m of json.materials)for(const part of [m,m.pbrMetallicRoughness,...Object.values(m.extensions||{})]){
-    for(const key of Object.keys(part||{}))if(/texture/i.test(key))delete part[key];
+  const order=['rollouts','demo','flow-title','leaderboard'];
+  assert.deepEqual([...homeIds].filter(id=>order.includes(id)),order);
+  const section=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section);
+  assert.doesNotMatch(homepage,/<(?:iframe|object|embed)\b/i);
+  for(const id of ['demo-game','demo-scene','demo-level','demo-stage','demo-launch','demo-poster']){
+    assert.ok(section.includes('id="'+id+'"'),'Missing demo interface: '+id);
   }
-  const text=JSON.stringify(json);assert.ok(Buffer.byteLength(text)<=end-20);
-  data.fill(32,20,end);data.write(text,20);
-  return loadModel(data.buffer.slice(data.byteOffset,data.byteOffset+data.length));
-}
+  const launchTag=section.match(/<a\b[^>]*\bid="demo-launch"[^>]*>/)?.[0];
+  const posterTag=section.match(/<img\b[^>]*\bid="demo-poster"[^>]*>/)?.[0];
+  assert.ok(launchTag&&posterTag);
+  const launch=attributes(launchTag),poster=attributes(posterTag);
+  const base='http://82.157.251.121:4219/';
+  assert.equal(launch.target??'_self','_self');
+  assert.match(launchTag,/&amp;play=/);
+  assert.equal(launch.href,base+'?lang=en&play=rf02-L1#demo');
+  assert.equal(poster.src,'assets/paper/rf02-cutaway.png');
 
-function practiceElement(){
-  return Object.assign(new EventTarget(),{
-    style:{},dataset:{},classList:{add(){},remove(){}},closest(){return null;},focus(){},setPointerCapture(){},
-    append(...children){this.lastElementChild=children.at(-1);},
-    getContext(){return {fillRect(){},strokeRect(){},fillText(){}};}
-  });
-}
-function checkPractice(id,model,createLevel,zh){
-  const group=new T.Group(),player={walk:0,stride:0,pitch:-.28},t=(en,cn)=>zh?cn:en;
-  group.add(model);
-  function box(w,h,d,color,x,y,z,parent=group){
-    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}));
-    mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+  function selector(id){
+    const body=[...section.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)]
+      .find(([,tag])=>attributes(tag).id===id)?.[2];
+    assert.ok(body,id);
+    const options=[...body.matchAll(/(<option\b[^>]*>)([^<]*)<\/option>/g)].map(([,tag,text])=>{
+      const a=attributes(tag);
+      return {value:a.value??text.trim(),textContent:text.trim(),selected:/\sselected\b/.test(tag),
+        dataset:{en:a['data-en'],zh:a['data-zh']}};
+    });
+    const select=Object.assign(new EventTarget(),{options,value:(options.find(o=>o.selected)??options[0]).value});
+    return Object.defineProperty(select,'selectedOptions',{get:()=>options.filter(o=>o.value===select.value)});
   }
-  const level=createLevel({THREE:T,model,root:group,player,t,box});
-  Object.assign(player,level.spawn);
-  const focus=()=>aim(player,level.targets());
-  assert.ok(level.canMove(player.x,player.z)&&focus()?.ready&&!level.done(),id);
-  for(const text of [level.goal,level.hint(),focus().target.label])assert.equal(/\p{Script=Han}/u.test(text),zh,id);
-  const initial=level.targets().map(item=>item.id);
-  level.interact({id:'invalid'});
-  assert.deepEqual(level.targets().map(item=>item.id),initial);
-  const host=practiceElement(),pad=practiceElement(),commands=[],controls=new Map();
-  pad.append=button=>controls.set(button.dataset.code,button);
-  const input=bindControls({host,pad,stage:practiceElement(),enabled:()=>true,wake(){},turn(){},
-    command(code){commands.push(code);if(code==='KeyF')level.interact(focus().target);}});
-  input.refresh(t);
-  assert.deepEqual([...controls.keys()].sort(),expectedKeys);
-  const pointer=(key,type)=>controls.get(key).dispatchEvent(Object.assign(new Event(type),{pointerId:1,button:0}));
-  for(const key of expectedKeys.filter(code=>code!=='KeyF')){
-    pointer(key,'pointerdown');
-    if(instant.has(key))assert.equal(commands.pop(),key);
-    else assert.ok(input.sample(performance.now()).has(key));
-    window.dispatchEvent(new Event('blur'));assert.equal(input.sample(performance.now()).size,0);
-    if(instant.has(key))continue;
-    for(const stop of ['pointercancel','lostpointercapture']){
-      pointer(key,'pointerdown');pointer(key,stop);
-      assert.equal(input.sample(performance.now()).size,0);
+  const scene=selector('demo-scene'),level=selector('demo-level');
+  assert.deepEqual(scene.options.map(o=>[o.value,o.dataset.en,o.dataset.zh]),
+    catalog.map(row=>[row.id.toLowerCase(),row.en,row.zh]));
+  assert.deepEqual(level.options.map(o=>o.value),['L1','L2','L3','L4']);
+  assert.deepEqual([scene.value,level.value],['rf02','L1']);
+  const nodes={'demo-scene':scene,'demo-level':level,'demo-poster':poster,'demo-launch':launch};
+  const document={documentElement:{lang:'en'},getElementById:id=>nodes[id]};
+  let languageChanged;
+  class MutationObserver {
+    constructor(callback){this.callback=callback;}
+    observe(target,opts){
+      assert.equal(target,document.documentElement);
+      assert.ok(opts.attributes&&(!opts.attributeFilter||opts.attributeFilter.includes('lang')));
+      languageChanged=this.callback;
     }
-    pointer(key,'pointerdown');pointer(key,'pointerup');pointer(key,'lostpointercapture');
-    const delayed=performance.now()+180;
-    assert.ok(input.sample(delayed).has(key));
-    assert.equal(input.sample(delayed+250).size,0);
   }
-  function press(key,frames){
-    const code='Key'+key;
-    host.dispatchEvent(Object.assign(new Event('keydown'),{code}));
-    for(let i=0;i<frames;i++)movePlayer(player,level,input.sample(performance.now()),1/60);
-    window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
-    input.clear();
+  const script=fs.readFileSync(path.join(root,'demo.js'),'utf8');
+  assert.doesNotMatch(script,/createElement\s*\(\s*['"`]iframe|<iframe\b|\b(?:window\.open|fetch|WebSocket|XMLHttpRequest)\s*\(/i);
+  runInNewContext(script,{document,MutationObserver,URL,URLSearchParams},{filename:'demo.js'});
+  function checkLink(lang,row,difficulty){
+    const id=row.id.toLowerCase(),label=row.id+' · '+row[lang];
+    assert.equal(scene.selectedOptions[0].textContent,label);
+    assert.equal(poster.alt,label);
+    assert.equal(poster.src,'assets/paper/'+id+'-cutaway.png');
+    assert.equal(String(launch.href),base+'?lang='+lang+'&play='+id+'-'+difficulty+'#demo');
   }
-  function act(target,frames=25){
-    assert.ok(!level.done()&&focus()?.ready,`${id}: cannot reach ${target}`);
-    assert.equal(focus().target.id,target);
-    if(zh){
-      pointer('KeyF','pointerdown');pointer('KeyF','pointerup');
-      for(let i=0;i<frames;i++)movePlayer(player,level,input.sample(performance.now()),1/60);
-    }else press('F',frames);
-    assert.equal(commands.pop(),'KeyF');
+  checkLink('en',catalog[1],'L1');
+  for(const lang of ['zh','en']){
+    const selected=catalog.find(row=>row.id.toLowerCase()===scene.value),difficulty=level.value;
+    document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+    languageChanged([{type:'attributes',target:document.documentElement,attributeName:'lang'}]);
+    checkLink(lang,selected,difficulty);
+    for(const row of catalog){
+      scene.value=row.id.toLowerCase();
+      scene.dispatchEvent(new Event('change'));
+      checkLink(lang,row,level.value);
+      for(const option of level.options){
+        level.value=option.value;
+        level.dispatchEvent(new Event('change'));
+        checkLink(lang,row,option.value);
+      }
+    }
   }
-  if(id==='rf01-L1'){
-    assert.ok(!level.canMove(1.68,-1.3));
-    act('generator',60);press('Q',75);press('W',160);act('door',180);
-    assert.ok(level.canMove(1.68,-1.3));
-  }else if(id==='rf02-L1'){
-    act('chair-0');press('W',30);act('place');
-    press('S',30);press('A',29);act('chair-1');press('W',30);act('place');
-    press('D',84);act('cart');press('E',114);press('A',32);press('W',181);act('place');
-  }else{
-    press('A',60);act('A2-54');assert.deepEqual(level.targets().map(item=>item.id),initial);
-    press('D',60);act('A4-72');press('E',114);act('counter');
-    press('Q',114);press('A',91);act('A1-36');press('D',48);press('Q',114);act('counter');
-  }
-  assert.ok(level.done()&&level.targets().length===0,id);
-  releaseModel(group);
+  console.log('Simulation links verified for 12 scenes, four levels and two languages.');
 }
-
-globalThis.self=globalThis;
-globalThis.document=Object.assign(practiceElement(),{createElement:practiceElement});
-globalThis.window=practiceElement();
-try{
-  for(const id of demoIds){
-    const scene=id.slice(0,4),{createLevel}=await demoScenes[id].load();
-    localResource('assets/paper/'+scene+'-cutaway.png',path.join(root,'index.html'));
-    for(const zh of [false,true])checkPractice(id,await demoModel(scene),createLevel,zh);
-  }
-}finally{
-  delete globalThis.window;delete globalThis.document;delete globalThis.self;
-}
-console.log('Inline practice passed in English and Chinese for all three L1 scenes.');
 
 // Public motion media are finished renders only. Keep private replay inputs and
 // detailed capture provenance outside this directory and outside the Git tree.

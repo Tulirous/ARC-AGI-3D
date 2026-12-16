@@ -69,7 +69,7 @@ Preview delivery may use quantized geometry, embedded WebP textures and meshopt 
 
 The site uses Inter (body), Inter Tight (headings) and JetBrains Mono (chart labels and code), matching the typography families used by [SuperMimic](https://supermimic.github.io/). These unmodified Latin-subset WOFF2 files are served locally; Chinese glyphs use system fonts. `fonts/font-manifest.json` records the official Google Fonts URLs, byte counts and SHA-256 values. Each family retains its own complete SIL Open Font License in `fonts/OFL-*.txt`. ARC text, research data and scene assets are independent of the reference site.
 
-The homepage runs three local, unscored Semantic practice levels. The initial RF01, RF02 and RF12 images are paper cutaways. After Start, the browser loads the selected public GLB and adds local interaction logic, localized signs, and a procedural figure for the follow camera. Movement uses simplified floor footprints, and object handling uses scripted animations. The preview has no connection to the MuJoCo scoring service. Switching languages or scenes starts a fresh level. The public scene files remain unchanged.
+The homepage selector uses the twelve paper cutaways for RF01 through RF12. Start playing opens the original G1/F MuJoCo player on the project’s HTTP server in the current tab. The link carries the language, scene and difficulty. Play sessions are unscored. GitHub Pages hosts the selection interface and preview images. The live simulation runs on the project server.
 
 ## Multi-robot hero video
 

@@ -16,8 +16,10 @@ const zh = {
   "results.overall": "总计 · 120",
 
   'nav.scenes':'场景','nav.demo':'试玩',
-  'demo.title':'亲手试一试。','demo.intro':'直接在这里体验语义控制版的三个关卡。网页轻量版简化了物体交互，不接入正式仿真，不计入评测成绩。',
-  'demo.choose':'选择场景','demo.stop':'退出','demo.help':'按键盘或点击画面下方的按钮，长按可连续移动和转向。切换场景或语言将重新开始本关。',
+  'demo.title':'亲手试一试。','demo.intro':'操控 G1，体验原版 MuJoCo 仿真。可选 12 个场景、4 档难度，试玩不计入评测成绩。',
+  'demo.choose':'选择场景','demo.level':'难度','demo.launch':'开始试玩',
+  'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
+  'demo.help':'点击后将在当前标签页打开 HTTP 仿真站。可使用键盘或画面下方的按钮操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'SDK','nav.results':'结果','nav.docs':'文档',
   'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从具体指令到抽象目标，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
@@ -140,8 +142,7 @@ function renderBoard(){document.querySelector('.official-results').hidden=!Objec
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';setLanguage();});
 for(const button of document.querySelectorAll('[data-track]'))button.addEventListener('click',()=>{track=button.dataset.track;for(const b of document.querySelectorAll('[data-track]'))b.setAttribute('aria-selected',b===button?'true':'false');renderBoard();});
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
-// The result charts above the demo grow as their data arrive. Only correct an
-// initial deep link while the visitor has not started navigating independently.
+// Settle the initial demo anchor after fonts load unless the visitor has moved on.
 let alignDemo=document.URL.endsWith('#demo');
 if(alignDemo){
   for(const event of ['wheel','pointerdown','touchstart','keydown']){
@@ -174,5 +175,9 @@ try{
   appendixCharts.update(paperResults,await response.json());
 }catch{appendixCharts.update(paperResults,null);}
 if(alignDemo)document.fonts.ready.then(()=>{
-  if(alignDemo && document.URL.endsWith('#demo'))document.getElementById('demo').scrollIntoView({behavior:'instant'});
+  if(alignDemo && document.URL.endsWith('#demo')){
+    const player=document.getElementById('demo-game');
+    const target=player.dataset.mode==='idle'?document.getElementById('demo'):player;
+    target.scrollIntoView({behavior:'instant'});
+  }
 });
