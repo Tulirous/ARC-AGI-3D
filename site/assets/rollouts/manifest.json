@@ -3,10 +3,10 @@
   "fps": 25,
   "simSpeed": 5,
   "preview": {
-    "frames": 1375,
+    "frames": 1500,
     "movie": {
-      "bytes": 3060777,
-      "sha256": "2f14ac98f5a95aec960e9c6f583e5bcf8c942775574ae1a210f0440114fc2fe6"
+      "bytes": 3069474,
+      "sha256": "0d27f142497dad110ec2b95b424b813df739e6cf5af4fcaeb3b5b8fd5bf1caef"
     },
     "poster": {
       "bytes": 117421,
@@ -126,6 +126,64 @@
           "poster": {
             "bytes": 158654,
             "sha256": "fe2a7a79c3f9128c4c754d92af7da535ca855df4486776299020bf4e3ad5be62"
+          }
+        }
+      }
+    },
+    "RF03": {
+      "zh": "家庭洗衣",
+      "en": "Home laundry",
+      "tasks": {
+        "L1": {
+          "zh": "将干毛巾放入柜格",
+          "en": "Put a dry towel in the cabinet",
+          "frames": 683,
+          "movie": {
+            "bytes": 3070566,
+            "sha256": "7139fcfa51716a2f911640bb02876ff6c2ea7547194d8516045544b946fd7dc7"
+          },
+          "poster": {
+            "bytes": 52671,
+            "sha256": "f85506c6ce31a015e14d96f80a8fb15f30413b6bb41ae547c01be980eaf422d1"
+          }
+        },
+        "L2": {
+          "zh": "洗净并晾好毛巾",
+          "en": "Wash and hang a towel",
+          "frames": 1324,
+          "movie": {
+            "bytes": 3048116,
+            "sha256": "9e377fed23873449e6b1e700033c164998b08b6eb9fcad835a7e1602ddbddf0a"
+          },
+          "poster": {
+            "bytes": 94192,
+            "sha256": "76bc3abf54b262976921034039b4048871e5c91817791ac3e1b04540df6472df"
+          }
+        },
+        "L3": {
+          "zh": "收好干衣，洗净并晾好毛巾",
+          "en": "Put away dry clothes, then wash and hang a towel",
+          "frames": 2526,
+          "movie": {
+            "bytes": 3060906,
+            "sha256": "5fff0430482def46d668d68fe9adbe793135f2f2a71b7655ad5987b2578f6777"
+          },
+          "poster": {
+            "bytes": 62806,
+            "sha256": "c9453c2b153c1e28a4456d0099ebe871433d5cc215169995ff1a3a2cfd3d1685"
+          }
+        },
+        "L4": {
+          "zh": "恢复供电，洗净并晾好毛巾",
+          "en": "Restore power, then wash and hang a towel",
+          "frames": 1830,
+          "movie": {
+            "bytes": 3056758,
+            "sha256": "50f5bd837171aede0a401748a3b99b9f96c46b28c3e0a6b24b047aeee487ccc1"
+          },
+          "poster": {
+            "bytes": 49207,
+            "sha256": "bd960dc8eb2cd3b56168639d9ac55f923dfde3bade64bd8245b8455cbe4ecba0"
           }
         }
       }

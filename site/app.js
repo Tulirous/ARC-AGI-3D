@@ -48,8 +48,8 @@ const zh = {
   'actions.native.title':'原生控制版','actions.native.focus':'自主决策、运动控制、物理接触与精细操作',
   'actions.native.description':'智能体移动底盘，伸出机械臂，闭合夹爪，再把书送上书架并松开。接触位置和摩擦力会影响抓取是否稳固。',
   'actions.native.try':'观看原生控制版还书回放',
-  'rollouts.title':'任务回放。','rollouts.intro':'先看 55 秒合辑，或从 11 个场景中选择一条完整回放。44 条影片都记录了机器人从初始位置到完成任务的过程。',
-  'rollouts.preview':'11 个场景合辑','rollouts.choose':'按场景选择完整回放','rollouts.speed':'仿真速度','rollouts.play':'播放视频',
+  'rollouts.title':'任务回放。','rollouts.intro':'先看 60 秒合辑，或浏览 12 个场景的 48 条完整回放。每条都记录了机器人从初始位置到完成所示任务的全过程。',
+  'rollouts.preview':'12 个场景合辑','rollouts.choose':'按场景选择完整回放','rollouts.speed':'仿真速度','rollouts.play':'播放视频',
   'rollouts.error':'播放失败，可尝试直接打开 MP4 或选择其他回放。',
 
   'eval.title':'试用 SDK 预览版。','eval.intro':'现在可以在本地查看两条赛道的协议、生成运行计划。公开运行包与正式提交入口尚未开放。',

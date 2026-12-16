@@ -431,8 +431,7 @@ exactKeys(rollouts,['schema','fps','simSpeed','preview','scenes'],'Native rollou
 assert.equal(rollouts.schema,'arc-rollouts-v1');
 assert.equal(rollouts.fps,25);
 assert.equal(rollouts.simSpeed,5);
-const scenesWithRuns=catalog.filter(scene=>scene.id!=='RF03');
-exactKeys(rollouts.scenes,scenesWithRuns.map(s=>s.id),'Scenes with Native rollouts');
+exactKeys(rollouts.scenes,catalog.map(s=>s.id),'Scenes with Native rollouts');
 const distinctMovies=new Set();
 function checkRollout(id,clip) {
   assert.ok(Number.isSafeInteger(clip.frames)&&clip.frames>0);
@@ -455,11 +454,11 @@ function checkRollout(id,clip) {
   }
 }
 exactKeys(rollouts.preview,['movie','poster','frames'],'Rollout preview');
-assert.equal(rollouts.preview.frames,55*rollouts.fps);
-assert.equal(durationLabel(rollouts.preview.frames,rollouts.fps),'00:55');
+assert.equal(rollouts.preview.frames,5*catalog.length*rollouts.fps);
+assert.equal(durationLabel(rollouts.preview.frames,rollouts.fps),'01:00');
 assert.equal(durationLabel(1499,25),'01:00');
 checkRollout('preview',rollouts.preview);
-for(const {id,en,zh} of scenesWithRuns){
+for(const {id,en,zh} of catalog){
   const scene=rollouts.scenes[id];
   exactKeys(scene,['en','zh','tasks'],id);
   assert.equal(scene.en,en);assert.equal(scene.zh,zh);
@@ -472,7 +471,7 @@ for(const {id,en,zh} of scenesWithRuns){
     checkRollout(key,clip);
   }
 }
-for(const invalid of [null,'RF03-L1','RF02-L5','RF02','RF99-L1','../RF02-L1','constructor']){
+for(const invalid of [null,'RF03-L0','RF02-L5','RF02','RF99-L1','../RF02-L1','constructor']){
   assert.deepEqual(resolveRollout(rollouts.scenes,invalid),{scene:'RF02',level:null});
 }
 assert.deepEqual(fs.readdirSync(rolloutDir).sort(),[...expectedRollouts].sort());
@@ -605,7 +604,7 @@ for(const scene of catalog){
 }
 for(const [track,entries]of Object.entries(release.leaderboards)){assert.ok(['g1','mini2'].includes(track));for(const item of entries){assert.equal(item.verified,true);assert.ok(item.model&&item.protocol&&item.report);assert.equal(typeof item.score,'number');assert.ok(Number.isFinite(item.score));}}
 if(process.argv.includes('--release')){assert.equal(release.status,'published','Full release acceptance must precede public deployment');for(const field of ['repository','runtime','paper','submission','citation'])assert.ok(release[field],`Missing confirmed ${field}`);for(const track of ['g1','mini2']){assert.equal(release.tracks[track].status,'published');assert.ok(release.tracks[track].version);}}
-console.log(`Site checks passed: ${catalog.length*4} task configurations, 440 RF03 replay samples, two control levels, ${distinctMovies.size-1} Native rollouts and a 55-second preview, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
+console.log(`Site checks passed: ${catalog.length*4} task configurations, 440 RF03 replay samples, two control levels, ${distinctMovies.size-1} Native rollouts and a ${rollouts.preview.frames/rollouts.fps}-second preview, two tracks, 12 visual scene previews, ${motion.clips.length} motion clips and a 3×4 composite with verified media hashes, valid local resources${process.argv.includes('--release')?', published metadata':''}.`);
 
 // Cross-check the revised study with the public G1/F tables. Coverage uses
 // eligible text pairs only. Terminal goals and completion use every pair.
