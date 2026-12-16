@@ -247,7 +247,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     ...attributes(tag),getAttribute(k){return this[k];}
   }));
   assert.equal(stills.length,5);
-  const launch=attributes(launchTag),poster={
+  const launch=Object.assign(new EventTarget(),attributes(launchTag)),poster={
     querySelectorAll(sel){assert.equal(sel,'img');return stills;},
     setAttribute(k,v){this[k]=v;}
   };
@@ -369,6 +369,11 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
       }
     }
   }
+  // Cached form state may have changed without a change event on back/forward.
+  scene.value='rf03';
+  level.value='L3';
+  launch.dispatchEvent(new Event('click'));
+  assert.equal(launch.href,base+'?lang=en&collection=ordinary&play=rf03-L3#demo');
   assert.equal(verified.size,192);
   console.log('192 simulation links verified for 12 scenes, four levels, two instruction sets and two languages.');
 }
