@@ -115,26 +115,82 @@ function batchCopies(root) {
   }
 }
 
-// An instanced fence surrounds the entire park. Its aggregate bounds are
-// always in view. Test individual bounds against the actual render camera
-// (including any HDR guard) and upload only when membership changes.
+// Wide merged meshes such as the RF10 perimeter already have good index
+// locality. Bound consecutive blocks once. Trimming just the two ends
+// preserves every visible triangle and still submits a single draw.
+const blockIndices = 3 * 10000;
+function blockBounds(mesh) {
+  const {attributes:{position},index} = mesh.geometry;
+  const {array,normalized} = position;
+  const stride = position.data?.stride ?? position.itemSize, offset = position.offset ?? 0;
+  const coord = normalized ? v => T.MathUtils.denormalize(v,array) : v => v;
+  const blocks = [];
+  for (let start=0;start<index.count;start+=blockIndices) {
+    const end = Math.min(start+blockIndices,index.count);
+    let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
+    for (let i=start;i<end;i++) {
+      const j = offset + index.array[i]*stride;
+      minX = Math.min(minX,array[j]);   maxX = Math.max(maxX,array[j]);
+      minY = Math.min(minY,array[j+1]); maxY = Math.max(maxY,array[j+1]);
+      minZ = Math.min(minZ,array[j+2]); maxZ = Math.max(maxZ,array[j+2]);
+    }
+    const box = new T.Box3();
+    box.min.set(coord(minX),coord(minY),coord(minZ));
+    box.max.set(coord(maxX),coord(maxY),coord(maxZ));
+    blocks.push(box.applyMatrix4(mesh.matrixWorld));
+  }
+  return blocks;
+}
+
+// The aggregate sphere of a row of copies or a long shelf can surround
+// the camera. Check tighter bounds against the actual view (including any
+// HDR guard). Keep all shadow casters for the initial light pass.
 export function cullCopies(scene, model) {
-  const batches = [];
+  const batches = [], solids = [];
   const matrix = new T.Matrix4(), frustum = new T.Frustum();
+  const uses = new Map();
+  model.traverse(node => {
+    if (node.isMesh) uses.set(node.geometry,(uses.get(node.geometry) || 0)+1);
+  });
   for (const mesh of model.children) {
-    if (!mesh.isInstancedMesh || mesh.count < 8 || mesh.count > 32) continue;
+    if (!mesh.isMesh || !mesh.visible || mesh.children.length || !mesh.frustumCulled) continue;
+    const heavy = mesh.geometry.index?.count >= 12000;
+    if (!mesh.isInstancedMesh) {
+      if (!heavy) continue;
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+      const g = mesh.geometry;
+      const split = g.index.count >= 600000 && !g.groups.length && uses.get(g) === 1 &&
+        g.drawRange.start === 0 && g.drawRange.count === Infinity &&
+        Math.max(box.max.x-box.min.x,box.max.z-box.min.z) > 8;
+      solids.push({mesh,box,blocks:split ? blockBounds(mesh) : null});
+      continue;
+    }
+    if (mesh.count > 32 || (!heavy && mesh.count < 8)) continue;
     mesh.computeBoundingSphere();
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
     const boxes = Array.from({length:mesh.count},(_,i) => {
       mesh.getMatrixAt(i,matrix);
       return mesh.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(mesh.matrixWorld));
     });
-    batches.push({mesh,boxes,matrices:mesh.instanceMatrix.array.slice(),mask:null});
+    batches.push({mesh,boxes,matrices:mesh.instanceMatrix.array.slice(),mask:(2**mesh.count-1)|0});
   }
-  if (!batches.length) return;
+  if (!batches.length && !solids.length) return;
   scene.onBeforeRender = (renderer,scene,camera) => {
     const shadows = renderer.shadowMap.needsUpdate;
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    for (const {mesh,box,blocks} of solids) {
+      mesh.visible = shadows || frustum.intersectsBox(box);
+      if (!blocks || !mesh.visible) continue;
+      let start = 0, end = blocks.length;
+      if (!shadows) {
+        while (start < end && !frustum.intersectsBox(blocks[start])) start++;
+        while (start < end && !frustum.intersectsBox(blocks[end-1])) end--;
+      }
+      const count = mesh.geometry.index.count;
+      const first = Math.min(count,start*blockIndices);
+      mesh.geometry.setDrawRange(first,Math.min(count,end*blockIndices)-first);
+    }
     for (const batch of batches) {
       const {mesh,boxes,matrices} = batch;
       let mask = 0;

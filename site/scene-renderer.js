@@ -4,7 +4,7 @@ import {THREE as T} from './vendor/scene-three.js';
 import {cullCopies, decodeModel, releaseModel, uploadMaps} from './scene-assets.js';
 import {ceiling, createEnvironment, daylight, prepareSurfaces, skyDome} from './scene-lighting.js';
 import {drawingSize, MotionBudget} from './scene-budget.js';
-import {motionGeometry} from './scene-motion.js';
+import {freeAfterUpload, motionGeometry, trackDrag} from './scene-motion.js';
 import {createFilm} from './scene-film.js';
 
 // Positions are in the cutaways' local coordinates, not robot camera poses.
@@ -37,7 +37,7 @@ export function createRenderer(stage, profile, onLost) {
   const camera = new T.PerspectiveCamera(40,1,.02,200);
   const target = new T.Vector3(), delta = new T.Vector3(), spherical = new T.Spherical();
   const sphere = new T.Sphere();
-  let scene, model, bounds, span, atlas, sun, environment, id, view, drag, lod, film, sky;
+  let scene, model, bounds, span, atlas, sun, environment, id, view, lod, film, sky;
   let width = 0, height = 0, visible = true, ready = false, eyeLevel = false;
   let frame = 0, settle, moving = false, turning = false, simplify = false;
   const motion = new MotionBudget();
@@ -50,6 +50,7 @@ export function createRenderer(stage, profile, onLost) {
       frame = requestAnimationFrame(paint);
       return;
     }
+    drag.flush();
     const [w,h] = drawingSize(width,height,devicePixelRatio,profile);
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w,h,false);
     // Keep the depth range tight enough to resolve millimetre-scale markings
@@ -73,14 +74,14 @@ export function createRenderer(stage, profile, onLost) {
     }
     if (film) film.render(renderer,scene,camera,moving,fixedEye);
     else renderer.render(scene,camera);
-    canvas.style.visibility = 'visible';
+    if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible';
   }
 
   function scheduleStill() {
     clearTimeout(settle);
     // A pause with the button held is still part of the same gesture.
     // Leave the last frame on screen without rendering until input resumes.
-    if (moving && !drag) settle = setTimeout(() => draw(), 100);
+    if (moving && !drag.active) settle = setTimeout(() => draw(), 100);
   }
 
   function draw(interacting = false, turn = false) {
@@ -90,14 +91,14 @@ export function createRenderer(stage, profile, onLost) {
     if (!interacting) motion.next = 0;
     moving = interacting;
     turning = turn;
-    scheduleStill();
+    if (!drag.active) scheduleStill();
     if (!frame) frame = requestAnimationFrame(paint);
   }
 
   function stop() {
     cancelAnimationFrame(frame); frame = 0;
     clearTimeout(settle);
-    drag = null;
+    drag.cancel();
     lod?.stop();
     motion.next = 0;
     moving = false;
@@ -105,6 +106,7 @@ export function createRenderer(stage, profile, onLost) {
 
   function preset(next) {
     if (!model) return;
+    drag.cancel();
     view = next;
     const close = closeups[id];
     eyeLevel = view === 'close' && !!close;
@@ -128,39 +130,40 @@ export function createRenderer(stage, profile, onLost) {
       }
       camera.position.copy(target).addScaledVector(direction, distance*1.04);
     }
-    camera.updateProjectionMatrix();
     draw();
   }
 
   function resize() {
-    width = stage.clientWidth; height = stage.clientHeight;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (width === w && height === h) return;
+    width = w; height = h;
     if (!width || !height) return;
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
     if (ready && view) preset(view);
     else draw();
   }
 
   function zoom(factor) {
     if (!ready) return;
-    view = null;
+    drag.flush();
     if (eyeLevel) {
-      camera.fov = T.MathUtils.clamp(camera.fov*factor,23,86);
-      camera.updateProjectionMatrix();
-      draw(true);
-      return;
+      const fov = T.MathUtils.clamp(camera.fov*factor,23,86);
+      if (fov === camera.fov) return;
+      camera.fov = fov;
+    } else {
+      delta.subVectors(camera.position,target);
+      const length = delta.length();
+      const next = T.MathUtils.clamp(length*factor,span*.025,span*6);
+      if (Math.abs(length-next) < 1e-10) return;
+      camera.position.copy(target).add(delta.setLength(next));
     }
-    delta.subVectors(camera.position,target);
-    delta.setLength(T.MathUtils.clamp(delta.length()*factor,span*.025,span*6));
-    camera.position.copy(target).add(delta);
+    view = null;
     draw(true);
   }
   function pan(x,y) {
     const scale = camera.position.distanceTo(target) * 2 * Math.tan(camera.fov * Math.PI / 360) / height;
     delta.set(x*scale,y*scale,0).applyQuaternion(camera.quaternion);
     target.add(delta); camera.position.add(delta);
-    view = null;
-    draw(true);
   }
   function rotate(x,y) {
     // At eye level rotate in place. Orbiting a long way around an indoor
@@ -170,42 +173,31 @@ export function createRenderer(stage, profile, onLost) {
       spherical.theta -= x * camera.fov * Math.PI / (180*height);
       spherical.phi = T.MathUtils.clamp(spherical.phi - y * camera.fov * Math.PI / (180*height),.12,Math.PI-.12);
       target.copy(camera.position).add(delta.setFromSpherical(spherical));
-      view = null;
-      draw(true,true);
       return;
     }
     spherical.setFromVector3(delta.subVectors(camera.position,target));
     spherical.theta -= x * 4 / height;
     spherical.phi = T.MathUtils.clamp(spherical.phi - y * 4 / height,.001,Math.PI*.495);
     camera.position.copy(target).add(delta.setFromSpherical(spherical));
-    view = null;
-    draw(true);
   }
 
   // Only track intentional drags inside this canvas. No pointer capture,
   // pointer lock, global mouse events, context-menu or wheel interception.
-  function finishDrag(event) {
-    if (!drag || (event.pointerId != null && event.pointerId !== drag.id)) return;
-    drag = null;
-    scheduleStill();
+  function requestMove(translate) {
+    view = null;
+    draw(true,eyeLevel && !translate);
   }
-  canvas.addEventListener('pointerdown', event => {
-    if (ready && event.isPrimary && event.button === 0) {
-      drag = {id:event.pointerId, x:event.clientX, y:event.clientY};
-      scheduleStill();
-    }
+  const drag = trackDrag(canvas,{
+    ready:() => ready && visible,
+    request:requestMove,
+    apply:(dx,dy,translate) => translate ? pan(-dx,dy) : rotate(dx,dy),
+    changed:scheduleStill
   });
-  canvas.addEventListener('pointermove', event => {
-    if (!drag || drag.id !== event.pointerId) return;
-    if (!(event.buttons & 1)) { finishDrag(event); return; }
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!dx && !dy) return;
-    drag.x = event.clientX; drag.y = event.clientY;
-    if (event.shiftKey) pan(-dx,dy);
-    else rotate(dx,dy);
-  });
-  for (const type of ['pointerup','pointerleave','pointercancel','blur']) {
-    canvas.addEventListener(type, finishDrag);
+  function step(x,y,turn) {
+    drag.flush();
+    if (turn) rotate(6*x,6*y);
+    else pan(22*x,-22*y);
+    requestMove(!turn);
   }
   canvas.addEventListener('keydown', event => {
     if (!ready || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -213,10 +205,10 @@ export function createRenderer(stage, profile, onLost) {
       case '+': case '=': zoom(.82); break;
       case '-': zoom(1.22); break;
       case 'Home': preset('overview'); break;
-      case 'ArrowLeft': event.shiftKey ? rotate(-6,0) : pan(-22,0); break;
-      case 'ArrowRight': event.shiftKey ? rotate(6,0) : pan(22,0); break;
-      case 'ArrowDown': event.shiftKey ? rotate(0,6) : pan(0,-22); break;
-      case 'ArrowUp': event.shiftKey ? rotate(0,-6) : pan(0,22); break;
+      case 'ArrowLeft': step(-1,0,event.shiftKey); break;
+      case 'ArrowRight': step(1,0,event.shiftKey); break;
+      case 'ArrowDown': step(0,1,event.shiftKey); break;
+      case 'ArrowUp': step(0,-1,event.shiftKey); break;
       default: return;
     }
     event.preventDefault();
@@ -234,8 +226,7 @@ export function createRenderer(stage, profile, onLost) {
     // paints. Release the outgoing model and all its GPU resources now.
     lod?.dispose();
     lod = null;
-    film?.dispose();
-    film = null;
+    film?.reset(false);
     releaseModel(model);
     atlas?.dispose();
     atlas?.image?.close?.();
@@ -273,7 +264,7 @@ export function createRenderer(stage, profile, onLost) {
     sun = daylight(scene,bounds,outside,profile.shadow,atlas && id);
     renderer.toneMappingExposure = outside ? 1.04 : id === 'RF02' ? .76 : .91;
     renderer.shadowMap.needsUpdate = true;
-    prepareSurfaces(model,id,bounds,atlas,Math.min(renderer.capabilities.getMaxAnisotropy(),4),cameraMoving);
+    prepareSurfaces(model,id,bounds,atlas,Math.min(renderer.capabilities.getMaxAnisotropy(),4),cameraMoving,environment.roughMap);
     lod = motionGeometry(model);
     if (!outside || id === 'RF12') model.add(ceiling(id,bounds));
     if (outside) { sky = skyDome(scene.background); model.add(sky); }
@@ -282,6 +273,7 @@ export function createRenderer(stage, profile, onLost) {
     // World transforms in the approved exports never change.
     model.updateMatrixWorld(true);
     cullCopies(scene,model);
+    freeAfterUpload(model,lod);
     model.traverse(node => { node.matrixAutoUpdate = node.matrixWorldAutoUpdate = false; });
     const parallel = renderer.extensions.has('KHR_parallel_shader_compile');
     if (parallel) {
@@ -305,6 +297,7 @@ export function createRenderer(stage, profile, onLost) {
   }
 
   function setVisible(value) {
+    if (value === visible) return;
     visible = value;
     if (visible) draw();
     else stop();
@@ -312,7 +305,9 @@ export function createRenderer(stage, profile, onLost) {
 
   function updateFilm() {
     if (profile.film && renderer.extensions.has('EXT_color_buffer_float')) {
-      film ||= createFilm(!sky || id === 'RF12');
+      const interior = !sky || id === 'RF12';
+      if (film) film.reset(interior);
+      else film = createFilm(interior);
     } else {
       film?.dispose();
       film = null;
@@ -337,6 +332,8 @@ export function createRenderer(stage, profile, onLost) {
     observer.disconnect();
     canvas.removeEventListener('webglcontextlost', onLost);
     clear();
+    film?.dispose();
+    film = null;
     environment?.dispose();
     renderer.dispose();
     // Loss can itself trigger disposal. Avoid requesting the extension

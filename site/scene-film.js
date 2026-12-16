@@ -20,48 +20,6 @@ vec3 radiance(vec2 uv) { return textureLod(hdr,sourceUV(uv),0.).rgb; }
 float luma(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
 `;
 
-// Static geometry means camera reprojection is sufficient. No motion-vector
-// texture or continuous accumulation at rest. Store bounded HDR in RGB8 and
-// log view depth in A8, reject hidden surfaces and limit history to the
-// current 5-tap neighbourhood to avoid trails along newly exposed edges.
-const resolve = inputs + `
-uniform mat4 previousFromCurrent;
-uniform sampler2D history;
-uniform bool valid;
-
-vec3 encode(vec3 v) { return v / (vec3(1.)+v); }
-float logDepth(float d) { return log2(1.+max(0.,d)) / 10.; }
-void main() {
-  vec2 dx = vec2(1./sourceSize.x,0.);
-  vec2 dy = vec2(0.,1./sourceSize.y);
-  vec3 c = encode(radiance(screen));
-  vec3 l = encode(radiance(screen-dx)), r = encode(radiance(screen+dx));
-  vec3 t = encode(radiance(screen+dy)), b = encode(radiance(screen-dy));
-  vec3 lo = min(c,min(min(l,r),min(t,b)));
-  vec3 hi = max(c,max(max(l,r),max(t,b)));
-  float edge = smoothstep(.025,.19,luma(hi-lo));
-  // Keep fine texture contrast. Only smooth strong edges, then reduce
-  // history as their screen-space travel increases to avoid smearing.
-  c = clamp(mix(c,(l+r+t+b)*.25,mix(-.08,.15,edge)),lo,hi);
-  float z = textureLod(depth,sourceUV(screen),0.).r;
-  float d = clipPlanes.x * clipPlanes.y / mix(clipPlanes.y,clipPlanes.x,z);
-  if (valid && z < 1.) {
-    vec4 old = previousFromCurrent * vec4(screen*2.-1.,z*2.-1.,1.);
-    vec2 uv = .5 + .5 * old.xy/max(old.w,.0001);
-    if (min(uv.x,uv.y)>0. && max(uv.x,uv.y)<1.) {
-      vec4 last = textureLod(history,uv,0.);
-      // Input NDC has w=1. Recover the old camera's metric depth.
-      float depthMatch = 1. - smoothstep(.003,.012,abs(last.a-logDepth(old.w*d)));
-      vec2 travel = (uv-screen)*sourceSize;
-      float speed = smoothstep(.25,9.,dot(travel,travel));
-      float weight = mix(.28,.70,edge) * mix(1.,.50,speed) * depthMatch;
-      c = mix(c,clamp(last.rgb,lo,hi),weight);
-    }
-  }
-  gl_FragColor = vec4(c,logDepth(d));
-}
-`;
-
 const output = `
   vec2 point = screen-.5;
   color *= 1.04 - .46 * dot(point,point);
@@ -71,36 +29,103 @@ const output = `
 }
 `;
 
-// Keep the moving display program small. A runtime branch in a single large
-// shader can still reserve registers for all the still-only lighting code.
-const display = `
-varying vec2 screen;
-uniform sampler2D resolved;
+// Opposing depth slopes cancel on a flat surface and add up in a crease.
+// Keep contact shading during motion without running the full still kernel.
+const contact = `
+uniform bool interior;
+float contactShade(ivec2 center, float z, ivec2 first, ivec2 last) {
+  const int radius = 9;
+  // Keep the offsets symmetric even at the viewport edge. An asymmetric
+  // pair would darken one edge of a perfectly flat, tilted surface.
+  ivec2 span = min(ivec2(radius),min(center-first,last-center));
+  ivec2 lo = center-span, hi = center+span;
+  vec4 taps = vec4(texelFetch(depth,ivec2(lo.x,center.y),0).r,
+                   texelFetch(depth,ivec2(hi.x,center.y),0).r,
+                   texelFetch(depth,ivec2(center.x,lo.y),0).r,
+                   texelFetch(depth,ivec2(center.x,hi.y),0).r);
+  float inv = 1./mix(clipPlanes.y,clipPlanes.x,z);
+  float distance = clipPlanes.x*clipPlanes.y*inv;
+  vec4 delta = (z-taps)*((clipPlanes.y-clipPlanes.x)*inv);
+  vec4 slope = delta*(sourceSize.y/(2.*float(radius)*rayScale.y));
+  vec4 facing = slope*inversesqrt(1.+slope*slope);
+  vec2 gap = max(abs(delta.xz),abs(delta.yw))*distance;
+  vec2 crease = max(vec2(0.),facing.xz+facing.yw-.035);
+  vec2 confidence = 1.-smoothstep(vec2(.04),vec2(.20),gap);
+  return 1.-min(.50,.30*dot(crease,confidence));
+}
+`;
+
+// Reproject only the previous *unfiltered* HDR image. Never feed a blended
+// edge back into the next frame. Both images have their own full-size depth,
+// so a newly visible surface can reject unrelated colour before sampling it.
+const resolve = inputs + contact + `
+uniform mat4 previousFromCurrent;
+uniform sampler2D history, historyDepth;
+uniform vec2 previousClip, historyRegion;
+uniform bool valid;
+
+float viewDepth(float z, vec2 planes) {
+  return planes.x * planes.y / mix(planes.y,planes.x,z);
+}
 void main() {
-  vec3 encoded = textureLod(resolved,screen,0.).rgb;
-  vec3 color = encoded / max(vec3(.002),1.-encoded);
+  ivec2 pad = (textureSize(hdr,0)-ivec2(sourceSize))/2;
+  ivec2 p = ivec2(gl_FragCoord.xy)+pad;
+  ivec2 a = max(p-1,pad), b = min(p+1,pad+ivec2(sourceSize)-1);
+  vec3 c = texelFetch(hdr,p,0).rgb;
+  vec3 l = texelFetch(hdr,ivec2(a.x,p.y),0).rgb;
+  vec3 r = texelFetch(hdr,ivec2(b.x,p.y),0).rgb;
+  vec3 t = texelFetch(hdr,ivec2(p.x,b.y),0).rgb;
+  vec3 d = texelFetch(hdr,ivec2(p.x,a.y),0).rgb;
+  float contrast = max(abs(luma(r-l)),abs(luma(t-d)));
+  float edge = smoothstep(.06,.35,contrast);
+  vec3 color = mix(c,(l+r+t+d)*.25,mix(-.10,.21,edge));
+  float z = texelFetch(depth,p,0).r;
+  if (valid && z < 1.) {
+    vec4 old = previousFromCurrent * vec4(screen*2.-1.,z*2.-1.,1.);
+    vec2 uv = .5 + .5*old.xy/max(old.w,.0001);
+    vec2 border = min(uv,1.-uv)*sourceSize;
+    if (old.w > 0. && min(border.x,border.y) >= .5) {
+      vec2 prior = .5 + (uv-.5)*historyRegion;
+      float expected = old.w*viewDepth(z,clipPlanes);
+      float last = viewDepth(textureLod(historyDepth,prior,0.).r,previousClip);
+      float match = 1.-smoothstep(.001,.008,abs(last-expected)/max(.1,expected));
+      vec3 lo = min(c,min(min(l,r),min(t,d)));
+      vec3 hi = max(c,max(max(l,r),max(t,d)));
+      vec3 sampleRGB = clamp(textureLod(history,prior,0.).rgb,lo,hi);
+      vec2 travel = (uv-screen)*sourceSize;
+      float speed = smoothstep(.25,6.25,dot(travel,travel));
+      float weight = mix(.13,.40,edge) * mix(1.,.32,speed) * match;
+      color += clamp(sampleRGB-color,-.25*(hi-lo),.25*(hi-lo))*weight;
+    }
+  }
+  if (interior) color *= contactShade(p,z,pad,pad+ivec2(sourceSize)-1);
 ` + output;
 
-// With a fixed optical centre, every pixel follows the same ray through
-// the scene regardless of depth. Sample the original HDR capture directly,
-// never the last displayed frame. This avoids cumulative interpolation.
-const turn = `
-varying vec2 screen;
+// Reconstruct a rotated view directly from the guarded, full-detail HDR
+// capture. Collapse the middle pair of cubic taps into a bilinear lookup
+// per axis. Five colour samples suffice, plus the depth taps for contacts.
+const turn = inputs + contact + `
 uniform mat4 previousFromCurrent;
-uniform sampler2D hdr;
 void main() {
   vec4 ray = previousFromCurrent * vec4(screen*2.-1.,0.,1.);
-  vec2 uv = .5 + .5*ray.xy/ray.w;
   vec2 size = vec2(textureSize(hdr,0));
-  vec2 dx = vec2(1./size.x,0.), dy = vec2(0.,1./size.y);
-  vec3 color = textureLod(hdr,uv,0.).rgb;
-  vec3 average = .25*(textureLod(hdr,uv-dx,0.).rgb + textureLod(hdr,uv+dx,0.).rgb
-                   + textureLod(hdr,uv-dy,0.).rgb + textureLod(hdr,uv+dy,0.).rgb);
-  // Limit sharpening to fractional samples, where bilinear filtering
-  // softens labels. Bound the correction to avoid halos around bright lamps.
-  vec2 f = fract(uv*size-.5);
-  float softness = dot(f,1.-f);
-  color += clamp((color-average)*(.62*softness-.09),-.035,.035);
+  vec2 texel = (.5 + .5*ray.xy/ray.w)*size - .5;
+  vec2 origin = floor(texel)+.5, f = fract(texel);
+  vec2 s = .65*f*(1.-f);
+  vec2 lo = s*(1.-f), hi = s*f;
+  vec2 mid = 1.+s;
+  vec2 shift = (f*f*(3.-2.*f)+s*(1.-f)) / mid;
+  vec2 uv = (origin+shift)/size;
+  vec2 left = (origin-1.)/size, right = (origin+2.)/size;
+  vec3 c = textureLod(hdr,uv,0.).rgb;
+  vec3 detail = (c-textureLod(hdr,vec2(left.x,uv.y),0.).rgb)*lo.x*mid.y
+              + (c-textureLod(hdr,vec2(right.x,uv.y),0.).rgb)*hi.x*mid.y
+              + (c-textureLod(hdr,vec2(uv.x,left.y),0.).rgb)*lo.y*mid.x
+              + (c-textureLod(hdr,vec2(uv.x,right.y),0.).rgb)*hi.y*mid.x;
+  vec3 limit = min(vec3(.13),.015+.24*c);
+  vec3 color = c + clamp(detail,-limit,limit);
+  ivec2 p = ivec2(texel+.5);
+  if (interior) color *= contactShade(p,texelFetch(depth,p,0).r,ivec2(0),ivec2(size)-1);
 ` + output;
 
 const finish = inputs + `
@@ -172,13 +197,14 @@ void main() {
 export function createFilm(interior) {
   // Scene radiance is non-negative and its alpha is never sampled. Packed
   // RGB keeps highlights while halving colour bandwidth versus RGBA16F.
-  const target = new T.WebGLRenderTarget(1,1,{
+  const makeTarget = () => new T.WebGLRenderTarget(1,1,{
     format:T.RGBFormat, type:T.UnsignedInt101111Type,
     depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)
   });
-  // Allocate RGBA8 history only for motion with parallax or zoom.
-  let read = new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-  let write = read.clone(), valid = false, captured = false;
+  // One visible-size HDR+depth pair costs the same as two RGBA8 images.
+  // Alternate it with the original target. Only the latter needs a guard.
+  const target = makeTarget(), alternate = makeTarget();
+  let last = null, captured = false;
   const previous = new T.Matrix4();
   const wide = new T.PerspectiveCamera(), corner = new T.Vector4();
   const uniforms = {
@@ -187,7 +213,7 @@ export function createFilm(interior) {
     sourceSize:{value:new T.Vector2()}, region:{value:new T.Vector2()},
     up:{value:new T.Vector3()}, interior:{value:interior},
     previousFromCurrent:{value:new T.Matrix4()}, history:{value:null}, valid:{value:false},
-    resolved:{value:null}
+    historyDepth:{value:null}, previousClip:{value:new T.Vector2()}, historyRegion:{value:new T.Vector2()}
   };
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0, 3,-1,0, -1,3,0],3));
@@ -205,14 +231,14 @@ export function createFilm(interior) {
     triangle.frustumCulled = false;
     return triangle;
   }
-  const still = pass(finish), temporal = pass(resolve), movingDisplay = pass(display), turnDisplay = pass(turn);
+  const still = pass(finish), temporal = pass(resolve), turnDisplay = pass(turn);
 
   function compile(renderer,scene,camera) {
     renderer.setRenderTarget(target);
-    try { renderer.compile(scene,camera); renderer.compile(temporal,camera); }
+    try { renderer.compile(scene,camera); }
     finally { renderer.setRenderTarget(null); }
     renderer.compile(still,camera);
-    renderer.compile(movingDisplay,camera);
+    renderer.compile(temporal,camera);
     renderer.compile(turnDisplay,camera);
   }
 
@@ -243,14 +269,18 @@ export function createFilm(interior) {
     const padX = Math.min(80,Math.floor(.05*width)), padY = Math.min(80,Math.floor(.05*height));
     const w = width+2*padX, h = height+2*padY;
     if (w !== target.width || h !== target.height) {
-      captured = valid = false;
+      captured = false;
+      last = null;
       target.setSize(w,h);
-      // Don't retain fullscreen history after a resize or quality change.
-      read.setSize(1,1);
-      write.setSize(1,1);
+      alternate.setSize(1,1);
     }
+    const parallax = moving && !fixedEye;
+    const current = parallax && last === target ? alternate : target;
+    if (current === alternate) alternate.setSize(width,height);
+    uniforms.hdr.value = current.texture;
+    uniforms.depth.value = current.depthTexture;
     uniforms.sourceSize.value.set(width,height);
-    uniforms.region.value.set(width/w,height/h);
+    uniforms.region.value.set(width/current.width,height/current.height);
     uniforms.clipPlanes.value.set(camera.near,camera.far);
     const projection = camera.projectionMatrix.elements;
     uniforms.rayScale.value.set(1/projection[0],1/projection[5]);
@@ -275,47 +305,55 @@ export function createFilm(interior) {
           wide.projectionMatrixInverse.copy(wide.projectionMatrix).invert();
           uniforms.previousFromCurrent.value.makeScale(width/w,height/h,1).setPosition(-x,-y,0);
           target.viewport.set(0,0,w,h);
-        } else target.viewport.set(padX,padY,width,height);
-        target.scissor.copy(target.viewport);
-        target.scissorTest = !fixedEye;
-        renderer.setRenderTarget(target);
+        } else current.viewport.set((current.width-width)/2,(current.height-height)/2,width,height);
+        current.scissor.copy(current.viewport);
+        current.scissorTest = current !== alternate && !fixedEye;
+        renderer.setRenderTarget(current);
         renderer.render(scene,fixedEye ? wide : camera);
         if (fixedEye) {
           previous.multiplyMatrices(wide.projectionMatrix,wide.matrixWorldInverse);
           captured = true;
         }
       }
-      // The following passes overwrite every pixel with depth testing off.
+      // Resolve, tone map and display in one pass. Both inputs are original
+      // geometry renders, never a copy of the previously displayed canvas.
       renderer.autoClear = false;
-      if (moving && !fixedEye) {
-        if (read.width !== width || read.height !== height) valid = false;
-        write.setSize(width,height);
-        uniforms.valid.value = valid;
-        uniforms.history.value = valid ? read.texture : target.texture;
+      renderer.setRenderTarget(null);
+      uniforms.valid.value = parallax && !!last;
+      if (parallax) {
+        const prior = last || current;
+        uniforms.history.value = prior.texture;
+        uniforms.historyDepth.value = prior.depthTexture;
+        uniforms.historyRegion.value.set(width/prior.width,height/prior.height);
         uniforms.previousFromCurrent.value.copy(previous)
           .multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
         previous.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-        renderer.setRenderTarget(write);
-        renderer.render(temporal,camera);
-        uniforms.resolved.value = write.texture;
-        [read,write] = [write,read];
       }
-      valid = moving && !fixedEye;
-      renderer.setRenderTarget(null);
       const basis = camera.matrixWorld.elements;
       uniforms.up.value.set(basis[1],basis[5],basis[9]);
-      renderer.render(!moving ? still : fixedEye ? turnDisplay : movingDisplay,camera);
+      renderer.render(!moving ? still : fixedEye ? turnDisplay : temporal,camera);
+      if (parallax) uniforms.previousClip.value.copy(uniforms.clipPlanes.value);
+      last = parallax ? current : null;
     } finally {
       renderer.autoClear = clear;
       if (renderer.getRenderTarget()) renderer.setRenderTarget(null);
     }
   }
+  // Reuse the post-processing programs across models. The previous
+  // scene's textures must not contribute, even at an identical camera pose.
+  function reset(inside) {
+    last = null;
+    captured = false;
+    uniforms.valid.value = false;
+    uniforms.interior.value = inside;
+    uniforms.history.value = uniforms.historyDepth.value = null;
+    alternate.setSize(1,1);
+  }
   function dispose() {
     target.dispose();
-    read.dispose();
-    write.dispose();
-    for (const pass of [still,temporal,movingDisplay,turnDisplay]) pass.material.dispose();
+    alternate.dispose();
+    for (const pass of [still,temporal,turnDisplay]) pass.material.dispose();
     geometry.dispose();
   }
-  return {render,compile,dispose};
+  return {render,compile,reset,dispose};
 }

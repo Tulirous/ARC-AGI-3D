@@ -100,10 +100,95 @@ if (service.y<0. || court.y>11.745) paint = max(paint,centre);
 diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.858,.856,.813),paint);
 `;
 
+// The seven roughest PMREM levels are 16px per cube face. Repack them
+// once into a 64 × 64 × 7 octahedral volume so hardware trilinear filtering
+// can interpolate direction and roughness together. Sharp reflections
+// continue to sample the original, higher-resolution cube faces.
+const roughLookup = `
+#include <cube_uv_reflection_fragment>
+#ifdef ENVMAP_TYPE_CUBE_UV
+uniform highp sampler3D roughMap;
+vec4 sampleRoom(sampler2D env, vec3 ray, float roughness) {
+  vec4 color = vec4(0.);
+  if (roughness < cubeUV_r6) {
+    color = textureCubeUV(env,ray,roughness);
+  } else {
+    vec2 uv = ray.xy / dot(abs(ray),vec3(1.));
+    if (ray.z < 0.) uv = (1.-abs(uv.yx))*mix(vec2(-1.),vec2(1.),step(vec2(0.),uv));
+    vec3 lookup = vec3(uv*.5+.5,(roughnessToMip(roughness)+2.5)/7.);
+    color = textureLod(roughMap,lookup,0.);
+  }
+  return color;
+}
+#define textureCubeUV sampleRoom
+#endif
+`;
+
+function filterRoom(renderer, source) {
+  const volume = new T.WebGL3DRenderTarget(64,64,7,{
+    type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter
+  });
+  const previous = renderer.getRenderTarget();
+  const eye = new T.Camera();
+  const quad = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    depthWrite:false,depthTest:false,
+    uniforms:{source:{value:source},level:{value:0}},
+    defines:{
+      ENVMAP_TYPE_CUBE_UV:1, CUBEUV_MAX_MIP:Math.log2(source.image.height/4).toFixed(1),
+      CUBEUV_TEXEL_WIDTH:1/source.image.width, CUBEUV_TEXEL_HEIGHT:1/source.image.height
+    },
+    vertexShader:`
+      varying vec2 coord;
+      void main() {
+        coord = position.xy;
+        gl_Position = vec4(position.xy,0.,1.);
+      }
+    `,
+    fragmentShader:`
+      #include <cube_uv_reflection_fragment>
+      varying vec2 coord;
+      uniform sampler2D source;
+      uniform float level;
+      void main() {
+        vec3 v = vec3(coord,1.-abs(coord.x)-abs(coord.y));
+        if (v.z < 0.) v.xy = (1.-abs(v.yx))*sign(v.xy);
+        gl_FragColor = vec4(bilinearCubeUV(source,v,level),1.);
+      }
+    `
+  }));
+  quad.frustumCulled = false;
+  try {
+    for (let i=0;i<volume.depth;i++) {
+      quad.material.uniforms.level.value = i-2;
+      renderer.setRenderTarget(volume,i);
+      renderer.render(quad,eye);
+    }
+    return volume;
+  } catch (error) {
+    volume.dispose();
+    throw error;
+  } finally {
+    renderer.setRenderTarget(previous);
+    quad.geometry.dispose();
+    quad.material.dispose();
+  }
+}
+
 export function createEnvironment(renderer, size) {
   const studio = new RoomEnvironment(), pmrem = new T.PMREMGenerator(renderer);
-  try { return pmrem.fromScene(studio, .04, .1, 100, {size}); }
+  let room;
+  try { room = pmrem.fromScene(studio, .04, .1, 100, {size}); }
   finally { studio.dispose(); pmrem.dispose(); }
+  if (size < 128 || !renderer.extensions.has('EXT_color_buffer_float')) return room;
+  try {
+    const rough = filterRoom(renderer,room.texture);
+    return {
+      texture:room.texture, roughMap:rough.texture,
+      dispose() { rough.dispose(); room.dispose(); }
+    };
+  } catch {
+    return room;
+  }
 }
 
 // The public cutaways end at the edge of the site. Add distant layers only
@@ -220,7 +305,7 @@ function opaqueShadow(renderer, scene, camera, shadowCamera, geometry, depth) {
   depth.map = null;
 }
 
-export function prepareSurfaces(model, id, bounds, atlas, anisotropy, cameraMoving) {
+export function prepareSurfaces(model, id, bounds, atlas, anisotropy, cameraMoving, roughMap) {
   const extent = bounds.getSize(new T.Vector3());
   const uniforms = {
     skyAtlas:{value:atlas},
@@ -260,8 +345,12 @@ export function prepareSurfaces(model, id, bounds, atlas, anisotropy, cameraMovi
     }
     const lines = mesh === court;
     const batched = !!mesh.geometry.attributes.finish;
-    if (atlas || lines || cameraMoving || batched) {
+    if (atlas || lines || cameraMoving || batched || roughMap) {
       mat.onBeforeCompile = shader => {
+        if (roughMap) {
+          shader.uniforms.roughMap = {value:roughMap};
+          shader.fragmentShader = shader.fragmentShader.replace('#include <cube_uv_reflection_fragment>',roughLookup);
+        }
         if (batched) {
           shader.vertexShader = 'attribute vec2 finish; varying vec2 vFinish;\n' +
             shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finish;');
@@ -280,7 +369,7 @@ export function prepareSurfaces(model, id, bounds, atlas, anisotropy, cameraMovi
           shader.fragmentShader = visibility + shader.fragmentShader.replace('#include <aomap_fragment>', light);
         }
       };
-      mat.customProgramCacheKey = () => ['arc-sky',!!atlas,lines,id === 'RF02',!!cameraMoving,batched].join('-');
+      mat.customProgramCacheKey = () => ['arc-sky',!!atlas,lines,id === 'RF02',!!cameraMoving,batched,!!roughMap].join('-');
     }
   });
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {qualityFor, drawingSize, MotionBudget, texturePlan} from '../site/scene-budget.js';
 import {batchSolids, cullCopies, releaseModel, uploadMaps} from '../site/scene-assets.js';
-import {motionGeometry} from '../site/scene-motion.js';
+import {freeAfterUpload, motionGeometry, trackDrag} from '../site/scene-motion.js';
 import {createFilm} from '../site/scene-film.js';
 import {THREE as T} from '../site/vendor/scene-three.js';
 
@@ -139,6 +139,99 @@ test('offscreen copies are omitted in the camera view and restored for shadow up
   releaseModel(model);
 });
 
+test('tight culling skips long offscreen geometry and small batches of dense copies', () => {
+  const scene = new T.Scene(), model = new T.Group();
+  const camera = new T.PerspectiveCamera(60,1,.1,50);
+  const geometry = new T.PlaneGeometry(1,20,50,50), material = new T.MeshStandardMaterial();
+  const shelf = new T.Mesh(geometry,material);
+  shelf.position.set(-6,0,-4);
+  const batch = new T.InstancedMesh(geometry,material,3);
+  for (let i=0;i<3;i++) batch.setMatrixAt(i,new T.Matrix4().makeTranslation(i*6,0,-4));
+  model.add(shelf,batch);
+  scene.add(model);
+  scene.updateMatrixWorld(true);
+  cullCopies(scene,model);
+  function draw(shadows = false) {
+    camera.updateMatrixWorld();
+    scene.onBeforeRender({shadowMap:{needsUpdate:shadows}},scene,camera);
+    return [shelf.visible,batch.count];
+  }
+  assert.deepEqual(draw(),[false,1]);
+  camera.position.x = -6;
+  assert.deepEqual(draw(),[true,0]);
+  assert.deepEqual(draw(true),[true,3]);
+  camera.position.x = 6;
+  assert.deepEqual(draw(),[false,1]);
+  releaseModel(model);
+});
+
+test('merged scenery trims only offscreen index ranges and restores the full shadow pass', () => {
+  const scene = new T.Scene(), model = new T.Group();
+  const camera = new T.PerspectiveCamera(60,1,.1,50);
+  const g = new T.BufferGeometry();
+  const vertices = new T.InterleavedBuffer(new Int16Array([
+    100,-32767,0,0, 100,0,0,0, 100,32767,0,0
+  ]),4);
+  g.setAttribute('position',new T.InterleavedBufferAttribute(vertices,3,1,true));
+  const indices = new Uint16Array(600003);
+  indices.fill(1,300000,330000);
+  indices.fill(2,330000);
+  g.setIndex(new T.BufferAttribute(indices,1));
+  const mesh = new T.Mesh(g,new T.MeshStandardMaterial());
+  mesh.scale.x = 10;
+  mesh.position.z = -5;
+  model.add(mesh);
+  scene.add(model);
+  scene.updateMatrixWorld(true);
+  cullCopies(scene,model);
+  freeAfterUpload(model,null);
+  vertices.onUploadCallback();
+  g.index.onUploadCallback();
+  function draw(x,shadows = false) {
+    camera.position.x = x;
+    camera.updateMatrixWorld();
+    scene.onBeforeRender({shadowMap:{needsUpdate:shadows}},scene,camera);
+    return [g.drawRange.start,g.drawRange.count];
+  }
+  assert.deepEqual(draw(0),[300000,30000]);
+  assert.deepEqual(draw(-10),[0,300000]);
+  assert.deepEqual(draw(10),[330000,270003]);
+  assert.deepEqual(draw(5),[600003,0]);
+  assert.deepEqual(draw(5,true),[0,600003]);
+  releaseModel(model);
+});
+
+test('immutable geometry keeps bounds and counts when shared CPU arrays are released', () => {
+  const buffer = new T.InterleavedBuffer(new Float32Array([
+    0,0,0, 0,0,  2,0,0, 1,0,  0,2,0, 0,1
+  ]),5);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.InterleavedBufferAttribute(buffer,3,0));
+  geometry.setAttribute('uv',new T.InterleavedBufferAttribute(buffer,2,3));
+  geometry.setIndex([0,1,2]);
+  const mesh = new T.InstancedMesh(geometry,new T.MeshStandardMaterial(),2);
+  freeAfterUpload(mesh,null);
+  assert.equal(buffer.array.length,15);
+  buffer.onUploadCallback();
+  geometry.index.onUploadCallback();
+  assert.equal(buffer.array,null);
+  assert.equal(geometry.index.array,null);
+  assert.equal(geometry.index.count,3);
+  assert.equal(geometry.attributes.position.count,3);
+  assert.equal(mesh.instanceMatrix.array.length,32);
+  assert.deepEqual(geometry.boundingBox.max.toArray(),[2,2,0]);
+  assert.ok(geometry.boundingSphere.radius>0);
+  releaseModel(mesh);
+});
+
+test('large structural surfaces retain original indices, including scaled copies', () => {
+  const geometry = new T.PlaneGeometry(1,1,20,20);
+  const mesh = new T.InstancedMesh(geometry,new T.MeshStandardMaterial(),1000);
+  mesh.setMatrixAt(999,new T.Matrix4().makeScale(10,10,10));
+  assert.equal(motionGeometry(mesh),null);
+  releaseModel(mesh);
+});
+
 test('secondary indices never replace surfaces in the middle of a gesture', t => {
   const workers = [];
   const original = globalThis.Worker;
@@ -155,14 +248,24 @@ test('secondary indices never replace surfaces in the middle of a gesture', t =>
   const plain = new T.Mesh(geometry,new T.MeshStandardMaterial());
   assert.equal(motionGeometry(plain),null);
   const repeated = new T.InstancedMesh(geometry,plain.material,1000);
+  repeated.setMatrixAt(999,new T.Matrix4().makeScale(2.5,2.5,2.5));
   const lod = motionGeometry(repeated);
+  freeAfterUpload(repeated,lod);
+  geometry.index.onUploadCallback();
+  geometry.attributes.position.onUploadCallback();
+  geometry.attributes.normal.onUploadCallback();
+  assert.equal(geometry.attributes.normal.array,null);
+  assert.ok(geometry.attributes.position.array && geometry.index.array);
   assert.equal(workers.length,0);
   lod.use(true);
   assert.equal(workers.length,1);
   const worker = workers[0];
+  assert.equal(worker.data.error,.008/2.5,'the largest copy sets the shared simplification budget');
   assert.notEqual(worker.data.indices.buffer,geometry.index.array.buffer);
   worker.onmessage({data:new Uint16Array([0,1,2])});
   assert.ok(worker.closed);
+  assert.equal(geometry.attributes.position.array,null);
+  assert.equal(geometry.index.array,null);
   assert.equal(repeated.geometry,geometry);
   lod.use(false);
   lod.use(true);
@@ -175,8 +278,87 @@ test('secondary indices never replace surfaces in the middle of a gesture', t =>
   releaseModel(repeated);
 });
 
+test('interrupting geometry work preserves pending uploads and releases them on worker failure', t => {
+  const workers = [], original = globalThis.Worker;
+  t.after(()=>{ if (original) globalThis.Worker=original; else delete globalThis.Worker; });
+  globalThis.Worker = class {
+    constructor() { workers.push(this); }
+    postMessage() {}
+    terminate() { this.closed=true; }
+  };
+  const geometry = new T.PlaneGeometry(1,1,20,20);
+  const mesh = new T.InstancedMesh(geometry,new T.MeshStandardMaterial(),1000);
+  const lod = motionGeometry(mesh);
+  freeAfterUpload(mesh,lod);
+  geometry.index.onUploadCallback();
+  lod.use(true);
+  lod.stop();
+  assert.ok(workers[0].closed && !workers[0].onmessage);
+  assert.ok(geometry.index.array);
+  lod.use(true);
+  workers[1].onerror();
+  assert.ok(workers[1].closed);
+  assert.equal(geometry.index.array,null);
+  assert.ok(geometry.attributes.position.array);
+  geometry.attributes.position.onUploadCallback();
+  assert.equal(geometry.attributes.position.array,null);
+  lod.use(false);
+  lod.use(true);
+  assert.equal(workers.length,2);
+  assert.equal(mesh.geometry,geometry);
+  lod.dispose();
+  releaseModel(mesh);
+});
+
+test('drag work is coalesced per frame, with ordered Shift changes and final deltas', () => {
+  const canvas = new EventTarget(), applied = [], requests = [], states = [];
+  let ready = false;
+  const drag = trackDrag(canvas,{
+    ready:() => ready,
+    request:pan => requests.push(pan),
+    apply:(...args) => applied.push(args),
+    changed:() => states.push(drag.active)
+  });
+  function send(type,x=0,y=0,shiftKey=false,pointerId=7,buttons=1) {
+    canvas.dispatchEvent(Object.assign(new Event(type),{
+      isPrimary:true,button:0,clientX:x,clientY:y,shiftKey,pointerId,buttons
+    }));
+  }
+  send('pointerdown');
+  assert.equal(drag.active,false);
+  ready = true;
+  send('pointerdown');
+  for (let i=1;i<=100;i++) send('pointermove',i,-i);
+  send('pointermove',400,0,false,8);
+  send('pointerleave',0,0,false,8);
+  assert.deepEqual(applied,[]);
+  assert.deepEqual(requests,[false]);
+  drag.flush();
+  drag.flush();
+  assert.deepEqual(applied,[[100,-100,false]]);
+  send('pointermove',105,-95);
+  send('pointermove',107,-98,true);
+  send('pointermove',110,-98,true);
+  send('pointerup');
+  assert.deepEqual(applied.slice(1),[[5,5,false],[5,-3,true]]);
+  assert.deepEqual(requests,[false,false,true]);
+  assert.deepEqual(states,[true,false]);
+  for (const type of ['pointerleave','pointercancel','blur','pointermove']) {
+    send('pointerdown',1,1);
+    send('pointermove',3,2);
+    send(type,0,0,false,7,0);
+    assert.equal(drag.active,false);
+    assert.deepEqual(applied.at(-1),[2,1,false]);
+  }
+  send('pointerdown');
+  send('pointermove',18,18);
+  drag.cancel();
+  drag.flush();
+  assert.equal(applied.length,7);
+});
+
 test('renderer has no global pointer capture, wheel blocking or permanent frame loop', () => {
-  for (const file of ['scene-viewer.js','scene-renderer.js']) {
+  for (const file of ['scene-viewer.js','scene-renderer.js','scene-motion.js']) {
     const source=readFileSync(new URL('../site/'+file,import.meta.url),'utf8');
     assert.doesNotMatch(source,/requestPointerLock|setPointerCapture|setAnimationLoop|setInterval\s*\(/);
     assert.doesNotMatch(source,/addEventListener\(['"]wheel|(?:document|window)\.addEventListener\(['"](?:pointer|mouse)/);
@@ -186,13 +368,16 @@ test('renderer has no global pointer capture, wheel blocking or permanent frame 
 test('motion reprojects through pan, rotation and zoom, invalidating history on settle or resize', () => {
   const film = createFilm(true);
   const camera = new T.PerspectiveCamera(55,2,.08,60), scene = new T.Scene();
+  let current, prior, previousClip, movingFrame, calls;
   const renderer = {
     domElement:{width:1200,height:600},
     autoClear:true, target:null,
     setRenderTarget(target) { this.target = target; },
     getRenderTarget() { return this.target; },
     render(drawable) {
+      calls++;
       if (drawable === scene) {
+        current = this.target;
         camera.updateMatrixWorld();
         const {x,y} = this.target.viewport;
         assert.equal(this.target.width,this.domElement.width+2*x);
@@ -205,14 +390,22 @@ test('motion reprojects through pan, rotation and zoom, invalidating history on 
         assert.equal(this.target.viewport.w,expectedWidth/2);
         return;
       }
-      if (this.target) {
+      assert.equal(this.target,null,'resolve and tone mapping write directly to the canvas');
+      if (movingFrame) {
         const u = drawable.material.uniforms;
-        assert.equal(this.target.width,expectedWidth);
-        assert.equal(this.target.height,expectedWidth/2);
-        assert.equal(this.target.depthBuffer,false);
+        assert.equal(u.hdr.value,current.texture);
+        assert.equal(u.depth.value,current.depthTexture);
+        assert.deepEqual(u.sourceSize.value.toArray(),[expectedWidth,expectedWidth/2]);
         assert.equal(u.valid.value,shouldReuse);
-        assert.notEqual(u.history.value,this.target.texture);
         if (shouldReuse) {
+          assert.notEqual(prior,current);
+          assert.notEqual(prior.depthTexture,current.depthTexture);
+          assert.equal(u.history.value,prior.texture);
+          assert.equal(u.historyDepth.value,prior.depthTexture);
+          assert.deepEqual(u.previousClip.value.toArray(),previousClip);
+          assert.deepEqual(u.historyRegion.value.toArray(),[expectedWidth/prior.width,expectedWidth/2/prior.height]);
+          assert.equal(Math.min(current.width,prior.width),expectedWidth);
+          assert.equal(Math.min(current.height,prior.height),expectedWidth/2);
           const reprojected = point.clone().project(camera).applyMatrix4(u.previousFromCurrent.value);
           assert.ok(reprojected.distanceTo(previousPoint)<1e-10);
         }
@@ -223,11 +416,16 @@ test('motion reprojects through pan, rotation and zoom, invalidating history on 
   let expectedWidth, shouldReuse, previousPoint, temporalFrames = 0;
   const point = new T.Vector3(.1,.25,-3);
   function draw(width, moving, reuse) {
+    calls = 0;
+    movingFrame = moving;
     expectedWidth = width;
     shouldReuse = reuse;
     renderer.domElement.width = width;
     renderer.domElement.height = width/2;
     film.render(renderer,scene,camera,moving);
+    assert.equal(calls,2,'one geometry pass and one display pass');
+    prior = current;
+    previousClip = [camera.near,camera.far];
     assert.equal(renderer.target,null);
     assert.equal(renderer.autoClear,true);
     previousPoint = point.clone().project(camera);
@@ -238,13 +436,18 @@ test('motion reprojects through pan, rotation and zoom, invalidating history on 
     camera.position.set(.25,.12,.8);
     camera.lookAt(.7,.35,-4);
     camera.fov = 43;
+    camera.near = .25;
+    camera.far = 40;
     camera.updateProjectionMatrix();
+    draw(800,true,true);
     draw(800,true,true);
     draw(800,false,false);
     draw(800,true,false);
     draw(600,true,false);
     draw(600,true,true);
-    assert.equal(temporalFrames,5);
+    film.reset(false);
+    draw(600,true,false);
+    assert.equal(temporalFrames,7);
   } finally { film.dispose(); }
 });
 
@@ -268,8 +471,9 @@ test('fixed-eye turns preserve full resolution and reuse the original HDR only i
             assert.ok(Math.abs(scale-this.domElement[axis]*camera.projectionMatrix.elements[index])<1e-9);
           }
         }
-      } else if (this.target) {
+      } else if (object.material.fragmentShader.includes('uniform sampler2D history,')) {
         temporal++;
+        assert.equal(this.target,null);
         assert.equal(object.material.uniforms.valid.value,false);
       } else projection = object.material.uniforms.previousFromCurrent.value;
     }
@@ -315,5 +519,8 @@ test('fixed-eye turns preserve full resolution and reuse the original HDR only i
     assert.equal(captures,7);
     draw(false);
     assert.equal(captures,8);
+    film.reset(false);
+    draw(true);
+    assert.equal(captures,9,'a new scene with the same pose must not display the old scene');
   } finally { film.dispose(); }
 });
