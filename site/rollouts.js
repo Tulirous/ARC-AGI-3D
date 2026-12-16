@@ -62,7 +62,9 @@ export async function initRollouts() {
     get('current').textContent = level ? group[language] + ' · ' + clip[language] : preview.firstElementChild.textContent;
     get('details').textContent = (level ? id + ' · ' : '') + durationLabel(clip.frames, fps);
     file.href = play.href = dir + id + '.mp4';
-    if (video.getAttribute('poster') !== dir + id + '.jpg') video.poster = dir + id + '.jpg';
+    const poster = dir + id + '.jpg';
+    if (video.dataset.poster) video.dataset.poster = poster;
+    else if (video.getAttribute('poster') !== poster) video.poster = poster;
   }
 
   function choose(scene, level, start, updateURL = true) {

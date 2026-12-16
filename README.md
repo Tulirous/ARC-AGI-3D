@@ -23,6 +23,10 @@ MuJoCo executes the physics and produces runtime RGB observations. The browser d
 
 The release architecture runs scene generation, physics, task clocks, events, scoring and RGB sensors in the backend. The browser is an optional viewer. The development candidate supports this path; complete task and release acceptance remain pending, and the historical G1/Puppeteer path is retained as a paper-protocol reference.
 
+## Browser scene preview
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root. Open the [local scene viewer](http://127.0.0.1:8000/?lang=en#explore) and select **Explore in 3D**. The scene menu includes quality settings. The browser renders one static cutaway at a time. **Start playing** still opens the separate simulator.
+
 ## SDK setup
 
 Python 3.10 or later is required. From this checkout:

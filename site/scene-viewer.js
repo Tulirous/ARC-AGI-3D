@@ -1,242 +1,267 @@
-// Static presentation meshes only. No simulator, task state or agent observations.
-const host = document.querySelector('#scene-explorer');
-const stage = document.querySelector('#scene-stage');
-const choice = document.querySelector('#scene-choice');
-const start = document.querySelector('#scene-start');
-const message = document.querySelector('#scene-status');
-const top = document.querySelector('#scene-top');
-const reset = document.querySelector('#scene-reset');
-const fullscreen = document.querySelector('#scene-fullscreen');
-const placeholder = stage.querySelector('.scene-placeholder');
-const startPanel = stage.querySelector('.scene-start');
+// Static presentation only. No policy observations or simulator connections.
+import {qualityFor} from './scene-budget.js';
+
+const get = id => document.getElementById('scene-' + id);
+const host = get('explorer'), stage = get('stage'), choice = get('choice'), quality = get('quality');
+const start = get('start'), message = get('status'), fullscreen = get('fullscreen');
+const placeholder = stage.querySelector('.scene-placeholder'), panel = stage.querySelector('.scene-start');
 const touch = matchMedia('(pointer: coarse)').matches;
-let catalog = [], manifest, api, renderer, scene, camera, controls, model, initializer;
-let center, modelBounds, span = 1, frame = 0, request = 0, pending, active = false, busy = false, error = false;
+const connection = navigator.connection;
+const device = {touch, small:matchMedia('(max-width: 620px)').matches,
+  memory:navigator.deviceMemory, cores:navigator.hardwareConcurrency,
+  saveData:connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType)};
+let selectedScene = choice.value, qualityMode = 'auto';
+const options = get('options');
+const profile = () => qualityFor(qualityMode,device);
+const text = (en,zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
+let catalog = [], entries = [], metadata, viewer, controller, releaseTimer, switchTimer, optionsLang, progress;
+let busy = false, error = false, ready = false, inView = true, serial = Promise.resolve();
 let expanded = false, nativeFullscreen = false, previousOverflow = '';
-const text = (en, zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
+const entryFor = id => entries.find(item => item.scene === id);
 
 function language() {
-  const selected = choice.value;
-  if (catalog.length) {
-    choice.replaceChildren(...catalog.map(item => {
-      const option = document.createElement('option');
-      option.value = item.id;
-      option.textContent = `${item.id} · ${text(item.en, item.zh)}`;
-      return option;
-    }));
-    choice.value = selected;
+  if (catalog.length && optionsLang !== document.documentElement.lang) {
+    optionsLang = document.documentElement.lang;
+    choice.replaceChildren(...catalog.map(item => new Option(item.id+' · '+text(item.en,item.zh),item.id)),quality,options);
+    choice.value = selectedScene;
   }
-  choice.setAttribute('aria-label', text('Choose a scene', '选择场景'));
-  document.querySelector('#scene-help').textContent = touch
-    ? text('One finger to rotate · Two fingers to pan and zoom', '单指旋转 · 双指平移、缩放')
-    : text('Drag to rotate · Right-drag to pan · Scroll to zoom', '拖动旋转 · 右键平移 · 滚轮缩放');
-  document.querySelector('#scene-zoom-in').ariaLabel = text('Zoom in', '放大');
-  document.querySelector('#scene-zoom-out').ariaLabel = text('Zoom out', '缩小');
+  const mode = quality.querySelector('option[value="'+qualityMode+'"]');
+  quality.label = text('Quality','画质') + ' · ' + mode.textContent;
+  options.label = text('Preview','预览');
+  choice.setAttribute('aria-label',text('Choose a scene','选择场景'));
+  get('zoom-in').ariaLabel = text('Zoom in','放大');
+  get('zoom-out').ariaLabel = text('Zoom out','缩小');
   fullscreen.textContent = expanded || document.fullscreenElement
-    ? text('Exit full screen', '退出全屏') : text('Full screen', '全屏');
-  if (renderer) renderer.domElement.ariaLabel = `${choice.selectedOptions[0]?.textContent}. ${text('3D scene. Drag to orbit. Arrow keys pan; plus and minus zoom; Home resets.', '三维场景。拖动旋转，方向键平移，加减键缩放，Home 重置。')}`;
-  if (busy) message.textContent = text('Loading scene…', '正在加载场景…');
-  else if (error) message.textContent = text('3D preview unavailable. Please try again.', '三维预览暂不可用，请重试。');
+    ? text('Exit full screen','退出全屏') : text('Full screen','全屏');
+  const entry = entryFor(choice.value);
+  const size = entry ? (entry.bytes / 1e6).toFixed(1) : '';
+  get('help').textContent = ready
+    ? touch || device.small ? text('Drag to turn · + / − to zoom','左右拖动旋转 · ＋ / − 缩放')
+            : text('Drag to rotate · Shift + drag to pan · + / − to zoom','拖动旋转 · Shift + 拖动平移 · ＋ / − 缩放')
+    : text('Load the selected scene only','仅加载当前场景') + (size ? ' · ' + size + ' MB' : '');
+  if (viewer) viewer.canvas.ariaLabel = choice.selectedOptions[0]?.textContent + text(
+    ' · 3D scene. Arrow keys pan, Shift with arrows turns, plus and minus zoom, Home shows overview.',
+    ' · 三维场景。方向键平移，Shift 加方向键旋转，加减键缩放，Home 查看全景。');
+  message.textContent = busy ? loadingLabel() : error
+    ? text('Unable to display 3D. Check WebGL and retry.','三维预览加载失败，请检查网络和 WebGL 后重试。') : '';
 }
-new MutationObserver(language).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
-language();
-let dataRequest;
-function loadData() { return dataRequest ||= Promise.all([
-  fetch('catalog.json').then(response => { if (!response.ok) throw Error('Catalog unavailable'); return response.json(); }),
-  fetch('assets/scenes/scene-manifest.json').then(response => { if (!response.ok) throw Error('Scene manifest unavailable'); return response.json(); })
-]).then(([items, previews]) => { catalog = items; manifest = previews; language(); })
-  .catch(reason => { dataRequest = null; throw reason; }); }
-// Keep the initial static preview usable if data cannot be fetched.
-loadData().catch(() => {});
 
-function draw() {
-  if (!renderer || frame || document.hidden) return;
-  frame = requestAnimationFrame(() => { frame = 0; renderer.render(scene, camera); });
+function loadingLabel() {
+  if (progress === 100) return text('Preparing materials…','正在处理材质…');
+  if (progress > 0) return text('Loading model · ','正在下载模型 · ') + progress + '%';
+  return text('Loading scene…','正在加载场景…');
 }
-function resize() {
-  if (!renderer) return;
-  const {width, height} = stage.getBoundingClientRect();
-  if (!width || !height) return;
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-  draw();
-}
-function dispose(root) {
-  if (!root) return;
-  const geometries = new Set(), materials = new Set(), textures = new Set();
-  root.traverse(node => {
-    if (node.geometry) geometries.add(node.geometry);
-    for (const material of [].concat(node.material || [])) {
-      materials.add(material);
-      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
-    }
-  });
-  geometries.forEach(item => item.dispose());
-  materials.forEach(item => item.dispose());
-  textures.forEach(item => { item.dispose(); item.source?.data?.close?.(); });
-}
-function preset(overhead = false) {
-  if (!model) return;
-  const {THREE} = api;
-  const vertical = THREE.MathUtils.degToRad(camera.fov / 2);
-  const direction = overhead ? new THREE.Vector3(0, 1, .0001) : new THREE.Vector3(1, 1.05, 1.25).normalize();
-  direction.normalize();
-  const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
-  const up = direction.clone().cross(right).normalize();
-  let distance = 0;
-  for (const x of [modelBounds.min.x, modelBounds.max.x]) for (const y of [modelBounds.min.y, modelBounds.max.y]) for (const z of [modelBounds.min.z, modelBounds.max.z]) {
-    const offset = new THREE.Vector3(x, y, z).sub(center);
-    distance = Math.max(distance, offset.dot(direction) + Math.max(Math.abs(offset.dot(right)) / (Math.tan(vertical) * camera.aspect), Math.abs(offset.dot(up)) / Math.tan(vertical)));
+
+function updateUI() {
+  stage.setAttribute('aria-busy',String(busy));
+  panel.hidden = busy || ready;
+  placeholder.hidden = ready || busy;
+  if (!placeholder.hidden && choice.value) {
+    const file = 'assets/paper/' + choice.value.toLowerCase() + '-cutaway.png';
+    if (placeholder.getAttribute('src') !== file) placeholder.src = file;
   }
-  distance *= 1.12;
-  controls.target.copy(center);
-  camera.position.copy(center).addScaledVector(direction, distance);
-  camera.near = Math.max(.01, span / 2000);
-  camera.far = span * 40;
-  camera.updateProjectionMatrix();
-  controls.minDistance = span * .08;
-  controls.maxDistance = span * 5;
-  controls.update();
-  draw();
+  stage.querySelector('.scene-zoom').hidden = !ready;
+  get('top').disabled = get('reset').disabled = !ready;
+  get('closeup').disabled = !ready || !viewer?.hasCloseup;
+  options.hidden = !busy && !ready;
+  options.disabled = options.hidden;
+  quality.disabled = busy;
+  language();
 }
-function zoom(factor) {
-  if (!model) return;
-  const offset = camera.position.clone().sub(controls.target);
-  offset.setLength(Math.max(controls.minDistance, Math.min(controls.maxDistance, offset.length() * factor)));
-  camera.position.copy(controls.target).add(offset);
-  controls.update();
-  draw();
+new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+updateUI();
+
+async function json(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw Error('Preview catalog unavailable');
+  return response.json();
 }
-function initialize() {
-  return initializer ||= createRenderer().catch(reason => { initializer = null; throw reason; });
-}
-async function createRenderer() {
-  if (renderer) return;
-  api = await import('./vendor/scene-three.js');
-  const {THREE, OrbitControls, RoomEnvironment} = api;
-  renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f0f2f4');
-  scene.add(new THREE.HemisphereLight(0xfffcf5, 0xc5cfdb, 1.25));
-  const sun = new THREE.DirectionalLight(0xfff3df, 1.55); sun.position.set(6, 12, 8); scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xc5dcff, .35); fill.position.set(-8, 6, -4); scene.add(fill);
-  const environment = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(environment, .04).texture;
-  scene.environmentIntensity = .55;
-  environment.dispose(); pmrem.dispose();
-  camera = new THREE.PerspectiveCamera(40, 1, .01, 1000);
-  controls = new OrbitControls(camera, renderer.domElement);
-  controls.maxPolarAngle = Math.PI * .495;
-  controls.enableDamping = false;
-  controls.screenSpacePanning = true;
-  controls.zoomSpeed = .7;
-  controls.rotateSpeed = .7;
-  controls.addEventListener('change', draw);
-  renderer.domElement.tabIndex = 0;
-  renderer.domElement.style.visibility = 'hidden';
-  renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.addEventListener('pointerdown', () => renderer.domElement.focus({preventScroll:true}));
-  // Scrolling the page continues until the user deliberately enters the viewer.
-  controls.enableZoom = touch;
-  renderer.domElement.addEventListener('focus', () => { controls.enableZoom = true; });
-  renderer.domElement.addEventListener('blur', () => { controls.enableZoom = touch; });
-  renderer.domElement.addEventListener('keydown', event => {
-    if (event.key === '+' || event.key === '=') { event.preventDefault(); zoom(.82); }
-    else if (event.key === '-') { event.preventDefault(); zoom(1.22); }
-    else if (event.key === 'Home') { event.preventDefault(); preset(); }
-    else if (event.key.startsWith('Arrow') && model) {
-      event.preventDefault();
-      const delta = new THREE.Vector3();
-      const axis = new THREE.Vector3().setFromMatrixColumn(camera.matrix, event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? 0 : 1);
-      delta.copy(axis).multiplyScalar(span * .04 * (event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 1));
-      controls.target.add(delta); camera.position.add(delta); controls.update(); draw();
-    }
-  });
-  renderer.domElement.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); error = true; busy = false; language();
-    top.disabled = reset.disabled = true;
-  });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { error = false; message.textContent = ''; top.disabled = reset.disabled = !model; draw(); });
-  stage.prepend(renderer.domElement);
-  new ResizeObserver(resize).observe(stage);
-  resize();
-}
-async function loadScene() {
-  const ticket = ++request;
-  const sceneId = choice.value;
-  pending?.abort(); const controller = pending = new AbortController();
-  busy = true; error = false; stage.setAttribute('aria-busy', 'true');
-  if (renderer) { renderer.domElement.style.visibility = 'hidden'; controls.enabled = false; }
-  placeholder.hidden = false; stage.querySelector('.scene-zoom').hidden = true;
-  top.disabled = reset.disabled = true; startPanel.hidden = true; language();
+
+// Use the known exact length instead of accumulating chunks and copying the
+// whole model again. Throttle status changes on fast connections.
+async function readModel(response, bytes, signal) {
+  if (!response.ok || !Number.isSafeInteger(bytes) || bytes < 28 || bytes > 16*1024*1024) {
+    throw Error('Invalid scene response');
+  }
+  if (!response.body?.getReader) return response.arrayBuffer();
+  const buffer = new Uint8Array(bytes), reader = response.body.getReader();
+  let offset = 0, next = 0;
   try {
-    await loadData();
-    if (ticket !== request) return;
-    await initialize();
-    if (ticket !== request) return;
-    const entry = manifest.previews.find(item => item.scene === sceneId);
-    if (!entry || !/^rf(?:0[1-9]|1[0-2])\.glb$/.test(entry.file)) throw Error('Unknown visual preview');
-    const response = await fetch(`assets/scenes/${entry.file}`, {signal:controller.signal});
-    if (!response.ok) throw Error('Scene unavailable');
-    const buffer = await response.arrayBuffer();
-    if (buffer.byteLength !== entry.bytes) throw Error('Incomplete scene');
-    if (ticket !== request) return;
-    const gltf = await new api.GLTFLoader().setMeshoptDecoder(api.MeshoptDecoder).parseAsync(buffer, '');
-    if (ticket !== request) { dispose(gltf.scene); return; }
-    if (model) { scene.remove(model); dispose(model); }
-    model = gltf.scene;
-    scene.add(model);
-    const bounds = new api.THREE.Box3().setFromObject(model);
-    modelBounds = bounds;
-    center = bounds.getCenter(new api.THREE.Vector3());
-    const size = bounds.getSize(new api.THREE.Vector3());
-    span = Math.max(size.x, size.y, size.z);
-    if (!Number.isFinite(span) || span <= 0) throw Error('Empty scene');
-    preset();
-    renderer.domElement.style.visibility = 'visible'; controls.enabled = true;
-    placeholder.hidden = true;
-    stage.querySelector('.scene-zoom').hidden = false;
-    top.disabled = reset.disabled = false;
-    message.textContent = '';
-  } catch (reason) {
-    if (ticket !== request || reason.name === 'AbortError') return;
-    error = true; startPanel.hidden = false;
-    console.warn('Scene preview unavailable:', reason.message);
-  } finally {
-    if (ticket === request) { busy = false; stage.setAttribute('aria-busy', 'false'); language(); }
+    while (true) {
+      const {done,value} = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      if (offset + value.length > bytes) throw Error('Invalid scene length');
+      buffer.set(value,offset);
+      offset += value.length;
+      if (performance.now() >= next || offset === bytes) {
+        progress = Math.floor(offset * 100 / bytes);
+        message.textContent = loadingLabel();
+        next = performance.now() + 250;
+      }
+    }
+  } finally { reader.releaseLock(); }
+  if (offset !== bytes) throw Error('Incomplete scene');
+  return buffer.buffer;
+}
+
+function loadData() {
+  return metadata ||= Promise.all([json('catalog.json'), json('assets/scenes/scene-manifest.json')])
+    .then(([items, manifest]) => {
+      catalog = items;
+      entries = manifest.previews;
+      language();
+    }).catch(reason => { metadata = null; throw reason; });
+}
+
+function close(failed = false) {
+  clearTimeout(switchTimer);
+  clearTimeout(releaseTimer);
+  controller?.abort();
+  controller = undefined;
+  viewer?.dispose();
+  viewer = null;
+  ready = busy = false;
+  error = failed;
+  updateUI();
+}
+
+function visibility() {
+  const show = inView && !document.hidden;
+  viewer?.setVisible(show);
+  clearTimeout(releaseTimer);
+  if (!show && (busy || ready)) releaseTimer = setTimeout(() => close(), 60000);
+}
+
+// A geometry change (e.g. restoring a background tab or leaving fullscreen)
+// can precede the IntersectionObserver notification. Sample at explicit starts
+// too, so a new preview never stays blank waiting for a second intersection.
+function syncVisibility() {
+  const box = stage.getBoundingClientRect();
+  inView = box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+  visibility();
+}
+
+async function openScene(id, signal) {
+  const [,api] = await Promise.all([loadData(), import('./scene-renderer.js')]);
+  signal.throwIfAborted();
+  const entry = entryFor(id);
+  if (!entry || !/^rf(?:0[1-9]|1[0-2])\.glb$/.test(entry.file) || entry.file !== id.toLowerCase()+'.glb') {
+    throw Error('Unknown preview');
   }
+  if (!viewer) viewer = api.createRenderer(stage,profile(),() => close(true));
+  viewer.clear();
+  syncVisibility();
+  // Content-addressed cache keys also work on simple static hosts.
+  const key = entry.sha256.slice(0,16);
+  const options = {signal, cache:'force-cache'};
+  const [buffer, light] = await Promise.all([
+    fetch('assets/scenes/'+entry.file+'?v='+key, options)
+      .then(response => readModel(response,entry.bytes,signal)),
+    fetch('assets/light/'+entry.file.replace('.glb','.png')+'?v=2-'+key, options)
+      .then(r => r.ok ? r.blob() : null).catch(() => null)
+  ]);
+  signal.throwIfAborted();
+  if (buffer.byteLength !== entry.bytes) throw Error('Incomplete scene');
+  viewer.hasCloseup = await viewer.load(entry,buffer,light,signal);
+  signal.throwIfAborted();
+  busy = false;
+  ready = true;
+  syncVisibility();
+  updateUI();
 }
-start.addEventListener('click', () => { active = true; loadScene(); });
-// Desktop previews appear as the section enters view. Touch users opt in so
-// swiping past the section never unexpectedly captures page scrolling.
-if (!touch && 'IntersectionObserver' in window) {
-  const visible = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    visible.disconnect();
-    if (!active) { active = true; loadScene(); }
-  }, {rootMargin:'100px'});
-  visible.observe(host);
+
+function startScene() {
+  clearTimeout(switchTimer);
+  controller?.abort();
+  controller = new AbortController();
+  const {signal} = controller, id = choice.value;
+  progress = 0;
+  busy = true;
+  ready = error = false;
+  updateUI();
+  // Abort fetch immediately and serialize the uninterruptible GLB decode.
+  // Rapid selector changes can never hold multiple decoded models at once.
+  serial = serial.then(() => {
+    if (!signal.aborted) return openScene(id,signal);
+  }).catch(reason => {
+    if (signal.aborted) return;
+    console.warn('Scene preview unavailable:',reason.message);
+    close(true);
+  });
 }
-choice.addEventListener('change', () => {
-  placeholder.src = `assets/paper/${choice.value.toLowerCase()}-cutaway.png`;
-  if (active) loadScene();
+
+function selectScene() {
+  const active = ready || busy;
+  clearTimeout(switchTimer);
+  controller?.abort();
+  viewer?.clear();
+  progress = 0;
+  ready = error = false;
+  syncVisibility();
+  busy = active && !device.saveData && !document.hidden && inView;
+  updateUI();
+  if (busy) switchTimer = setTimeout(startScene, 260);
+  else if (active) close();
+}
+
+start.addEventListener('click',startScene);
+choice.addEventListener('change',() => {
+  const value = choice.value;
+  if (entryFor(value)) {
+    selectedScene = value;
+    selectScene();
+    return;
+  }
+  // Menu actions leave the selected model and any in-progress request intact.
+  choice.value = selectedScene;
+  if (value === 'release') {
+    close();
+    start.focus({preventScroll:true});
+  } else if (value === 'closeup') {
+    viewer?.preset('close');
+  } else if (['auto','eco','detail'].includes(value)) {
+    qualityMode = value;
+    viewer?.setQuality(profile());
+    language();
+  }
 });
-top.addEventListener('click', () => preset(true));
-reset.addEventListener('click', () => preset());
-document.querySelector('#scene-zoom-in').addEventListener('click', () => zoom(.82));
-document.querySelector('#scene-zoom-out').addEventListener('click', () => zoom(1.22));
+get('top').addEventListener('click',() => viewer?.preset('top'));
+get('reset').addEventListener('click',() => viewer?.preset('overview'));
+get('zoom-in').addEventListener('click',() => viewer?.zoom(.82));
+get('zoom-out').addEventListener('click',() => viewer?.zoom(1.22));
+
+// Reading a page (even on desktop) should not fetch WebGL code or models.
+if ('IntersectionObserver' in window) {
+  inView = false;
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) loadData().catch(() => {});
+    visibility();
+  }).observe(stage);
+} else loadData().catch(() => {});
+document.addEventListener('visibilitychange',syncVisibility);
+window.addEventListener('pagehide',() => close());
+
 function setExpanded(value) {
   if (expanded === value) return;
   expanded = value;
   host.classList.toggle('is-expanded', value);
   if (value) { previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
-  else document.body.style.overflow = previousOverflow;
-  language(); resize();
+  else {
+    document.body.style.overflow = previousOverflow;
+    // Rotating a phone can reflow several screens of charts above this view.
+    // Restore the viewer only when its toolbar would otherwise be offscreen.
+    requestAnimationFrame(() => {
+      if (expanded) return;
+      const top = host.getBoundingClientRect().top;
+      const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      if (top < header || top > innerHeight - 120) {
+        window.scrollBy({top:top - header - 10, behavior:'instant'});
+      }
+    });
+  }
+  language();
 }
 fullscreen.addEventListener('click', async () => {
   if (expanded || document.fullscreenElement) {
@@ -247,13 +272,18 @@ fullscreen.addEventListener('click', async () => {
   }
   // Embedded browsers may deny native full screen; retain a viewport-filling view.
   setExpanded(true);
-  if (document.fullscreenEnabled) await host.requestFullscreen().catch(() => {});
+  // On small/touch screens keep the visual viewport in charge of rotation
+  // and browser chrome. Some embedded browsers expose a mismatched native
+  // fullscreen surface when the device scale changes.
+  if (!touch && innerWidth > 734 && document.fullscreenEnabled) {
+    await host.requestFullscreen().catch(() => {});
+  }
   if (!expanded && document.fullscreenElement === host) await document.exitFullscreen().catch(() => {});
 });
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement === host) nativeFullscreen = true;
   else if (nativeFullscreen) { nativeFullscreen = false; setExpanded(false); }
-  language(); resize();
+  language();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && expanded && !document.fullscreenElement) { setExpanded(false); fullscreen.focus(); }
@@ -266,4 +296,3 @@ document.addEventListener('keydown', event => {
     }
   }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });

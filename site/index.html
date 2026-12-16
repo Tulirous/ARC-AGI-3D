@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
+  <link rel="stylesheet" href="scene.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -19,7 +20,7 @@
   </div></header>
   <main id="main">
     <div class="hero-surface hero-motion">
-      <video id="hero-video" class="hero-background" width="1280" height="720" muted loop playsinline preload="none" poster="assets/hero-motion/arc-robots-hero.jpg" src="assets/hero-motion/arc-robots-hero.mp4" aria-hidden="true" tabindex="-1"></video>
+      <video id="hero-video" class="hero-background" width="1280" height="720" muted loop playsinline preload="none" poster="assets/hero-motion/arc-robots-hero.jpg" data-src="assets/hero-motion/arc-robots-hero.mp4" aria-hidden="true" tabindex="-1"></video>
       <section class="hero section-width" aria-labelledby="hero-title">
         <div class="hero-copy">
 
@@ -29,6 +30,7 @@
 
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#benchmark" data-i18n="hero.compare">Instructions &amp; control</a></div>
           <p class="release-note" id="release-status">SDK preview available · Paper, runtime and submissions pending</p>
+          <button id="hero-play" type="button" hidden>Play background video</button>
         </div>
 
       </section>
@@ -88,7 +90,7 @@
       <div class="rollout-player">
         <div class="rollout-main">
           <div class="rollout-stage">
-            <video id="rollout-video" width="960" height="540" poster="assets/rollouts/preview.jpg" preload="none" playsinline muted aria-labelledby="rollout-current"></video>
+            <video id="rollout-video" width="960" height="540" data-poster="assets/rollouts/preview.jpg" preload="none" playsinline muted aria-labelledby="rollout-current"></video>
             <a id="rollout-play" href="assets/rollouts/preview.mp4"><span class="sr-only" data-i18n="rollouts.play">Play video</span></a>
           </div>
           <div class="rollout-footer">
@@ -203,16 +205,29 @@
       <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
       <div class="scene-explorer" id="scene-explorer">
         <div class="scene-toolbar">
-          <label class="scene-picker"><span class="sr-only" data-i18n="explore.choose">Choose a scene</span><select id="scene-choice" aria-label="Choose a scene"><option value="RF02">RF02 · Library</option></select></label>
+          <label class="scene-picker"><span class="sr-only" data-i18n="explore.choose">Choose a scene</span>
+            <select id="scene-choice" aria-label="Choose a scene">
+              <option value="RF02">RF02 · Library</option>
+              <optgroup id="scene-quality" label="Quality">
+                <option value="auto" data-i18n="explore.auto">Auto</option>
+                <option value="eco" data-i18n="explore.eco">Power saver</option>
+                <option value="detail" data-i18n="explore.detail">High</option>
+              </optgroup>
+              <optgroup id="scene-options" label="Preview" hidden>
+                <option id="scene-closeup" value="closeup" data-i18n="explore.closeup">Close up</option>
+                <option id="scene-release" value="release" data-i18n="explore.release">Close 3D</option>
+              </optgroup>
+            </select>
+          </label>
           <div class="scene-actions"><button type="button" id="scene-top" disabled data-i18n="explore.top">Top view</button><button type="button" id="scene-reset" disabled data-i18n="explore.reset">Reset</button><button type="button" id="scene-fullscreen" data-i18n="explore.fullscreen">Full screen</button></div>
         </div>
         <div class="scene-stage" id="scene-stage" aria-busy="false">
-          <img class="scene-placeholder" src="assets/paper/rf02-cutaway.png" width="291" height="242" alt="">
-          <div class="scene-start"><button type="button" id="scene-start" class="button primary" data-i18n="explore.start">Explore in 3D</button></div>
+          <img class="scene-placeholder" src="assets/paper/rf02-cutaway.png" loading="lazy" decoding="async" width="291" height="242" alt="">
+          <div class="scene-start"><button type="button" id="scene-start" class="button primary" aria-describedby="scene-help" data-i18n="explore.start">Explore in 3D</button></div>
           <p id="scene-status" role="status" aria-live="polite"></p>
           <div class="scene-zoom" hidden><button type="button" id="scene-zoom-in" aria-label="Zoom in">+</button><button type="button" id="scene-zoom-out" aria-label="Zoom out">−</button></div>
         </div>
-        <div class="scene-foot"><span id="scene-help">Drag to rotate · Right-drag to pan · Scroll to zoom</span><span data-i18n="explore.preview">Static preview · no simulation</span></div>
+        <div class="scene-foot"><span id="scene-help"></span><span data-i18n="explore.preview">Static preview · no simulation</span></div>
       </div>
     </section>
     <section id="v2" class="section-width section-space" aria-labelledby="engine-title">
@@ -226,7 +241,7 @@
       </div>
       <figure class="engine-demo">
         <div class="engine-stage">
-          <video id="engine-video" muted playsinline preload="none" width="1152" height="648" poster="assets/engine/rf03.webp" aria-describedby="engine-caption"></video>
+          <video id="engine-video" muted playsinline preload="none" width="1152" height="648" data-poster="assets/engine/rf03.webp" aria-describedby="engine-caption"></video>
           <div class="engine-badge">RF03-L1 · AlohaMini2</div>
           <button type="button" id="engine-start" aria-label="Play simulation replay" hidden></button>
         </div>
@@ -260,9 +275,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=rollouts48"></script>
-  <script type="module" src="motion.js"></script>
-  <script type="module" src="scene-viewer.js"></script>
+  <script type="module" src="app.js?v=preview3"></script>
+  <script type="module" src="motion.js?v=2"></script>
+  <script type="module" src="scene-viewer.js?v=3"></script>
   <script type="module" src="demo.js?v=study2"></script>
   <script type="module" src="reveal.js?v=results1"></script>
 </body></html>
