@@ -36,6 +36,19 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 #benchmark,#rollouts>.section-space{padding-block:clamp(64px,7vw,100px)}
 #action-spaces{scroll-margin-top:125px}
 #action-spaces p,#rollouts .section-heading p{max-width:700px;text-wrap:balance}
+#actions-title{text-wrap:balance}
+.dimension-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:0 0 16px}
+.dimension-heading h3{font-size:24px;line-height:1.25;margin:0}
+.dimension-heading span,.instruction-pair dt span,.instruction-pair dd span{color:#55555b;font-size:15px;font-weight:400}
+.instruction-pair{margin:0 0 36px;border-block:1px solid var(--line)}
+.instruction-pair>div{display:grid;grid-template-columns:minmax(185px,28%) 1fr;align-items:center;gap:24px;padding:18px 0}
+.instruction-pair>div+div{border-top:1px solid var(--line)}
+.instruction-pair dt{font:600 23px/1.3 var(--font-display);color:#0067cf}
+.instruction-pair dt span,.instruction-pair dd span{display:block;font-family:var(--font-body);line-height:1.45;margin-top:4px}
+.instruction-pair dd{margin:0}
+.instruction-pair dd strong{font-size:19px;font-weight:550}
+#benchmark .stats{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px}
+#benchmark .stats span{display:block;padding-inline:8px;text-wrap:balance}
 .action-spaces{max-width:none;gap:clamp(20px,3vw,38px);margin-bottom:52px}
 .action-spaces article{display:flex;flex-direction:column;padding:clamp(22px,3vw,38px);border-radius:26px;background:var(--wash)}
 .action-space-title{margin:0 0 6px}
@@ -88,6 +101,14 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
   #rollout-preview{height:auto}
 }
 @media(max-width:734px){
+  .dimension-heading{flex-direction:column;gap:5px;margin-bottom:12px}
+  .dimension-heading h3{font-size:22px}
+  .instruction-pair>div{grid-template-columns:1fr;gap:8px;padding:16px 0}
+  .instruction-pair dt{font-size:21px}
+  .instruction-pair dt span{display:inline-block;margin:0 0 0 4px}
+  .instruction-pair dd strong{font-size:17px}
+  #benchmark .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  #benchmark .stats>div:nth-child(odd){border-left:0}
   .action-spaces{grid-template-columns:1fr;gap:16px;margin-bottom:38px}
   .action-spaces article+article{border:0;padding-top:22px}
   .action-spaces article .control-label{margin-bottom:16px}

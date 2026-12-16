@@ -362,6 +362,19 @@ assert.ok(film && !attributes(film).src && attributes(film).preload==='none','Ro
 assert.equal(attributes(film).poster,'assets/rollouts/preview.jpg');
 for(const id of ['action-spaces','rollouts','rollout-play','rollout-scene','rollout-levels','rollout-preview','book-rollout'])assert.ok(homeIds.has(id),id);
 const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
+// Instruction abstraction and robot control are independent dimensions.
+const overview=homepage.match(/<section id="benchmark"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(overview);
+const counts=[...overview.matchAll(/<strong>(\d+)<\/strong>\s*<span data-i18n="stats\.(\w+)"/g)];
+assert.deepEqual(Object.fromEntries(counts.map(([,n,key])=>[key,Number(n)])),
+  {scenes:12,tasks:48,instructions:2,controls:2});
+for(const term of ['Standard','Abstract','Semantic','Native']){
+  assert.ok(overview.includes(term),'Missing benchmark dimension: '+term);
+}
+for(const key of ['instructions.standard','instructions.abstract','instructions.standard.example',
+  'instructions.abstract.example','actions.high.title','actions.native.title','stats.instructions','stats.controls']){
+  assert.ok(overview.includes('data-i18n="'+key+'"')&&appSource.includes("'"+key+"':"),'Missing bilingual comparison: '+key);
+}
 for(const name of ['ARC-AGI-3D Semantic','ARC-AGI-3D Native']){
   assert.ok(homepage.replace(/<[^>]+>/g,'').includes(name));
   assert.ok(pages.get('guide.html').includes(name));

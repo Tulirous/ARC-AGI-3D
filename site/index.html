@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore ARC-AGI-3D Semantic and Native across 12 scenes and 48 tasks. Compare high-level interactions with robot control and watch simulated rollouts.">
-  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore ARC-AGI-3D Semantic and Native across 12 scenes and 48 tasks. Compare high-level interactions with robot control and watch simulated rollouts.">
+  <meta name="description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
+  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presentation.css?v=dimensions">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -22,9 +22,9 @@
 
           <p class="project-name">ARC–AGI–3D</p>
           <h1 id="hero-title" data-i18n-html="hero.title">Task execution.<br>From abstract goals.</h1>
-          <p class="hero-lead" data-i18n="hero.lead">Two levels of control in the same 3D worlds. Plan high-level interactions with Semantic or control the robot directly with Native.</p>
+          <p class="hero-lead" data-i18n="hero.lead">How much can an agent infer from a goal? Test it with detailed or abstract instructions, using high-level interactions or direct robot control.</p>
 
-          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#benchmark" data-i18n="hero.compare">Compare controls</a></div>
+          <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#benchmark" data-i18n="hero.compare">Instructions &amp; control</a></div>
           <p class="release-note" id="release-status">SDK preview available · Paper, runtime and submissions pending</p>
         </div>
 
@@ -32,10 +32,28 @@
     </div>
     <section id="benchmark" class="section-width section-space overview" aria-labelledby="actions-title">
       <div id="action-spaces" class="section-heading">
-        <h2 id="actions-title" data-i18n="actions.title">Two levels of control.</h2>
-        <p data-i18n="actions.intro">How would an agent return a library book? Both versions ask it to find the right shelf. What changes is how it gets the book there.</p>
+        <h2 id="actions-title" data-i18n="actions.title">Two instruction types. Two control levels.</h2>
+        <p data-i18n="actions.intro">The instruction determines what the agent must infer. The control level determines how it acts. The two choices give four combinations for each task.</p>
       </div>
-      <div class="action-spaces">
+      <div class="dimension-heading">
+        <h3 id="instruction-title" data-i18n="instructions.title">Instruction detail</h3>
+        <span data-i18n="instructions.context">RF02-L2 · Library example</span>
+      </div>
+      <dl class="instruction-pair" aria-labelledby="instruction-title">
+        <div>
+          <dt>Standard <span data-i18n="instructions.standard">Detailed instruction</span></dt>
+          <dd><strong data-i18n="instructions.standard.example">“Put the returned books back on the shelves.”</strong><span data-i18n="instructions.standard.note">The instruction names the objects and their destination.</span></dd>
+        </div>
+        <div>
+          <dt>Abstract <span data-i18n="instructions.abstract">Abstract instruction</span></dt>
+          <dd><strong data-i18n="instructions.abstract.example">“Return the books.”</strong><span data-i18n="instructions.abstract.note">The agent must infer where the books belong from the scene.</span></dd>
+        </div>
+      </dl>
+      <div class="dimension-heading">
+        <h3 id="control-title" data-i18n="controls.title">Control level</h3>
+        <span data-i18n="controls.context">Both versions support Standard and Abstract instructions.</span>
+      </div>
+      <div class="action-spaces" role="group" aria-labelledby="control-title">
         <article aria-labelledby="high-level-title">
           <div class="action-space-title"><h3 id="high-level-title">ARC-AGI-3D <span>Semantic</span></h3></div>
           <p class="control-label" data-i18n="actions.high.title">Semantic control</p>
@@ -51,7 +69,12 @@
           <a href="?rollout=RF02-L2#rollouts" id="book-rollout" data-i18n="actions.native.try">Watch Native reshelve books</a>
         </article>
       </div>
-      <div class="stats"><div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div><div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div><div><strong>2</strong><span data-i18n="stats.controls">levels of control</span></div></div>
+      <div class="stats">
+        <div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div>
+        <div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div>
+        <div><strong>2</strong><span data-i18n="stats.instructions">levels of instruction detail</span></div>
+        <div><strong>2</strong><span data-i18n="stats.controls">levels of control</span></div>
+      </div>
     </section>
     <section class="soft-section" id="rollouts" aria-labelledby="rollouts-title"><div class="section-width section-space">
       <div class="section-heading">
@@ -190,7 +213,7 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=dimensions"></script>
   <script type="module" src="motion.js"></script>
   <script type="module" src="scene-viewer.js"></script>
   <script type="module" src="demo.js"></script>

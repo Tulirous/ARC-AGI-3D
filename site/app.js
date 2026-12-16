@@ -19,10 +19,10 @@ const zh = {
   'demo.title':'亲手试一试。','demo.intro':'在独立的 HTTP 试玩页体验 ARC-AGI-3D Semantic 语义控制版的 G1/F 操作。试玩不计入官方成绩。','demo.choose':'选择场景','demo.launch':'开始试玩 · 新窗口','demo.help':'电脑键盘：WASD 移动 · Q/E 转向 · F 交互。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'SDK','nav.results':'结果','nav.docs':'文档',
-  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'同一套三维场景，两套控制层级。语义控制版（Semantic）让智能体规划高层交互，原生控制版（Native）让智能体直接控制机器人。',
-  'hero.watch':'观看回放','hero.compare':'对比控制层级',
+  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从具体指令到抽象目标，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
+  'hero.watch':'观看回放','hero.compare':'对比指令与控制',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站',
-  'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.controls':'控制层级',
+  'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.instructions':'指令抽象程度','stats.controls':'控制层级',
   'flow.title':'论文评测流程。',
   'flow.goal.title':'接收目标','flow.goal.text':'从具体或抽象的任务指令与初始场景出发。',
   'flow.plan.title':'首轮规划','flow.plan.text':'在首轮输出中说明所需步骤，自主决定如何推进任务。',
@@ -32,7 +32,11 @@ const zh = {
   'flow.t.title':'任务进度','flow.t.text':'完成时为 100 分，未完成时按进度计分。',
   'flow.u.title':'首轮步骤覆盖','flow.u.text':'首轮输出提及的参考必要步骤比例。',
   'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
-  'actions.title':'两套控制层级。','actions.intro':'同样是把书放回正确的书架，智能体需要控制到哪一步？',
+  'actions.title':'两种指令，两套控制层级。','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
+  'instructions.title':'指令的抽象程度','instructions.context':'RF02-L2 · 图书馆还书示例',
+  'instructions.standard':'具体指令','instructions.standard.example':'“把待还的书放回书架。”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
+  'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书。”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
+  'controls.title':'控制层级','controls.context':'两版均支持具体指令和抽象指令。',
   'actions.high.title':'语义控制版','actions.high.focus':'场景理解、规则推理、任务规划与高层交互',
   'actions.high.description':'智能体走到书旁，拿起书，再送到对应的书架。在 G1/F 中，智能体按 F 发起交互，环境根据当前位置和物体状态执行拿取或放置。',
   'actions.high.try':'试玩 G1/F 语义控制版',
@@ -67,7 +71,7 @@ function link(label,url,cls='button secondary'){const a=el('a',cls,label);a.href
 function setLanguage(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
-  const description=t('Explore ARC-AGI-3D Semantic and Native across 12 scenes and 48 tasks. Compare high-level interactions with robot control and watch simulated rollouts.','3DARC 在 12 个场景、48 个任务配置中提供语义控制版（Semantic）和原生控制版（Native）。对比两套控制层级，观看机器人任务回放。');
+  const description=t('Explore 48 tasks in 12 scenes. Pair Standard or Abstract instructions with Semantic or Native control in ARC-AGI-3D and watch simulated rollouts.','3DARC 的 12 个场景包含 48 个任务配置。具体指令（Standard）和抽象指令（Abstract）均可搭配语义控制版（Semantic）或原生控制版（Native）。');
   document.querySelector('meta[name="description"]').content=description;
   document.querySelector('meta[property="og:title"]').content=document.title;
   document.querySelector('meta[property="og:description"]').content=description;
@@ -80,7 +84,7 @@ function setLanguage(){
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();renderPaperResults();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Compare controls','对比控制层级'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link(t('v2 physics','v2 物理引擎'),'#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
+  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Instructions & control','对比指令与控制'),'#benchmark'),link(t('Paper results','论文结果'),'#leaderboard'),link(t('v2 physics','v2 物理引擎'),'#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
   const repository=safeLink(release.repository);
   if(repository)heroLinks.append(link('GitHub',repository));
   const paper=safeLink(release.paper);
