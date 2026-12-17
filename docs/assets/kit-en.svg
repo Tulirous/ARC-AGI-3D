@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="147" height="32" viewBox="0 0 147 32" role="img" aria-label="Download kit">
+  <title>Download kit</title>
+  <rect width="147" height="32" rx="7" fill="#e3fa80"/>
+  <g transform="translate(11 7) scale(.75)" color="#142e2c" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></g>
+  <text x="85.5" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#142e2c">Download kit</text>
+</svg>
