@@ -267,6 +267,9 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const base=repo+'/releases/download/'+tag+'/';
   assert.equal(preview.download_base,base);
   assert.equal(preview.official,false);
+  const heroRenderer=JSON.parse(fs.readFileSync(path.join(root,'assets/hero-motion/manifest.json'),'utf8')).renderer;
+  assert.equal(preview.renderer.three_revision,heroRenderer.revision);
+  assert.equal(preview.renderer.files['live/look.js'],heroRenderer.shader_bundle_sha256);
   const links=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a).href);
   const files=[preview.sdk,...preview.runtimes];
   assert.deepEqual(links.filter(href=>href.includes('/releases/download/')).sort(),
@@ -283,12 +286,13 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
       'g1-f':'G1/F','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
     }[track]),item.file+' robot mapping');
   }
-  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Linux x86_64','Python 3.12','144']){
+  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Linux x86_64','Python 3.12','Chrome','Chromium','144']){
     assert.ok(section.includes(token) && appSource.includes(token),'Bilingual preview scope '+token);
   }
   const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.deepEqual(guide.map(([,lang])=>lang),['en','zh']);
   for(const [,lang,html] of guide){
+    assert.ok(html.includes(preview.renderer.id) && html.includes('Chromium'));
     for(const track of ['g1-f','mini2-sdk','quanta-x1']){
       assert.ok(html.includes('arc-eval matrix --track '+track+'\n') ||
         html.includes('arc-eval matrix --track '+track+'</code>'),lang+' local plan '+track);
@@ -297,7 +301,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.ok(html.includes('24 × 2 = 48') && html.includes('48 × 2 = 96'));
     assert.doesNotMatch(html,/--task RF(?:0[13579]|11)-/);
     for(const content of [html,section]){
-      for(const token of [quickstart,request,'0.1.0a4','Semantic','Native','AlohaMini2','Quanta X1 Pro/G']){
+      for(const token of [quickstart,request,preview.sdk_version,'Semantic','Native','AlohaMini2','Quanta X1 Pro/G']){
         assert.ok(content.includes(token),'Missing evaluation information '+token);
       }
       const link=[...content.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(a=>a.href===request);

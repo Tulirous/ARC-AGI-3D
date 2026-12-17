@@ -1,7 +1,7 @@
 {
   "schema": "arc-evaluation-request-v2",
   "track": "g1-f",
-  "sdk_version": "0.1.0a4",
+  "sdk_version": "0.1.0a5",
   "model": {"name": "", "revision": "", "access_requirements": ""},
   "policy": {"repository": "", "commit": "", "adapter_path": "", "prompt_revision": ""},
   "reproduction": {"dependency_lock": "", "inference_entry": "", "hardware": "", "configuration": ""},

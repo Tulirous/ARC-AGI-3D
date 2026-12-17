@@ -8,7 +8,7 @@ ARC-AGI-3D 评测智能体如何在三维仿真场景中理解指令、观察环
 
 | 参与方式 | 每个模型与机器人组合的评测范围 |
 |---|---|
-| [下载与自测指南](docs/quickstart.md) · [v0.1.0a4 预览版](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) | **48 局**。6 个偶数编号场景 × 4 级 × 2 种指令。自测可选。 |
+| [下载与自测指南](docs/quickstart.md) · [v0.1.0a5 预览版](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5) | **48 局**。6 个偶数编号场景 × 4 级 × 2 种指令。自测可选。 |
 | [申请官方代测](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) · [申请说明](docs/submissions.md) | **96 局**。官方从头运行全部 12 个场景，公开部分也会重测。榜单只采用经审核的官方实测成绩。 |
 
 现可登记代测申请。团队先核对复现材料，待复现检查和运行环境验收通过后再安排评测。**GitHub 申请内容公开**，请勿填写密钥、令牌、密码或附上私有文件。
@@ -22,6 +22,12 @@ ARC-AGI-3D 评测智能体如何在三维仿真场景中理解指令、观察环
 | Native 原生控制 | Quanta X1 Pro/G | `quanta-x1` | 机器人专用控制指令，独立 MuJoCo 4.1.0 运行包 |
 
 每份申请选择一个控制层级和一款机器人。两款原生机器人共用 Native 榜，每条成绩注明所用机器人。请分别保留机器人配置、模型版本及[回合记录](docs/results.md)。
+
+## v0.1.0a5 本地自测画面
+
+[Linux 自测包](docs/quickstart.md)的三个接口各 48 局均使用 `arc-live-20261217`。每次观测按机器人当前机位生成 320 × 240 RGB 图像。G1/F 为 1 路，保留 16∶9 视野和上下黑边。AlohaMini2 为 5 路，Quanta X1 Pro/G 为 7 路。
+
+运行包使用从 24 关导出的场景资源，按仿真状态实时更新物体位置和朝向，再用新版 `look.js` 处理光照和画面。材质、突发事件特效及分辨率可能与网页不同。请在 Ubuntu 24.04 x86_64 上安装近期版本的 Google Chrome 或 Chromium，使用能正常开启浏览器沙箱的非 root 账户运行。SwiftShader 在本机使用 CPU 渲染，无需 GPU 或外部服务。
 
 ## 在浏览器中预览场景
 

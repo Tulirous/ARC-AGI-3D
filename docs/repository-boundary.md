@@ -8,12 +8,13 @@ This is the public integration and evaluation repository. The private simulator 
 | Pinned upstream policy infrastructure | `XPolicyLab/` Git submodule; retain upstream licensing |
 | Example policy and policy-server startup | `policy/`, `scripts/serve_policy.py` |
 | Single-task and 48-episode public suite configurations, dry-run entry point | `env_cfg/eval/`, `scripts/evaluate.py` |
+| Public camera renderer and per-file hashes | `runtime/renderer/`, `runtime/preview.json`. Download the six visual scene packs with the runtime. |
 | Certified image metadata and launcher | `runtime/release.json`, `scripts/runtime.py` |
 | Reproduction template, report format and contribution instructions | `submissions/`, `docs/`, `CONTRIBUTING.md` |
 | Project site, task introductions, reviewed result links | `site/` |
 | Reviewed static visual scene previews: 8 MiB each; only RF01, RF03, RF06 and RF10 may use 16 MiB | Only `site/assets/scenes/rf01.glb`–`rf12.glb`, bound by `scene-manifest.json` |
 | Private world generation, task rules, judge truth, reserved evaluation instances, native build inputs | Private engineering project only |
-| Compiled environment, redistributable assets and their notices | [Versioned release assets](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) for the public split, outside the Git tree |
+| Compiled environment, redistributable assets and their notices | [Versioned release assets](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5) for the public split, outside the Git tree |
 | Checkpoints and approved demonstration datasets | External artifact storage with hashes and download instructions |
 | Raw experiments, failures, judge logs, deployment backups | Private evidence storage; publish only reviewed summaries/artifacts |
 | Credentials, machine calibration, local controllers and private configs | Never in the public repository |

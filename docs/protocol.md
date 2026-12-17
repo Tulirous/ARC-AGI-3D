@@ -23,6 +23,8 @@ The team runs the entire 96-episode evaluation independently, including a fresh 
 
 ## Observation and action boundary
 
+The v0.1.0a5 preview uses `arc-live-20261217` to generate 320 × 240 RGB PNGs at each observation step. It draws the current simulated object and device poses from the robot's actual camera viewpoints. G1/F provides a single 16:9 view with black bars above and below. AlohaMini2 provides five views and Quanta X1 Pro/G provides seven. Record the browser version with the runtime and renderer when reproducing an experiment.
+
 - **G1/F** uses discrete high-level actions and contextual F interaction. The candidate environment exposes RGB, the selected instruction, visible HUD data and action feedback. It withholds absolute coordinates, object IDs and private failure reasons.
 - **Native** policies use the selected robot's permitted cameras and proprioception. Read sensor names, units and joint limits from the matching contract. Use a Python policy for either robot. The [XPolicyLab adapter](policy-integration.md) supports AlohaMini2 only.
 - The policy may use only observations supplied by the evaluation protocol. Keep private task graphs, debug state, object ground truth and viewer data out of policy inputs. Abstract trials must not receive the Standard instruction through metadata, callbacks or stored history.
@@ -40,7 +42,7 @@ Register the model revision, policy commit, prompts, dependencies, language, see
 
 For each suite, the counts of successful tasks, failed tasks, task timeouts, incomplete attempts and unattempted conditions must add to the planned total. Use **48 for local testing** and **96 for official evaluation**. Pair Standard and Abstract on the same scene, level and seed. The denominator per instruction type is 24 locally and 48 officially. A complete suite may contain failures and task timeouts. If any record is missing or incomplete, report coverage and reasons and withhold the complete-suite success rate.
 
-Use `arc-eval verify-suite runs/my-suite` to reconstruct a complete 0.1.0a4 public suite offline. The verifier checks the split, track, protocol, runtime digest, declared build metadata, model revision, budget and per-trial evidence. It cannot authenticate a runtime, hidden policy state or prior attempts. Keep sensor calibration, language and policy dependencies with the [reproduction materials](submissions.md). See [record checks](results.md).
+Use `arc-eval verify-suite runs/my-suite` to reconstruct a complete 0.1.0a5 public suite offline. The verifier checks the split, track, protocol, runtime digest, declared build metadata, model revision, budget and per-trial evidence. It cannot authenticate a runtime, hidden policy state or prior attempts. Keep sensor calibration, language and policy dependencies with the [reproduction materials](submissions.md). See [record checks](results.md).
 
 ## Official scores
 
@@ -55,5 +57,7 @@ In the historical H0 protocol, a source L2 need not succeed. Only the final vali
 ## 中文要点
 
 任选一个控制层级和一款机器人。Semantic 使用 G1/F。Native 可选 AlohaMini2 或 Quanta X1 Pro/G，两款机器人共榜，分别注明本体与协议。公开自测为 6 个偶数场景 × 4 级 × 两种指令，共 48 局。官方重新运行全部 12 个场景的 96 局，含公开部分。奇数场景的正式实例由官方另行封存，历史展示内容已公开。
+
+v0.1.0a5 使用 `arc-live-20261217`，每次观测按仿真状态和机器人机位生成 320 × 240 RGB PNG。G1/F 为 1 路，保留 16∶9 视野和上下黑边，AlohaMini2 为 5 路，Quanta X1 Pro/G 为 7 路。复现时请一并记录浏览器版本。
 
 每局独立重置。成功、任务失败、任务超时、未完成及未尝试五类合计应为自测 48 局或官方 96 局。离线核对只能检查本地记录的一致性。论文历史排程包含 144 个执行阶段和 120 个计分单元，两种现行评测均不含论文迁移链。

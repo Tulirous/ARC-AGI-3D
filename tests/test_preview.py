@@ -1,6 +1,7 @@
 """Keep published preview files, SDK plans and policy examples in sync."""
 import contextlib
 import csv
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -42,6 +43,29 @@ class PreviewTests(unittest.TestCase):
                     cli.main(["suite", "--track", track, "--policy", config["policy"], "--model", "mock",
                               "--model-revision", "mock", "--output", "unused"])
                     create.assert_called_once_with(endpoint)
+
+    def test_public_camera_renderer(self):
+        preview = json.loads((ROOT / "runtime/preview.json").read_text())
+        renderer = preview["renderer"]
+        self.assertIn(renderer["id"], (ROOT / "docs/quickstart.md").read_text())
+        base = ROOT / "runtime/renderer"
+        local = {name: base / name for name in (
+            "arc_live.py", "arc_robot.py", "live/look.js", "live/render.js",
+            "live/robot.js", "live/sync.js"
+        )}
+        for name in ["scene-three.js", "THIRD_PARTY_NOTICES.txt"]:
+            local["live/" + name] = ROOT / "site/vendor" / name
+        scenes = {task["task_id"].split("-")[0] for task in matrix("g1-f")}
+        self.assertEqual(len(scenes), 6)
+        for scene in scenes:
+            name = scene.lower() + ".png"
+            local["live/" + name] = ROOT / "site/assets/light" / name
+        files = renderer["files"]
+        self.assertEqual(set(files), set(local) | {f"live/{scene}.view.gz" for scene in scenes})
+        for name, digest in files.items():
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            if name in local:
+                self.assertEqual(hashlib.sha256(local[name].read_bytes()).hexdigest(), digest, name)
 
     def test_public_inventory_matches_every_plan(self):
         with (ROOT / "env_cfg/public-dev.csv").open(encoding="utf-8", newline="") as f:

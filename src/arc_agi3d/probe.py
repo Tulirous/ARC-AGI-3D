@@ -47,6 +47,7 @@ def main():
                         (args.output / f"{phase}-{i}.png").write_bytes(png)
             result = e.close()
         print(json.dumps({"track": args.track, "task": args.task, "instruction": before["instruction"],
+                          "renderer": e.manifest.get("renderer"),
                           "camera_order": sorted(after["images"]), "start": before["time"],
                           "end": after["time"], "close_status": result["status"],
                           "official": False}, ensure_ascii=False, indent=2))

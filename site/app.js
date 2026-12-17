@@ -57,7 +57,7 @@ const zh = {
   'eval.intro':'Semantic 语义控制使用 G1/F，单独排名。AlohaMini2 和 Quanta X1 Pro/G 共用 Native 原生控制榜。成绩会注明模型、版本和机器人。',
   'eval.public.title':'本地自测 · 48 局',
   'eval.public.scope':'开放 RF02、RF04、RF06、RF08、RF10、RF12 的 L1–L4，共 24 关。每关用普通和抽象两种英文指令各测一次。',
-  'eval.public.status':'Linux x86_64 · Python 3.12。请下载 SDK 和所选机器人的运行包。',
+  'eval.public.status':'48 局均使用新版相机画面。请更新 SDK 和运行包，并安装 Chrome 或 Chromium。需要 Linux x86_64 和 Python 3.12。',
   'eval.public.link':'安装与模型接入',
   'eval.public.release':'GitHub 发布页',
   'eval.official.title':'官方代测 · 96 局',
@@ -155,8 +155,8 @@ function renderRelease(){
   status.textContent=releaseFailed ? t('Release information could not be loaded.','暂时无法加载发布信息。')
     : release.status==='published'
     ? t('Benchmark release available','测评版本已发布')
-    : t('Linux preview v0.1.0a4 · 48 local episodes · Requests open for all 96 episodes',
-        'Linux 预览版 v0.1.0a4 · 开放 48 局自测与 96 局全量代测申请');
+    : t('Linux preview v0.1.0a5 · 48 local episodes · Requests open for all 96 episodes',
+        'Linux 预览版 v0.1.0a5 · 开放 48 局自测与 96 局全量代测申请');
   const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 // The v1 metadata uses the original robot names as its two board keys.
 function publishedRows(key){

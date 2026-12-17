@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.0a5](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5) — local robot camera rendering · 本地机器人相机渲染 — 2026-12-17
+
+- Use `arc-live-20261217` for all 48 public episodes per interface. The runtime combines static visual exports from six scenes and 24 levels with current object and camera poses. The new `look.js` provides lighting and post-processing. Materials, event effects and resolution can differ from the website.
+- Return 320 × 240 RGB images at each observation step. G1/F keeps one letterboxed 16:9 view. AlohaMini2 has five views and Quanta X1 Pro/G has seven.
+- Install the matching [SDK and Linux runtime](docs/quickstart.md) plus a recent local Google Chrome or Chromium. Use a non-root account with a working browser sandbox. SwiftShader renders on the CPU without external network calls. If the browser is missing, rendering fails instead of reverting to the simplified renderer from 0.1.0a4.
+- Keep the official evaluation at 96 independent episodes per model and robot, including a fresh run of all public tasks. Certification remains pending.
+
+三个接口的 48 局公开自测均按实时物体位姿和机器人机位生成 320 × 240 RGB 图像。G1/F 保留 16∶9 视野和上下黑边，AlohaMini2 与 Quanta X1 Pro/G 分别提供 5 路和 7 路。新版使用 6 场景 24 关的视觉资源和 `look.js` 光照与后处理，材质、事件特效及分辨率可能与网页不同。
+
+请按[快速开始](docs/quickstart.md)配套安装 SDK、Linux 运行包和近期版本的 Chrome 或 Chromium。使用能正常开启浏览器沙箱的非 root 账户，SwiftShader 在本机用 CPU 渲染。缺少浏览器会报错，不会回退到旧版画面。官方代测仍独立重跑全部 96 局，正式认证待完成。
+
 ## [0.1.0a4](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) — public self-test preview — 2026-12-16
 
 - Limit public runs, default matrices and offline suite checks to `public-even-v1`. Six even-numbered scenes × four levels × two instruction types give 48 independent episodes per robot. The G1/F paper-transfer flag only reconstructs the historical schedule.

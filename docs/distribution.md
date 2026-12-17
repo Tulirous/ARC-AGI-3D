@@ -4,9 +4,11 @@ The public repository contains interfaces, evaluation-client tooling, examples a
 
 ## Preview packages
 
-The [quickstart](quickstart.md) lists the current [v0.1.0a4 release assets](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4), prerequisites and startup commands. Check availability for the robot you intend to test. A Git clone or GitHub source archive contains the client and support files. Obtain the matching runtime separately.
+The [quickstart](quickstart.md) lists the current [v0.1.0a5 release assets](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5), prerequisites and startup commands. Check availability for the robot you intend to test. A Git clone or GitHub source archive contains the client and support files. Obtain the matching runtime separately.
 
-The development packages target Linux x86_64, CPython 3.12 and Node.js 22.18.0. G1/F and AlohaMini2 use MuJoCo 3.3.7. Quanta X1 Pro/G uses a separate MuJoCo 4.1.0 package. Follow each package's instructions and retain its notices. The Docker launcher in `scripts/runtime.py` has a separate manifest for a certified image and remains gated pending acceptance.
+The development packages target Ubuntu 24.04 x86_64 with system CPython 3.12. They include Node.js 22.18.0. G1/F and AlohaMini2 use MuJoCo 3.3.7. Quanta X1 Pro/G uses a separate MuJoCo 4.1.0 package. Follow each package's instructions and retain its notices. The Docker launcher in `scripts/runtime.py` has a separate manifest for a certified image and remains gated pending acceptance.
+
+Both v0.1.0a5 packages include the `arc-live-20261217` renderer and visual assets for 24 public levels. Install a recent Google Chrome or Chromium separately and run as a non-root user with a working browser sandbox. SwiftShader renders each observation locally on the CPU. The renderer does not fetch assets from the website or call external services. A missing browser stops rendering. The [previous package](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) used simplified physics geometry without a browser.
 
 Only the six even-numbered scenes are in scope for a public self-test. The preview keeps official instances of the remaining six scenes outside the download. Public site demonstrations include all twelve scene families.
 

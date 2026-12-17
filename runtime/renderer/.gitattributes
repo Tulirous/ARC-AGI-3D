@@ -1,0 +1,2 @@
+# Generated shader bundle must keep the exact bytes of the web demo.
+live/look.js -text -diff linguist-generated=true

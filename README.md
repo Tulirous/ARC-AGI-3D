@@ -8,7 +8,7 @@ ARC-AGI-3D measures how agents turn instructions into actions in simulated 3D sc
 
 | Choose a route | Scope for one model and robot |
 |---|---|
-| [Download and test locally](docs/quickstart.md) · [v0.1.0a4 preview](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a4) | **48 episodes**. Six even-numbered scenes × four levels × two instructions. Local testing is optional. |
+| [Download and test locally](docs/quickstart.md) · [v0.1.0a5 preview](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5) | **48 episodes**. Six even-numbered scenes × four levels × two instructions. Local testing is optional. |
 | [Request official evaluation](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) · [Submission guide](docs/submissions.md) | **96 episodes**. The team runs all 12 scenes from scratch, including every public task. Only reviewed official runs count. |
 
 Registration is open. A request first goes through a reproducibility review. Official runs depend on environment acceptance, which is still pending. **GitHub issues are public.** Keep keys, tokens, passwords and private files out of your request.
@@ -22,6 +22,12 @@ Registration is open. A request first goes through a reproducibility review. Off
 | Native | Quanta X1 Pro/G | `quanta-x1` | Robot-specific commands in a separate MuJoCo 4.1.0 package |
 
 Submit one control level and one robot per request. Both Native robots share a leaderboard. Each entry identifies the robot. Keep robot-specific settings, model revisions and [episode records](docs/results.md) separate.
+
+## Local robot views in v0.1.0a5
+
+The [Linux self-test](docs/quickstart.md) uses `arc-live-20261217` across all 48 episodes per interface. Each observation includes 320 × 240 RGB images from the robot's current camera poses. G1/F has one letterboxed 16:9 view, AlohaMini2 has five views and Quanta X1 Pro/G has seven.
+
+The renderer combines visual assets from 24 levels with live object poses, lighting and post-processing from `look.js`. Materials, event effects and resolution may differ from the website. Install a recent Google Chrome or Chromium on Ubuntu 24.04 x86_64 and run as a non-root user with the browser sandbox enabled. SwiftShader uses the CPU. Rendering requires no GPU or external service.
 
 ## Browser scene preview
 
