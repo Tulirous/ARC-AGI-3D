@@ -26,7 +26,7 @@ const zh = {
   'explore.auto':'自动','explore.eco':'节能','explore.detail':'精细','explore.closeup':'近景','explore.release':'关闭 3D',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'评测','nav.results':'结果','nav.docs':'文档',
   'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'在三维环境中，智能体能否从抽象目标出发完成任务？在高层控制和原生控制两条赛道上，对比普通指令与抽象指令下的任务执行。',
-  'hero.watch':'观看回放','hero.evaluate':'评测模型',
+  'hero.paper':'论文（PDF）',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站',
   'stats.scenes':'日常场景','stats.tasks':'任务','stats.instructions':'指令抽象程度','stats.controls':'机器人控制层级',
   'flow.title':'论文评测流程 · 高层控制',
@@ -76,7 +76,7 @@ const zh = {
   'eval.official.guide':'申请流程与计分',
   'resources.docs':'测评指南',
   'results.title':'论文实验结果。','results.intro':'在高层控制赛道上，10 种智能体配置各自独立测试了 96 个任务变体。使用普通指令时，480 局中完成了 95 局。使用抽象指令时，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立测试 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
-  'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
+  'paper.title':'论文与引用','paper.note':'引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.status':'发布状态'
 };
 let lang='en', track='g1', release={}, paperResults=null, paperAnalysis=null;
@@ -145,17 +145,15 @@ function setLanguage(){
   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
-  const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Evaluate a model','评测模型'),'#evaluate'),link(t('Paper results','论文结果'),'#leaderboard'),link(t('SDK guide','SDK 指南'),'guide.html'));
-  const repository=safeLink(release.repository);
-  if(repository)heroLinks.append(link('GitHub',repository));
-  const paper=safeLink(release.paper);
-  if(paper)heroLinks.append(link(t('Paper','论文'),paper));
-  const note=document.querySelector('[data-i18n="paper.note"]');
-  note.hidden=Boolean(paper && release.citation);
-  if(paper)note.textContent=t('Citation pending author confirmation.','引用信息待作者确认。');
-  else if(release.citation)note.textContent=t('Paper link pending author confirmation.','论文链接待作者确认。');
-  const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
+  // Keep all three links available before the release metadata arrives.
+  const paper=safeLink(release.paper) || document.getElementById('hero-paper').href;
+  document.querySelector('[data-i18n="paper.note"]').hidden=Boolean(release.citation);
+  const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}
+  const readPaper=link(t('Read the paper','阅读论文'),paper,'button primary');
+  readPaper.target='_blank';
+  readPaper.rel='noopener noreferrer';
+  document.getElementById('paper-link').replaceChildren(readPaper);
+  const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 // The v1 metadata uses the original robot names as its two board keys.
 function publishedRows(key){
   const entries=release.leaderboards?.[key];
@@ -212,7 +210,7 @@ setLanguage();
 initReplay();
 initRollouts();
 try{
-  const response=await fetch('release.json');if(!response.ok)throw Error('Unavailable release metadata');
+  const response=await fetch('release.json?v=resources-17');if(!response.ok)throw Error('Unavailable release metadata');
   const data=await response.json();if(data?.schema!=='arc-public-site-v1')throw Error('Invalid release metadata');
   release=data;setLanguage();
 }catch{

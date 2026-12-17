@@ -665,7 +665,27 @@ for(const name of ['ARC-AGI-3D High-Level','ARC-AGI-3D Native']){
   assert.ok(pages.get('guide.html').includes(name));
 }
 assert.doesNotMatch(homepage+appSource,/eval-evidence|eval\.checks\.|预览版验证范围|Preview checks|SHA256SUMS|release-status|release-note|语义控制|Semantic|G1\s*\/\s*F/);
-assert.doesNotMatch(homepage.match(/<div id="hero-resource-links".*?<\/div>/)[0],/#v2|MuJoCo/);
+{
+  const heroLinks=homepage.match(/<div id="hero-resource-links"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(heroLinks,'Missing homepage resource links');
+  assert.doesNotMatch(heroLinks,/#v2|MuJoCo/);
+  const buttons=[...heroLinks.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag));
+  assert.deepEqual(buttons.map(a=>a.href),[
+    'https://huggingface.co/datasets/Tulirous/ARC-AGI-3D',
+    'https://github.com/Tulirous/ARC-AGI-3D',
+    'https://tulirous.github.io/ARC-AGI-3D/ARC-AGI-3D.pdf'
+  ]);
+  assert.equal(buttons[1].href,release.repository);
+  assert.equal(buttons[2].href,release.paper);
+  assert.equal(buttons[2].type,'application/pdf');
+  assert.ok(buttons.every(a=>a.target==='_blank' && a.rel.includes('noopener')));
+  assert.deepEqual([...heroLinks.matchAll(/<img\b[^>]*>/g)].map(([tag])=>attributes(tag).src),
+    ['assets/links/hugging-face.svg','assets/links/github.svg']);
+  assert.match(heroLinks,/data-i18n="hero.paper">Paper \(PDF\)/);
+  assert.ok(appSource.includes("'hero.paper':'论文（PDF）'"));
+  const manuscript=fs.readFileSync(path.join(root,path.basename(new URL(release.paper).pathname)));
+  assert.equal(manuscript.subarray(0,5).toString(),'%PDF-');
+}
 assert.doesNotMatch(appSource.slice(appSource.indexOf('function renderRelease('),appSource.indexOf('function publishedRows(')),/#v2|MuJoCo/);
 for(const label of ['高层控制赛道','原生控制赛道','双视角观察、离散导航与交互','底盘运动、关节目标与夹爪控制']){
   assert.ok(appSource.includes(label),label);

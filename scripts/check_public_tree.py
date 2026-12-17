@@ -14,6 +14,9 @@ ALLOWED={'.github','.gitignore','LICENSE','README.md','README.zh-CN.md','docs','
 PRIVATE_SUFFIXES={'.so','.jsc','.onnx','.pt','.ckpt','.safetensors','.hdf5','.zip','.glb','.gltf',
                   '.obj','.fbx','.blend','.usd','.usda','.usdc','.usdz','.stl','.dae','.mjb','.pyc'}
 TOKEN=re.compile(rb'-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}')
+# Only the reviewed, byte-identical manuscript may exceed the normal asset limit.
+PAPER_PATH='site/ARC-AGI-3D.pdf'
+PAPER_SHA256='7a3361496f2c8c7fcb2c5059d2951299eb7d965796639ab9fbe055ffc161b6e1'
 PREVIEW_ROOT=ROOT/'site/assets/scenes'
 PREVIEW_FILES={f'site/assets/scenes/rf{i:02d}.glb' for i in range(1,13)}
 PREVIEW_LIMIT=8*1024*1024
@@ -273,7 +276,9 @@ def main():
             failures.append(name+': runtime/data/credential artifact')
         if not path.is_file():failures.append(name+': tracked file missing');continue
         data=path.read_bytes();count+=1
-        if len(data)>(preview_limit(name) if preview else 3*1024*1024):failures.append(name+': large artifact belongs in release storage')
+        if name==PAPER_PATH:
+            if hashlib.sha256(data).hexdigest()!=PAPER_SHA256:failures.append(name+': unexpected paper revision')
+        elif len(data)>(preview_limit(name) if preview else 3*1024*1024):failures.append(name+': large artifact belongs in release storage')
         if TOKEN.search(data):failures.append(name+': potential credential')
     if PREVIEW_ROOT.exists():
         try:check_scene_previews()

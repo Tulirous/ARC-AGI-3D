@@ -1,10 +1,10 @@
 {
   "schema": "arc-public-site-v1",
   "status": "preparing",
-  "updated": "2026-12-02",
+  "updated": "2026-12-17",
   "repository": "https://github.com/Tulirous/ARC-AGI-3D",
   "repository_candidate": "https://github.com/Tulirous/ARC-AGI-3D",
-  "paper": null,
+  "paper": "https://tulirous.github.io/ARC-AGI-3D/ARC-AGI-3D.pdf",
   "runtime": null,
   "submission": null,
   "demo_video": null,

@@ -150,11 +150,15 @@ section[aria-labelledby="flow-title"]{padding-bottom:140px}
 @media(max-width:1000px){
   .resource-chart .appendix-axis span:nth-child(even){display:none}
 }
+.hero-actions .button{gap:8px;padding-block:9px;min-height:46px}
+.hero-actions img,.hero-actions svg{flex:none}
+@media(max-width:480px){
+  .hero-actions{display:grid;grid-template-columns:1fr 1fr}
+  .hero-actions .button{gap:6px;padding-inline:8px;min-height:44px}
+  .hero-actions .button:first-child{grid-column:1/-1}
+}
 @media(max-width:420px){
   .resource-chart .appendix-axis span:not(:first-child):not(:last-child){display:none}
-  .hero-actions{display:grid;grid-template-columns:1fr 1fr}
-  .hero-actions .button{padding-inline:8px}
-  .hero-actions .button:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;min-width:48%}
   .hero h1{font-size:clamp(30px,9.7vw,40px)}
   .site-header nav a{font-size:12px}
   .site-header nav .nav-demo{padding:7px 9px}
