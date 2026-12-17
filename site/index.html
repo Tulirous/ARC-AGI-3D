@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
-  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
+  <meta name="description" content="ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.">
+  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=kit-a5">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=paper-17a">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
@@ -26,10 +26,9 @@
 
           <p class="project-name">ARC–AGI–3D</p>
           <h1 id="hero-title" data-i18n-html="hero.title">Task execution.<br>From abstract goals.</h1>
-          <p class="hero-lead" data-i18n="hero.lead">How much can an agent infer from a goal? Test it with detailed or abstract instructions, using high-level interactions or direct robot control.</p>
+          <p class="hero-lead" data-i18n="hero.lead">How well can agents execute tasks from abstract goals in 3D environments? Compare Standard and Abstract instructions across the High-Level and Native control tracks.</p>
 
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#evaluate" data-i18n="hero.evaluate">Evaluate a model</a></div>
-          <p class="release-note" id="release-status">Linux preview v0.1.0a5 · 48 local episodes · Requests open for all 96 episodes</p>
         </div>
 
       </section>
@@ -38,54 +37,54 @@
     <section id="benchmark" class="section-width section-space overview" aria-labelledby="actions-title">
       <div id="action-spaces" class="section-heading">
         <h2 id="actions-title" data-i18n-html="actions.title">Two instruction types. Two control levels.</h2>
-        <p data-i18n="actions.intro">The instruction determines what the agent must infer. The control level determines how it acts. The two choices give four combinations for each task.</p>
+        <p data-i18n="actions.intro">Across five domains, 12 scenes each offer four tasks (L1–L4). Every task pairs Standard and Abstract instructions with the same initial state and success criteria.</p>
       </div>
       <div class="dimension-heading">
-        <h3 id="instruction-title" data-i18n="instructions.title">Instruction detail</h3>
-        <span data-i18n="instructions.context">RF02-L2 · Library example</span>
+        <h3 id="instruction-title" data-i18n="instructions.title">Instruction abstraction</h3>
+        <span data-i18n="instructions.context">Library example · Figure 1</span>
       </div>
       <dl class="instruction-pair" aria-labelledby="instruction-title">
         <div>
-          <dt>Standard <span data-i18n="instructions.standard">Detailed instruction</span></dt>
-          <dd><strong data-i18n="instructions.standard.example">“Put the books from the return table back on the shelves.”</strong><span data-i18n="instructions.standard.note">The instruction names the objects and their destination.</span></dd>
+          <dt>Standard <span data-i18n="instructions.standard">Standard instruction</span></dt>
+          <dd><strong data-i18n="instructions.standard.example">“Return the books on the book cart to the shelves.”</strong><span data-i18n="instructions.standard.note">The instruction names the objects and their destination.</span></dd>
         </div>
         <div>
           <dt>Abstract <span data-i18n="instructions.abstract">Abstract instruction</span></dt>
-          <dd><strong data-i18n="instructions.abstract.example">“Return the books”</strong><span data-i18n="instructions.abstract.note">The agent must infer where the books belong from the scene.</span></dd>
+          <dd><strong data-i18n="instructions.abstract.example">“Return the books.”</strong><span data-i18n="instructions.abstract.note">The agent must infer where the books belong from the scene.</span></dd>
         </div>
       </dl>
       <div class="dimension-heading">
-        <h3 id="control-title" data-i18n="controls.title">Control level</h3>
-        <span data-i18n="controls.context">Both versions support Standard and Abstract instructions.</span>
+        <h3 id="control-title" data-i18n="controls.title">Robot control</h3>
+        <span data-i18n="controls.context">Both tracks support all 96 instruction variants.</span>
       </div>
       <div class="action-spaces" role="group" aria-labelledby="control-title">
         <article aria-labelledby="high-level-title">
-          <div class="action-space-title"><h3 id="high-level-title">ARC-AGI-3D <span>Semantic</span></h3></div>
-          <p class="control-label" data-i18n="actions.high.title">Semantic control</p>
-          <p class="control-focus" data-i18n="actions.high.focus">Scene understanding, rule reasoning, task planning and high-level interaction</p>
-          <p data-i18n="actions.high.description">The agent moves to the book, picks it up and puts it on the correct shelf. In G1/F, the agent presses F to interact and the environment handles the grab or placement.</p>
-          <a href="#demo" data-i18n="actions.high.try">Try Semantic with G1/F</a>
+          <div class="action-space-title"><h3 id="high-level-title">ARC-AGI-3D <span>High-Level</span></h3></div>
+          <p class="control-label" data-i18n="actions.high.title">High-Level control track</p>
+          <p class="control-focus" data-i18n="actions.high.focus">Dual views, discrete navigation and interaction</p>
+          <p data-i18n="actions.high.description">Use the head camera and a switchable third-person view to guide Unitree G1. The interact command picks up or shelves a book based on the robot’s position and orientation.</p>
+          <a href="#demo" data-i18n="actions.high.try">Try High-Level control</a>
         </article>
         <article aria-labelledby="native-title">
           <div class="action-space-title"><h3 id="native-title">ARC-AGI-3D <span>Native</span></h3></div>
-          <p class="control-label" data-i18n="actions.native.title">Native control</p>
-          <p class="control-focus" data-i18n="actions.native.focus">Autonomous decision-making, motion control, physical contact and fine manipulation</p>
-          <p data-i18n="actions.native.description">The agent positions the base, guides the arm, closes the gripper on the book and releases it on the shelf. The grasp depends on contact and friction in the simulator.</p>
-          <a href="?rollout=RF02-L2#rollouts" id="book-rollout" data-i18n="actions.native.try">Watch Native reshelve books</a>
+          <p class="control-label" data-i18n="actions.native.title">Native control track</p>
+          <p class="control-focus" data-i18n="actions.native.focus">Base motion, joint targets and gripper control</p>
+          <p data-i18n="actions.native.description">The track supports five simulated robots. To reshelve a book, the agent uses camera views and proprioception to grasp it, carry it, align it upright and release it. The book must stay in place after the gripper withdraws.</p>
+          <a href="?rollout=RF02-L2#rollouts" id="book-rollout" data-i18n="actions.native.try">Watch a Native reshelving rollout</a>
         </article>
       </div>
       <div class="stats">
         <div><strong>12</strong><span data-i18n="stats.scenes">everyday scenes</span></div>
-        <div><strong>48</strong><span data-i18n="stats.tasks">task configurations</span></div>
-        <div><strong>2</strong><span data-i18n="stats.instructions">levels of instruction detail</span></div>
-        <div><strong>2</strong><span data-i18n="stats.controls">levels of control</span></div>
+        <div><strong>48</strong><span data-i18n="stats.tasks">tasks</span></div>
+        <div><strong>2</strong><span data-i18n="stats.instructions">levels of instruction abstraction</span></div>
+        <div><strong>2</strong><span data-i18n="stats.controls">levels of robot control</span></div>
       </div>
     </section>
     <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="demo.label">Demo version · Unscored</p>
         <h2 id="demo-title" data-i18n="demo.title">Your turn.</h2>
-        <p data-i18n="demo.intro">Try G1/F Semantic control in MuJoCo. Standard instructions spell out the requirements. Abstract instructions leave more details for you to infer. Play is unscored in both languages.</p>
+        <p data-i18n="demo.intro">Guide Unitree G1 on the High-Level track. Choose a Standard or Abstract instruction in either language. Press F to interact. Demo runs are unscored.</p>
       </div>
       <div class="demo-card" id="demo-game" data-mode="idle">
         <div class="demo-bar">
@@ -133,7 +132,7 @@
           </div>
         </div>
         <div class="demo-info">
-          <span>MuJoCo · G1 / F</span>
+          <span>MuJoCo · Unitree G1</span>
           <span data-i18n="demo.keys">WASD move · Q/E turn · C camera · F interact · R restart</span>
         </div>
         <p id="demo-help" data-i18n="demo.help">The simulation opens in this tab on our HTTP server. Use the keyboard or the on-screen controls.</p>
@@ -141,23 +140,23 @@
     </section>
     <section class="section-width" aria-labelledby="flow-title">
       <div class="benchmark-flow" aria-labelledby="flow-title">
-        <h3 id="flow-title" data-i18n="flow.title">Paper evaluation flow.</h3>
+        <h3 id="flow-title" data-i18n="flow.title">High-Level evaluation in the paper</h3>
         <ol class="flow-steps">
-          <li><span class="flow-step-number" aria-hidden="true">01</span><h4 data-i18n="flow.goal.title">Receive the goal</h4><p data-i18n="flow.goal.text">Start from a concrete or abstract instruction and the initial scene.</p></li>
-          <li><span class="flow-step-number" aria-hidden="true">02</span><h4 data-i18n="flow.plan.title">Make an initial plan</h4><p data-i18n="flow.plan.text">State the necessary steps in the first response, then choose how to proceed.</p></li>
-          <li class="flow-loop"><span class="flow-step-number" aria-hidden="true">03</span><h4 data-i18n="flow.loop.title">Observe and act</h4><p data-i18n="flow.loop.text">Gather information, execute an action and observe again. Adapt as the scene changes.</p><span class="flow-loop-label" data-i18n="flow.loop.repeat">Repeat throughout the episode</span></li>
-          <li><span class="flow-step-number" aria-hidden="true">04</span><h4 data-i18n="flow.score.title">Record and score</h4><p data-i18n="flow.score.text">Record task completion, termination reasons and the execution trace, then compute process diagnostics.</p></li>
+          <li><span class="flow-step-number" aria-hidden="true">01</span><h4 data-i18n="flow.goal.title">Receive the goal</h4><p data-i18n="flow.goal.text">Start with a Standard or Abstract instruction and two views of the scene.</p></li>
+          <li><span class="flow-step-number" aria-hidden="true">02</span><h4 data-i18n="flow.plan.title">Set subgoals</h4><p data-i18n="flow.plan.text">Identify what to inspect and which steps the task may require.</p></li>
+          <li class="flow-loop"><span class="flow-step-number" aria-hidden="true">03</span><h4 data-i18n="flow.loop.title">Observe and act</h4><p data-i18n="flow.loop.text">Choose up to five actions per decision. Use visual feedback to adjust the next move.</p><span class="flow-loop-label" data-i18n="flow.loop.repeat">Repeat throughout the episode</span></li>
+          <li><span class="flow-step-number" aria-hidden="true">04</span><h4 data-i18n="flow.score.title">Check completion</h4><p data-i18n="flow.score.text">A trial succeeds if the task is complete before the episode ends. The primary score is the success rate.</p></li>
         </ol>
-        <div class="flow-metric-heading" data-i18n="flow.metrics">Process diagnostics</div>
+        <div class="flow-metric-heading" data-i18n="flow.metrics">Episode diagnostics · Figures 2–3</div>
         <dl class="flow-metrics">
-          <div><dt><span class="flow-metric-symbol" aria-hidden="true">T</span><span data-i18n="flow.t.title">Task progress</span></dt><dd data-i18n="flow.t.text">A completed task scores 100. Partial scores reflect progress.</dd></div>
-          <div><dt><span class="flow-metric-symbol" aria-hidden="true">U</span><span data-i18n="flow.u.title">First-response coverage</span></dt><dd data-i18n="flow.u.text">The share of reference steps stated in the first response.</dd></div>
-          <div><dt><span class="flow-metric-symbol" aria-hidden="true">C</span><span data-i18n="flow.c.title">View-time consistency</span></dt><dd data-i18n="flow.c.text">The share of valid game time spent on task-relevant cameras.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">Goal<sub>fin</sub></span><span data-i18n="flow.goalfin.title">Final milestone progress</span></dt><dd data-i18n="flow.goalfin.text">The fraction of milestones still satisfied at the end of the episode.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">U</span><span data-i18n="flow.u.title">Workflow coverage</span></dt><dd data-i18n="flow.u.text">The share of reference steps the agent mentions in public output, measured at the first response, round 20 and episode end.</dd></div>
+          <div><dt><span class="flow-metric-symbol" aria-hidden="true">E</span><span data-i18n="flow.energy.title">Energy budget</span></dt><dd data-i18n="flow.energy.text">Start with 100 units. Movement, blocking and invalid interactions cost energy. New milestones restore energy. Zero means failure.</dd></div>
         </dl>
       </div>
     </section>
     <section id="leaderboard" class="results-section"><div class="section-width section-space">
-      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">Ten agent configurations each attempted the same 48 tasks under G1/F Semantic control. They completed 95 of 480 trials with standard instructions and 81 of 480 with abstract instructions.</p></div>
+      <div class="section-heading"><h2 data-i18n="results.title">Paper results.</h2><p data-i18n="results.intro">On the High-Level track, ten agent configurations each ran 96 independent trials. Together they completed 95 of 480 trials with Standard instructions and 81 of 480 with Abstract instructions.</p></div>
       <div id="paper-highlights" class="paper-highlights"></div>
       <section id="study" aria-labelledby="study-heading" hidden></section>
       <div class="results-comparison">
@@ -171,13 +170,13 @@
         <summary data-i18n="results.execution">Termination reasons, resource use and timing</summary>
         <div id="paper-appendix" class="paper-appendix"></div>
       </details>
-      <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">Semantic</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">Native</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
+      <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">High-Level</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">Native</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
     <section class="soft-section" id="rollouts" aria-labelledby="rollouts-title"><div class="section-width section-space">
       <div class="section-heading">
         <p class="eyebrow">ARC-AGI-3D Native · Quanta X1 Pro/G</p>
         <h2 id="rollouts-title" data-i18n="rollouts.title">Task rollouts.</h2>
-        <p data-i18n="rollouts.intro">Watch the 60-second highlights or explore 48 runs across 12 scenes. These demo runs use simulator ground truth and do not count toward official scores.</p>
+        <p data-i18n="rollouts.intro">Watch the 60-second highlights or explore 48 rollouts across 12 scenes. These Native demonstrations use privileged simulator state and do not count toward autonomous agent scores.</p>
       </div>
       <div class="rollout-player">
         <div class="rollout-main">
@@ -237,7 +236,7 @@
         <h3 data-i18n="engine.contact">How the cloth moves</h3>
         <p data-i18n="engine.ipc">IPC handles cloth self-contact and contact with static supports. The moving gripper uses MuJoCo’s standard contact constraints.</p>
         <h3 data-i18n="engine.step">Inside one control step</h3>
-        <p data-i18n="engine.rate">At 50 Hz, each command lasts 20 ms. RF03 uses eight 2.5 ms physics steps in that interval. Rigid-body scenes use ten 2 ms steps.</p>
+        <p data-i18n="engine.rate">In this 50 Hz demonstration, each 20 ms command spans eight 2.5 ms physics steps. Rigid-body scenes use ten 2 ms steps over the same interval.</p>
       </div>
       <figure class="engine-demo">
         <div class="engine-stage">
@@ -270,7 +269,7 @@
     <section id="evaluate" class="section-width section-space evaluation-section" aria-labelledby="evaluate-title">
       <div class="section-heading">
         <h2 id="evaluate-title" data-i18n="eval.title">Evaluate your model.</h2>
-        <p data-i18n="eval.intro">G1/F has its own Semantic leaderboard. AlohaMini2 and Quanta X1 Pro/G share the Native leaderboard. Each entry identifies the model, version and robot.</p>
+        <p data-i18n="eval.intro">The current SDK offers Unitree G1 on the High-Level track and AlohaMini2 or Quanta X1 Pro/G on the Native track. Results are reported separately for each track.</p>
       </div>
       <div class="evaluation-options">
         <article aria-labelledby="self-test-title">
@@ -278,7 +277,7 @@
           <p data-i18n="eval.public.scope">One ZIP includes all three robots and 24 tasks. Run L1–L4 in RF02, RF04, RF06, RF08, RF10 and RF12 with Standard and Abstract instructions in English.</p>
           <div class="kit-start">
             <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip"><span data-i18n="eval.public.bundle">Complete test kit</span><span>ZIP · 358 MiB</span></a>
-            <p data-i18n="eval.public.extract">Extract the ZIP and run this command inside the folder to try G1/F offline.</p>
+            <p data-i18n="eval.public.extract">Extract the ZIP and run this command inside the folder to try High-Level control with Unitree G1 offline.</p>
             <code>python3.12 start.py --track g1-f</code>
             <p data-i18n="eval.public.tracks">For Native, replace g1-f with mini2-sdk or quanta-x1.</p>
           </div>
@@ -292,13 +291,12 @@
                 <span>SDK 0.1.0a5 <small>Python wheel</small></span><span class="kit-size">26 KiB</span>
               </a></li>
               <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/arc-even-linux-x86_64.tar.gz">
-                <span>G1/F · AlohaMini2 <small>MuJoCo 3.3.7</small></span><span class="kit-size">224 MiB</span>
+                <span>Unitree G1 · AlohaMini2 <small>MuJoCo 3.3.7</small></span><span class="kit-size">224 MiB</span>
               </a></li>
               <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/arc-quanta-x1-linux-x86_64.tar.gz">
                 <span>Quanta X1 Pro/G <small>MuJoCo 4.1.0</small></span><span class="kit-size">134 MiB</span>
               </a></li>
             </ul>
-            <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/SHA256SUMS" data-i18n="eval.checks.hashes">Download verified SHA-256 checksums</a>
           </details>
           <div class="eval-actions">
             <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md" data-i18n="eval.public.link">Setup and model integration</a>
@@ -309,7 +307,7 @@
           <h3 id="official-test-title" data-i18n="eval.official.title">Official test · 96 episodes</h3>
           <p data-i18n="eval.official.scope">No local score is required. We run all 12 scenes from scratch, including the six public scenes and the six reserved scenes.</p>
           <ol class="eval-steps">
-            <li data-i18n="eval.official.register">Choose Semantic or Native and one robot. Provide your model version, policy and reproduction steps.</li>
+            <li data-i18n="eval.official.register">Choose the High-Level or Native track and a robot. Provide your model version, policy and reproduction steps.</li>
             <li data-i18n="eval.official.review">The team checks reproducibility and schedules the run once the environment passes review.</li>
             <li data-i18n="eval.official.score">We run all 48 tasks under both instruction types. Only reviewed results count toward the leaderboard.</li>
           </ol>
@@ -320,20 +318,13 @@
           </div>
         </article>
       </div>
-      <div class="eval-evidence">
-        <h3 data-i18n="eval.checks.title">Preview checks</h3>
-        <div>
-          <p data-i18n="eval.checks.summary">Across the three interfaces, all 144 public combinations opened, returned camera images, accepted an action and closed. The packages rejected all 144 requests for odd-numbered scenes.</p>
-          <p data-i18n="eval.checks.limits">Tests ran on one Ubuntu 24.04 host. We still need to verify that every task is solvable and freeze new private instances. No scores have been certified.</p>
-        </div>
-      </div>
       <div id="resource-links" class="resource-links"><a class="button secondary" href="guide.html" data-i18n="resources.docs">Evaluation guide</a></div>
     </section>
     <section id="paper" class="section-width section-space paper-section"><div class="section-heading"><h2 data-i18n="paper.title">Paper &amp; citation</h2><p class="paper-title">Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments</p><p data-i18n="paper.note">The paper link and citation are pending author confirmation.</p><div id="paper-link"></div></div><div class="citation-panel"><div class="citation-top"><span data-i18n="paper.citation">Citation</span><button id="copy-citation" type="button" disabled data-i18n="paper.copy">Copy</button></div><pre id="citation-text" data-i18n="paper.pending">Citation pending author-confirmed publication metadata.</pre><p id="copy-status" aria-live="polite"></p></div></section>
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=kit-a5"></script>
+  <script type="module" src="app.js?v=paper-17a"></script>
   <script type="module" src="motion.js?v=3"></script>
   <script type="module" src="scene-viewer.js?v=4"></script>
   <script type="module" src="demo.js?v=study2"></script>

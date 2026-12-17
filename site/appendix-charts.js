@@ -58,12 +58,24 @@ export function createAppendixCharts() {
     for (const ratio of [0, .25, .5, .75, 1]) line.append(make('span','', `${number(max * ratio, max < 10 ? 1 : 0)}${ratio === 1 ? unit : ''}`));
     return line;
   }
+  // Keep the stored outcome IDs stable and use the paper's Table 7 labels.
+  function outcomeLabel(category) {
+    switch (category.id) {
+      case 'rule_hazard': return text('Level failure','关卡失败');
+      case 'step_cap': return text('Decision limit','决策次数上限');
+      case 'model_stop': return text('Agent stop','智能体主动停止');
+      case 'invalid_output': return text('Invalid output','输出无效');
+      case 'time_cap': return text('Time limit','时间上限');
+      case 'fall': return text('Robot fall','机器人跌倒');
+      default: return local(category.label);
+    }
+  }
   function termination() {
     const block = data.termination, panel = make('article','appendix-panel termination-panel');
-    panel.append(make('h3','', local(block.title)), make('p','chart-note', text('120 scoring units per configuration · 96 independent + 24 transfer trials.','每配置 120 个计分单元 · 96 个独立任务 + 24 个迁移实验。')));
+    panel.append(make('h3','', local(block.title)), make('p','chart-note', text('Each configuration ran 96 independent trials and 24 L3 transfer trials.','每种配置共 120 局，包括 96 局独立实验和 24 局 L3 迁移实验。')));
     const legend = make('div','outcome-legend');
     for (const category of block.categories) {
-      const item = make('span','outcome-key',local(category.label)); item.dataset.outcome = category.id; legend.append(item);
+      const item = make('span','outcome-key',outcomeLabel(category)); item.dataset.outcome = category.id; legend.append(item);
     }
     panel.append(legend, axis(120));
     const list = make('ol','appendix-bars');
@@ -71,21 +83,21 @@ export function createAppendixCharts() {
     for (const row of rows) {
       const item = make('li','appendix-row outcome-row');
       const bar = make('div','outcome-stack'); bar.setAttribute('role','img');
-      bar.setAttribute('aria-label', block.categories.map(category => `${local(category.label)}: ${row.outcomes[category.id]}/120`).join('; '));
+      bar.setAttribute('aria-label', block.categories.map(category => `${outcomeLabel(category)}: ${row.outcomes[category.id]}/120`).join('; '));
       for (const category of block.categories) {
         const value = row.outcomes[category.id];
         if (!value) continue;
         const segment = make('span','outcome-segment', value >= 8 ? String(value) : '');
         segment.dataset.outcome = category.id; segment.style.width = `${value / 120 * 100}%`;
-        segment.title = `${local(category.label)}: ${value}/120`; segment.setAttribute('aria-hidden','true');bar.append(segment);
+        segment.title = `${outcomeLabel(category)}: ${value}/120`; segment.setAttribute('aria-hidden','true');bar.append(segment);
       }
       item.append(make('span','appendix-label',config(row.id)),bar);list.append(item);
     }
     panel.append(list);
     const details = make('details','appendix-detail');details.append(make('summary','',text('View outcome counts','查看终止原因计数')));
-    const wrap = make('div','paper-results-table-wrap');wrap.tabIndex = 0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',text('Outcome counts; scroll horizontally','终止原因计数；可横向滚动'));
+    const wrap = make('div','paper-results-table-wrap');wrap.tabIndex = 0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',text('Scrollable table of outcome counts','可横向滚动的终止原因统计表'));
     const table = make('table','paper-results-table');const head = make('tr');
-    for (const label of [text('Configuration','配置'), ...block.categories.map(category => local(category.label))]) {const cell=make('th','',label);cell.scope='col';head.append(cell);}
+    for (const label of [text('Configuration','配置'), ...block.categories.map(category => outcomeLabel(category))]) {const cell=make('th','',label);cell.scope='col';head.append(cell);}
     const thead=make('thead');thead.append(head);table.append(thead);const body=make('tbody');
     for(const row of rows){const line=make('tr'),label=make('th','',config(row.id));label.scope='row';line.append(label);for(const key of outcomes)line.append(make('td','',String(row.outcomes[key])));body.append(line);}
     table.append(body);wrap.append(table);details.append(wrap);panel.append(details);
@@ -109,22 +121,25 @@ export function createAppendixCharts() {
       const rows=[...block.rows].sort((a,b)=>(a[key]??Infinity)-(b[key]??Infinity));
       for(const row of rows){
         const item=make('li','appendix-row resource-row');
-        const label=kind==='runtime' ? row.label_as_printed : config(row.id);
+        const label=kind==='runtime' ? (row.id==='astra-h0' ? 'Astra (H0)' : row.label_as_printed) : config(row.id);
         const bar=make('span',row[key] === null ? 'bar-track is-missing' : 'bar-track');bar.setAttribute('aria-hidden','true');
         if(row[key]!==null){const fill=make('span',`bar-fill ${row.id==='vista-astra'?'leading':''}`);fill.style.width=`${100*row[key]/ceiling}%`;bar.append(fill);}
-        const value=make('span','resource-value',row[key]===null?'N/A':number(row[key],metric.decimals));
-        if(row[key]===null)value.title=local(block.missing_notes[row.missing[key]]);
+        const unavailable=row[key]===null && row.missing[key]==='native_mcp_not_reported_in_table_8';
+        const value=make('span','resource-value',row[key]===null?(unavailable?'—':'N/A'):number(row[key],metric.decimals));
+        if(row[key]===null)value.title=unavailable
+          ? text('Table 8 has no comparable CLI measurement.','表 8 未提供可比的 CLI 数据。')
+          : local(block.missing_notes[row.missing[key]]);
         item.append(make('span','appendix-label',label),bar,value);list.append(item);
       }
       chart.append(list);
       if(kind==='efficiency'){
         note.textContent=key==='tokens_per_success_m'
-          ? text('96 independent trials. Total tokens, including failed trials, divided by completed tasks. N/A: no comparable CLI logs, or zero completions.','96 个独立实验。总 token（含失败消耗）除以完成任务数。N/A：CLI 缺可比日志，或无任务完成。')
-          : text('96 independent trials. N/A denotes unreported CLI data, not zero. Token counts use the final provider attempt per logical call.','96 个独立实验。CLI 未报告项为 N/A，非零消耗。Token 仅计每次逻辑调用的最后一次供应商尝试。');
+          ? text('Total tokens across 96 independent trials, including failures, divided by completed tasks. A dash marks unavailable CLI data. N/A means no tasks were completed.','96 局独立实验的 token 总用量（含失败局）除以完成任务数。破折号表示缺少可比的 CLI 数据，N/A 表示没有任务完成。')
+          : text('Table 8 covers 96 independent trials. A dash marks unavailable CLI data. Token counts use the final provider attempt per logical call.','表 8 统计 96 局独立实验。破折号表示缺少可比的 CLI 数据。每次逻辑调用仅统计最后一次请求消耗的 token。');
       }else{
         note.textContent=key==='simulation_ms_per_env_step'
-          ? text('Physics + rendering per environment step. This denominator differs from model calls; timings are not additive.','每个环境步的物理与渲染耗时。分母与模型调用不同，不能相加。')
-          : text('Means over 96 independent trials. Wall time includes execution overhead; it is not model thinking time.','96 个独立实验的均值。墙钟时间包含执行开销，不代表模型思考时间。');
+          ? text('Physics and rendering time per environment step. Model calls and environment steps have different counts, so the two averages cannot be added.','每个环境步的物理仿真与渲染耗时。环境步数和模型调用次数不同，两类平均耗时不能直接相加。')
+          : text('Table 9 compares four GPT-6 Astra harnesses over 96 independent trials. Wall time includes execution overhead.','表 9 比较了 GPT-6 Astra 在四种框架下各 96 局独立实验的表现。墙钟时间包含执行开销。');
       }
     }
     select.addEventListener('change',draw);draw();panel.append(select,chart,note);return panel;
@@ -132,7 +147,7 @@ export function createAppendixCharts() {
   function render(){
     host.replaceChildren();
     if(!data){host.append(make('p','paper-results-unavailable',text('Appendix results are temporarily unavailable.','附录实验数据暂不可用。')));return;}
-    const heading=make('div','appendix-heading');heading.append(make('h3','',text('A closer look at execution.','进一步看执行表现。')),make('p','chart-note',text('Appendix tables 7–9 · historical G1/F · seed 42.','附录表 7–9 · 历史 G1/F · seed 42。')));
+    const heading=make('div','appendix-heading');heading.append(make('h3','',text('Episode outcomes and execution costs','终局结果与执行成本')),make('p','chart-note',text('Appendix tables 7–9 · High-Level · seed 42','附录表 7–9 · 高层控制 · 种子 42')));
     const pair=make('div','appendix-pair');pair.append(resourcePanel('efficiency'),resourcePanel('runtime'));
     host.append(heading,termination(),pair);
   }

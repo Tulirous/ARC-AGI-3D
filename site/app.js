@@ -1,15 +1,15 @@
-import {initStudy} from './study.js?v=4';
+import {initStudy} from './study.js?v=paper-17a';
 import {instructions} from './instructions.js?v=rf02table';
 import {initRollouts} from './rollouts.js?v=2';
 import {initReplay} from './engine.js';
-import {createPaperCharts, validPaperResults} from './paper-charts.js?v=results1';
-import {createAppendixCharts} from './appendix-charts.js';
+import {createPaperCharts, validPaperResults} from './paper-charts.js?v=paper-17a';
+import {createAppendixCharts} from './appendix-charts.js?v=paper-17a';
 const zh = {
   'engine.intro':'看 AlohaMini2 如何夹住 T 恤，把它从架上拉下来，再松开夹爪。刚性夹指通过接触和摩擦带动布料，衣物网格的每个顶点都能自由移动。',
   'engine.contact':'布料如何变形',
   'engine.ipc':'IPC 处理布料自身的接触以及与静态支撑面的接触。运动夹爪与衣物之间采用 MuJoCo 的常规接触约束。',
   'engine.step':'一条指令如何执行',
-  'engine.rate':'控制频率为 50 Hz，每步持续 20 毫秒。RF03 在这段时间内计算 8 个 2.5 毫秒的物理子步，刚体场景则计算 10 个 2 毫秒的子步。',
+  'engine.rate':'这段演示的控制频率为 50 Hz，每条指令持续 20 毫秒。RF03 在此期间计算 8 个 2.5 毫秒的物理子步，刚体场景则计算 10 个 2 毫秒的子步。',
   'engine.grasp':'夹住','engine.lift':'抬起','engine.hold':'悬持','engine.release':'松开',
   'engine.controls':'控制步','engine.substeps':'物理子步','engine.height':'最低点离地',
   'engine.replay':'RF03 仿真回放','engine.caption':'机器人从架子旁开始操作。蓝色标出 T 恤，离地高度取每帧衣物网格最低的顶点。',
@@ -18,47 +18,47 @@ const zh = {
 
   'nav.scenes':'场景','nav.demo':'试玩',
   'versions.language':'语言','versions.type':'指令类型','versions.standard':'普通指令','versions.abstract':'抽象指令',
-  'demo.title':'亲手试一试。','demo.intro':'在 MuJoCo 中试玩 G1/F 语义控制版。普通指令写明具体要求，抽象指令留出更多细节让你推断。中英文均可试玩，不计入评测成绩。',
+  'demo.title':'亲手试一试。','demo.intro':'在高层控制赛道上操控 Unitree G1，按 F 键交互。中英文均可选择普通指令或抽象指令，试玩不计分。',
   'demo.choose':'选择场景','demo.level':'关卡难度','demo.launch':'开始试玩',
   'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
   'demo.help':'点击后将在当前标签页打开 HTTP 仿真站。可使用键盘或画面下方的按钮操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   'explore.auto':'自动','explore.eco':'节能','explore.detail':'精细','explore.closeup':'近景','explore.release':'关闭 3D',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'评测','nav.results':'结果','nav.docs':'文档',
-  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'从普通指令到抽象指令，智能体能推断出多少信息？在语义控制版和原生控制版中，分别观察它如何理解任务、执行动作。',
+  'hero.title':'从抽象目标，<br>到实际行动。','hero.lead':'在三维环境中，智能体能否从抽象目标出发完成任务？在高层控制和原生控制两条赛道上，对比普通指令与抽象指令下的任务执行。',
   'hero.watch':'观看回放','hero.evaluate':'评测模型',
   'world.library':'RF02 · 公共图书馆','world.hotel':'RF04 · 酒店客房','world.kitchen':'RF08 · 家庭厨房','world.parcel':'RF12 · 快递服务站',
-  'stats.scenes':'日常场景','stats.tasks':'任务配置','stats.instructions':'指令抽象程度','stats.controls':'控制层级',
-  'flow.title':'论文评测流程。',
-  'flow.goal.title':'接收目标','flow.goal.text':'从具体或抽象的任务指令与初始场景出发。',
-  'flow.plan.title':'首轮规划','flow.plan.text':'在首轮输出中说明所需步骤，自主决定如何推进任务。',
-  'flow.loop.title':'观察与行动','flow.loop.text':'获取信息、执行动作，再次观察，根据场景变化持续调整。','flow.loop.repeat':'在回合中持续循环',
-  'flow.score.title':'记录与评分','flow.score.text':'记录任务完成状态、终止原因和过程轨迹，再计算过程诊断指标。',
-  'flow.metrics':'过程诊断指标',
-  'flow.t.title':'任务进度','flow.t.text':'完成时为 100 分，未完成时按进度计分。',
-  'flow.u.title':'首轮步骤覆盖','flow.u.text':'首轮输出提及的参考必要步骤比例。',
-  'flow.c.title':'视角时间一致性','flow.c.text':'有效游戏时间中，使用任务相关相机的比例。',
-  'actions.title':'<span>两种指令，</span><span>两套控制层级。</span>','actions.intro':'指令的抽象程度决定智能体需要推断什么，控制层级决定它如何执行。两个维度可以独立选择，每个任务共有四种组合。',
-  'instructions.title':'指令的抽象程度','instructions.context':'RF02-L2 · 图书馆还书示例',
-  'instructions.standard':'普通指令','instructions.standard.example':'“将还书台上的书放回书架”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
-  'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
-  'controls.title':'控制层级','controls.context':'两版均支持普通指令和抽象指令。',
-  'actions.high.title':'语义控制版','actions.high.focus':'场景理解、规则推理、任务规划与高层交互',
-  'actions.high.description':'智能体走到书旁，拿起书，再送到对应的书架。在 G1/F 中，智能体按 F 发起交互，环境根据当前位置和物体状态执行拿取或放置。',
-  'actions.high.try':'试玩 G1/F 语义控制版',
-  'actions.native.title':'原生控制版','actions.native.focus':'自主决策、运动控制、物理接触与精细操作',
-  'actions.native.description':'智能体移动底盘，伸出机械臂，闭合夹爪，再把书送上书架并松开。接触位置和摩擦力会影响抓取是否稳固。',
-  'actions.native.try':'观看原生控制版还书回放',
-  'rollouts.title':'任务回放。','rollouts.intro':'观看 60 秒合辑，或浏览 12 个场景的 48 条回放。展示版使用了仿真真值，回放不计入官方成绩。',
+  'stats.scenes':'日常场景','stats.tasks':'任务','stats.instructions':'指令抽象程度','stats.controls':'机器人控制层级',
+  'flow.title':'论文评测流程 · 高层控制',
+  'flow.goal.title':'接收目标','flow.goal.text':'读取普通指令或抽象指令，从两个视角观察初始场景。',
+  'flow.plan.title':'分解目标','flow.plan.text':'根据指令和场景线索，判断还需查明哪些信息、采取哪些步骤。',
+  'flow.loop.title':'观察与行动','flow.loop.text':'每次决策最多提交五个动作，根据画面和交互反馈调整下一步。','flow.loop.repeat':'在回合中持续循环',
+  'flow.score.title':'判定任务完成','flow.score.text':'回合结束前满足任务完成条件即为成功。主要指标是任务完成率。',
+  'flow.metrics':'回合诊断指标 · 论文图 2、图 3',
+  'flow.goalfin.title':'终局里程碑进度','flow.goalfin.text':'回合结束时仍然满足的里程碑占全部里程碑的比例。',
+  'flow.u.title':'流程覆盖率','flow.u.text':'在首轮、第 20 轮和终局，统计智能体公开输出累计提及的参考步骤比例。',
+  'flow.energy.title':'能量预算','flow.energy.text':'初始能量为 100。移动、受阻和无效交互消耗能量，首次达成里程碑可补充能量。能量耗尽即失败。',
+  'actions.title':'<span>两种指令，</span><span>两套控制层级。</span>','actions.intro':'基准涵盖 5 个领域、12 个场景。每个场景设有 L1–L4 四项任务。同一任务的普通指令和抽象指令共用相同的初始状态与成功条件。',
+  'instructions.title':'指令的抽象程度','instructions.context':'图书馆还书示例 · 论文图 1',
+  'instructions.standard':'普通指令','instructions.standard.example':'“把还书车上的书放回书架。”','instructions.standard.note':'指令直接点明要操作的物品和放置地点。',
+  'instructions.abstract':'抽象指令','instructions.abstract.example':'“还书。”','instructions.abstract.note':'指令只给出目标，智能体需要观察场景，推断书该放在哪里。',
+  'controls.title':'机器人控制层级','controls.context':'两条赛道均支持 48 项任务的普通和抽象指令，共 96 个变体。',
+  'actions.high.title':'高层控制赛道','actions.high.focus':'双视角观察、离散导航与交互',
+  'actions.high.description':'通过头部相机和可切换的第三人称视角引导 Unitree G1。发出交互指令时，环境根据机器人的位置和朝向决定能否取书或放书。',
+  'actions.high.try':'试玩高层控制',
+  'actions.native.title':'原生控制赛道','actions.native.focus':'底盘运动、关节目标与夹爪控制',
+  'actions.native.description':'这条赛道支持五款仿真机器人。智能体根据多路相机画面和本体感知抓取并搬运书本，竖直对齐后松开夹爪。夹爪撤离后，书本仍须稳定放在架上。',
+  'actions.native.try':'观看原生控制还书回放',
+  'rollouts.title':'任务回放。','rollouts.intro':'观看 60 秒合辑，或浏览 12 个场景的 48 条回放。这些原生控制演示使用了仿真真值，不计入智能体自主评测成绩。',
   'rollouts.preview':'12 个场景合辑','rollouts.choose':'按场景选择完整回放','rollouts.speed':'仿真速度','rollouts.play':'播放视频',
   'rollouts.error':'播放失败，可尝试直接打开 MP4 或选择其他回放。',
 
   'eval.title':'评测你的模型。',
-  'eval.intro':'Semantic 语义控制使用 G1/F，单独排名。AlohaMini2 和 Quanta X1 Pro/G 共用 Native 原生控制榜。成绩会注明模型、版本和机器人。',
+  'eval.intro':'当前 SDK 的高层控制赛道使用 Unitree G1，原生控制赛道可选 AlohaMini2 或 Quanta X1 Pro/G。两条赛道分别排名。',
   'eval.public.title':'本地自测 · 48 局',
   'eval.public.scope':'完整包已含三款机器人和 24 关。RF02、RF04、RF06、RF08、RF10、RF12 各有 L1–L4，每关用普通和抽象两种英文指令各测一次。',
   'eval.public.bundle':'下载完整自测包',
-  'eval.public.extract':'解压后进入文件夹，运行下方命令即可离线试测 G1/F。',
+  'eval.public.extract':'解压后进入文件夹，运行下方命令即可离线试用 Unitree G1 的高层控制。',
   'eval.public.tracks':'原生控制请将 g1-f 换为 mini2-sdk 或 quanta-x1。',
   'eval.public.status':'需要 Ubuntu 24.04 x86_64、Python 3.12、Chrome 或 Chromium 及系统图形库。',
   'eval.public.alternative':'或下载脚本联网安装',
@@ -68,22 +68,18 @@ const zh = {
   'eval.public.release':'GitHub 发布页',
   'eval.official.title':'官方代测 · 96 局',
   'eval.official.scope':'无需先自测。我们会从头运行全部 12 个场景，包括 6 个公开场景和 6 个保留的奇数场景。',
-  'eval.official.register':'选择控制层级和一款机器人，填写模型名称、版本、策略及复现步骤。',
+  'eval.official.register':'选择高层控制或原生控制赛道和对应的机器人，填写模型版本、策略及复现步骤。',
   'eval.official.review':'项目方核对复现材料，运行环境通过验收后安排测评。',
   'eval.official.score':'全部 48 关分别用普通和抽象指令运行。榜单只采用经审核的官方成绩。',
   'eval.official.status':'GitHub 申请内容公开，请勿填写密钥或上传保密文件。',
   'eval.official.link':'申请全量代测',
   'eval.official.guide':'申请流程与计分',
-  'eval.checks.title':'预览版验证范围',
-  'eval.checks.summary':'三个接口共 144 个公开测试条件，均通过启动、取图、执行动作和关闭检查。运行包拒绝了全部 144 个奇数场景请求。',
-  'eval.checks.limits':'目前仅在一台 Ubuntu 24.04 主机上验证。逐关可解性验证和新隐藏实例封存尚未完成，暂无认证成绩。',
-  'eval.checks.hashes':'下载已核对的 SHA-256 校验文件',
   'resources.docs':'测评指南',
-  'results.title':'论文实验结果。','results.intro':'10 种智能体配置在 G1/F 语义控制下分别挑战相同的 48 关。使用普通指令时，480 局中完成了 95 局。换成抽象指令后，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立条件 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
+  'results.title':'论文实验结果。','results.intro':'在高层控制赛道上，10 种智能体配置各自独立测试了 96 个任务变体。使用普通指令时，480 局中完成了 95 局。使用抽象指令时，480 局中完成了 81 局。','results.standard':'普通指令 · 48','results.abstract':'抽象指令 · 48','results.completion':'任务完成率','results.independent':'独立测试 · 96','results.difficulty':'按难度','results.execution':'终止原因、资源用量与耗时','results.official':'官方复跑榜单',
   'paper.title':'论文与引用','paper.note':'论文链接与引用信息待作者确认。','paper.citation':'引用','paper.copy':'复制','paper.pending':'等待作者确认发表信息后提供正式引用。',
   'footer.status':'发布状态'
 };
-let lang='en', track='g1', release={}, releaseFailed=false, paperResults=null, paperAnalysis=null;
+let lang='en', track='g1', release={}, paperResults=null, paperAnalysis=null;
 const paperCharts=createPaperCharts();
 const appendixCharts=createAppendixCharts();
 const params=new URLSearchParams(location.search);
@@ -135,7 +131,7 @@ function setLanguage(){
   previewInstruction();
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
-  const description=t('Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.','ARC-AGI-3D 支持语义控制与原生控制。下载 6 个偶数场景自测 48 局，或申请覆盖全部 12 个场景的 96 局官方代测。');
+  const description=t('ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.','ARC-AGI-3D 在 12 个三维仿真场景中设置 48 项任务，提供普通与抽象两种指令，以及高层控制和原生控制两条赛道。');
   document.querySelector('meta[name="description"]').content=description;
   document.querySelector('meta[property="og:title"]').content=document.title;
   document.querySelector('meta[property="og:description"]').content=description;
@@ -148,7 +144,7 @@ function setLanguage(){
 for(const [node,original] of originals){const key=node.dataset.i18n||node.dataset.i18nHtml;if(lang==='en')node.innerHTML=original;else if(zh[key]){if(node.dataset.i18nHtml)node.innerHTML=zh[key];else node.textContent=zh[key];}}document.getElementById('language').textContent=lang==='en'?'中文':'EN';document.getElementById('language').setAttribute('aria-label',t('Switch to Chinese','切换至英文'));renderRelease();renderBoard();try{localStorage.setItem('arc-language',lang);}catch{}}
 function renderRelease(){
   const heroLinks=document.getElementById('hero-resource-links');
-  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Evaluate a model','评测模型'),'#evaluate'),link(t('Paper results','论文结果'),'#leaderboard'),link('MuJoCo 4.1.0','#v2'),link(t('SDK guide','SDK 指南'),'guide.html'));
+  heroLinks.replaceChildren(link(t('Watch rollouts','观看回放'),'#rollouts','button primary'),link(t('Evaluate a model','评测模型'),'#evaluate'),link(t('Paper results','论文结果'),'#leaderboard'),link(t('SDK guide','SDK 指南'),'guide.html'));
   const repository=safeLink(release.repository);
   if(repository)heroLinks.append(link('GitHub',repository));
   const paper=safeLink(release.paper);
@@ -157,12 +153,6 @@ function renderRelease(){
   note.hidden=Boolean(paper && release.citation);
   if(paper)note.textContent=t('Citation pending author confirmation.','引用信息待作者确认。');
   else if(release.citation)note.textContent=t('Paper link pending author confirmation.','论文链接待作者确认。');
-  const status=document.getElementById('release-status');
-  status.textContent=releaseFailed ? t('Release information could not be loaded.','暂时无法加载发布信息。')
-    : release.status==='published'
-    ? t('Benchmark release available','测评版本已发布')
-    : t('Linux preview v0.1.0a5 · 48 local episodes · Requests open for all 96 episodes',
-        'Linux 预览版 v0.1.0a5 · 开放 48 局自测与 96 局全量代测申请');
   const links=document.getElementById('resource-links');links.replaceChildren(link(t('Evaluation guide','测评指南'),`guide.html?lang=${lang}`));for(const [field,label,cn] of [['repository','GitHub repository','GitHub 仓库'],['runtime','Runtime download','运行包下载'],['submission','Submit for evaluation','申请正式测评']]){const url=safeLink(release[field]);if(url)links.append(link(t(label,cn),url));}const pl=document.getElementById('paper-link');pl.replaceChildren();const p=safeLink(release.paper);if(p)pl.append(link(t('Read the paper','阅读论文'),p,'button primary'));const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 // The v1 metadata uses the original robot names as its two board keys.
 function publishedRows(key){
@@ -192,7 +182,7 @@ function renderBoard(){
   thead.append(head);
   for(const r of rows){
     const row=el('tr');
-    row.append(el('td','',r.model),el('td','',track==='g1'?'G1/F':r.robot),el('td','',String(r.score)),el('td','',r.protocol));
+    row.append(el('td','',r.model),el('td','',track==='g1'?'Unitree G1':r.robot),el('td','',String(r.score)),el('td','',r.protocol));
     const report=el('td');
     report.append(link(t('Verified report','验证报告'),safeLink(r.report),''));
     row.append(report);
@@ -224,7 +214,7 @@ try{
   const data=await response.json();if(data?.schema!=='arc-public-site-v1')throw Error('Invalid release metadata');
   release=data;setLanguage();
 }catch{
-  release={};releaseFailed=true;setLanguage();
+  release={};setLanguage();
 }
 try{
   const response=await fetch('paper-results.json');if(!response.ok)throw Error();

@@ -280,7 +280,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const script='python3.12 start.py --track ';
   const files=[preview.sdk,...preview.runtimes];
   assert.deepEqual(links.filter(href=>href.includes('/releases/download/')).sort(),
-    [bundle,installer,...files.map(item=>base+item.file),base+'SHA256SUMS'].sort());
+    [bundle,installer,...files.map(item=>base+item.file)].sort());
   assert.ok(section.indexOf(bundle)<section.indexOf(installer) && section.indexOf(installer)<section.indexOf('<details'));
   assert.ok(section.split('href="'+bundle+'"')[1].split('</a>')[0].includes(bundleSize));
   assert.ok(section.includes(script+'g1-f')&&section.includes('mini2-sdk')&&section.includes('quanta-x1'));
@@ -293,10 +293,10 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     if(!item.tracks)continue;
     assert.ok(row.includes('MuJoCo '+item.mujoco));
     for(const track of item.tracks)assert.ok(row.includes({
-      'g1-f':'G1/F','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
+      'g1-f':'Unitree G1','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
     }[track]),item.file+' robot mapping');
   }
-  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Ubuntu 24.04 x86_64','Python 3.12','Chrome','Chromium','144']){
+  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Ubuntu 24.04 x86_64','Python 3.12','Chrome','Chromium']){
     assert.ok(section.includes(token) && appSource.includes(token),'Bilingual preview scope '+token);
   }
   const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
@@ -321,7 +321,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.ok(html.includes('24 × 2 = 48') && html.includes('48 × 2 = 96'));
     assert.doesNotMatch(html,/--task RF(?:0[13579]|11)-/);
     for(const content of [html,section]){
-      for(const token of [quickstart,request,preview.sdk_version,'Semantic','Native','AlohaMini2','Quanta X1 Pro/G']){
+      for(const token of [quickstart,request,preview.sdk_version,'High-Level','Native','AlohaMini2','Quanta X1 Pro/G']){
         assert.ok(content.includes(token),'Missing evaluation information '+token);
       }
       const link=[...content.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(a=>a.href===request);
@@ -333,13 +333,13 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   for(const key of ['title','intro','public.title','public.scope','public.status','public.link','public.release',
     'public.bundle','public.extract','public.tracks','public.alternative','public.manual','public.packages',
     'official.title','official.scope','official.register','official.review','official.score','official.status',
-    'official.link','official.guide','checks.title','checks.summary','checks.limits','checks.hashes']){
+    'official.link','official.guide']){
     assert.ok(section.includes('data-i18n="eval.'+key+'"') && appSource.includes("'eval."+key+"':"));
   }
   assert.ok(section.includes('48 episodes') && section.includes('96 episodes'));
   assert.ok(appSource.includes('48 局') && appSource.includes('96 局'));
   assert.ok(section.includes('Never post credentials') && appSource.includes('请勿填写密钥'));
-  assert.ok(homepage.includes('data-track="g1">Semantic') && homepage.includes('data-track="mini2">Native'));
+  assert.ok(homepage.includes('data-track="g1">High-Level') && homepage.includes('data-track="mini2">Native'));
   // Both robots share the existing v1 Native board key. No test rows reach the page.
   const row={model:'example',verified:true,score:0,protocol:'test',report:'https://example.invalid/report'};
   const fixture={leaderboards:{g1:[row],mini2:[
@@ -624,36 +624,48 @@ for(const id of ['action-spaces','rollouts','rollout-play','rollout-scene','roll
 // Instruction abstraction and robot control are independent dimensions.
 const overview=homepage.match(/<section id="benchmark"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(overview);
-// L2 starts with both books on the return table. Keep the preview and example in sync.
+// Keep the live L2 instruction (return table) distinct from Figure 1 (book cart).
 const library=instructions['rf02-L2'];
 assert.deepEqual(library,{
   zh:{ordinary:'将还书台上的书放回书架',abstract:'还书'},
   en:{ordinary:'Put the books from the return table back on the shelves.',abstract:'Return the books'}
 });
+const figure1={
+  en:{ordinary:'Return the books on the book cart to the shelves.',abstract:'Return the books.'},
+  zh:{ordinary:'把还书车上的书放回书架。',abstract:'还书。'}
+};
+assert.ok(overview.includes('Figure 1') && appSource.includes('论文图 1'));
 for(const [example,collection] of [['standard','ordinary'],['abstract','abstract']]){
   const key='instructions.'+example+'.example';
-  assert.ok(overview.includes('data-i18n="'+key+'">“'+library.en[collection]+'”</strong>'));
-  assert.ok(appSource.includes("'"+key+"':'“"+library.zh[collection]+"”'"));
+  assert.ok(overview.includes('data-i18n="'+key+'">“'+figure1.en[collection]+'”</strong>'));
+  assert.ok(appSource.includes("'"+key+"':'“"+figure1.zh[collection]+"”'"));
 }
 
 const counts=[...overview.matchAll(/<strong>(\d+)<\/strong>\s*<span data-i18n="stats\.(\w+)"/g)];
 assert.deepEqual(Object.fromEntries(counts.map(([,n,key])=>[key,Number(n)])),
   {scenes:12,tasks:48,instructions:2,controls:2});
-for(const term of ['Standard','Abstract','Semantic','Native']){
+for(const term of ['Standard','Abstract','High-Level','Native']){
   assert.ok(overview.includes(term),'Missing benchmark dimension: '+term);
 }
 for(const key of ['instructions.standard','instructions.abstract','instructions.standard.example',
   'instructions.abstract.example','actions.high.title','actions.native.title','stats.instructions','stats.controls']){
   assert.ok(overview.includes('data-i18n="'+key+'"')&&appSource.includes("'"+key+"':"),'Missing bilingual comparison: '+key);
 }
-for(const name of ['ARC-AGI-3D Semantic','ARC-AGI-3D Native']){
+for(const name of ['ARC-AGI-3D High-Level','ARC-AGI-3D Native']){
   assert.ok(homepage.replace(/<[^>]+>/g,'').includes(name));
   assert.ok(pages.get('guide.html').includes(name));
 }
-for(const label of ['语义控制版','原生控制版']){
-  assert.ok(appSource.includes(label)&&pages.get('guide.html').includes(label));
+assert.doesNotMatch(homepage+appSource,/eval-evidence|eval\.checks\.|预览版验证范围|Preview checks|SHA256SUMS|release-status|release-note|语义控制|Semantic|G1\s*\/\s*F/);
+assert.doesNotMatch(homepage.match(/<div id="hero-resource-links".*?<\/div>/)[0],/#v2|MuJoCo/);
+assert.doesNotMatch(appSource.slice(appSource.indexOf('function renderRelease('),appSource.indexOf('function publishedRows(')),/#v2|MuJoCo/);
+for(const label of ['高层控制赛道','原生控制赛道','双视角观察、离散导航与交互','底盘运动、关节目标与夹爪控制']){
+  assert.ok(appSource.includes(label),label);
 }
-for(const label of ['场景理解、规则推理、任务规划与高层交互','自主决策、运动控制、物理接触与精细操作'])assert.ok(appSource.includes(label));
+for(const [metric,symbol] of [['goalfin','Goal<sub>fin</sub>'],['u','U'],['energy','E']]){
+  const key='flow.'+metric+'.title';
+  assert.ok(homepage.includes('>'+symbol+'</span><span data-i18n="'+key+'"') && appSource.includes("'"+key+"':"),key);
+}
+for(const label of ['高层控制赛道','原生控制赛道'])assert.ok(pages.get('guide.html').includes(label));
 for(const clip of motion.clips){
   exactKeys(clip,['scene','robot','duration_seconds','fps','speed','actual_planar_displacement_m','movie','poster'],clip.scene);
   assert.equal(clip.robot,'alohamini2');

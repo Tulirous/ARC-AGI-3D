@@ -67,9 +67,9 @@ export function createPaperCharts() {
     const gap = percent(vista.independent.completed - astra.independent.completed, 96);
     const human = paper.human_reference;
     const values = [
-      [text('Best agent · independent tasks', '智能体最佳 · 独立条件'), `${best.independent.percent_reported}%`, `${best.configuration} · ${best.independent.completed}/96`],
-      [text('Same backbone, different harness', '相同基座，不同执行框架'), `+${gap}`, 'VISTA vs. Astra H0 · GPT-6 Astra', text('pp', '个百分点')],
-      [text('Human reference · independent tasks', '人类参考 · 独立条件'), `${human.percent_reported}%`, text(`${human.completed}/960 · ${human.participants} participants`, `${human.completed}/960 · ${human.participants} 位参与者`)]
+      [text('Best agent · independent trials', '智能体最佳 · 独立条件'), `${best.independent.percent_reported}%`, `${best.configuration} · ${best.independent.completed}/96`],
+      [text('Same backbone, different harness', '同一模型，不同框架'), `+${gap}`, text('VISTA vs. H0 · GPT-6 Astra', 'VISTA 与 H0 · GPT-6 Astra'), text('pp', '个百分点')],
+      [text('Human reference · independent trials', '人类参考 · 独立条件'), `${percent(human.completed, human.evaluated)}%`, text(`${human.completed}/${human.evaluated} · ${human.participants} participants`, `${human.completed}/${human.evaluated} · ${human.participants} 位参与者`)]
     ];
     for (const [label, value, detail, unit] of values) {
       const card = make('article', 'paper-highlight');
@@ -82,16 +82,16 @@ export function createPaperCharts() {
     const host = document.querySelector('#completion-chart'); host.replaceChildren();
     if (metric === 'difficulty') {
       document.querySelector('#completion-note').textContent = text(
-        'Each level has 24 independent trials. L4 adds unexpected events.',
+        'Each level has 24 independent trials. L4 introduces emergencies.',
         '每级 24 局独立实验，L4 加入突发事件。');
       difficulty(host);
       return;
     }
     const notes = {
-      independent: ['Each configuration ran 48 tasks with both instruction types, once per condition at seed 42.', '每种配置在 48 个任务上分别使用两种指令，种子为 42，每个条件运行一次。'],
-      standard: ['48 tasks with concrete instructions.', '48 个普通指令任务。'],
-      abstract: ['48 tasks with abstract instructions.', '48 个抽象指令任务。'],
-      overall: ['120 scoring units: 96 independent tasks + 24 transfer-target L3 trials.', '120 个计分单元：96 个独立任务 + 24 个迁移目标 L3。']
+      independent: ['Each configuration ran all 48 tasks once with Standard instructions and once with Abstract instructions at seed 42.', '每种配置在种子 42 下运行全部 48 个任务，普通指令和抽象指令各一次。'],
+      standard: ['48 tasks with Standard instructions.', '48 个任务均使用普通指令。'],
+      abstract: ['48 tasks with Abstract instructions.', '48 个任务均使用抽象指令。'],
+      overall: ['The overall score covers 96 independent trials and 24 L3 trials after L2. Only the L3 outcome counts for transfer.', '总计 120 局，包括 96 局独立实验和 24 局 L2 到 L3 的迁移实验。迁移实验只计 L3 的结果。']
     };
     document.querySelector('#completion-note').textContent = text(...notes[metric]);
     const list = make('ol', 'completion-bars');
