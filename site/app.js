@@ -204,7 +204,7 @@ for(const button of document.querySelectorAll('[data-track]'))button.addEventLis
 document.getElementById('copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(release.citation);document.getElementById('copy-status').textContent=t('Citation copied.','引用已复制。');}catch{document.getElementById('copy-status').textContent=t('Select and copy the citation above.','请选中并复制上方引用。');}});
 // Settle the initial anchor after charts and fonts load unless the visitor has moved on.
 const initialSection=document.URL.split('#')[1];
-let alignSection=['demo','study','leaderboard','evaluate','explore'].includes(initialSection);
+let alignSection=['demo','study','leaderboard','rollouts','explore','evaluate'].includes(initialSection);
 if(alignSection){
   for(const event of ['wheel','pointerdown','touchstart','keydown']){
     window.addEventListener(event,()=>{alignSection=false;},{once:true,passive:true});

@@ -342,7 +342,7 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   assert.ok(homepage.includes(value+' of 480')&&appSource.includes('完成了 '+value+' 局'));
 }
 {
-  const order=['rollouts','explore','demo','flow-title','leaderboard'];
+  const order=['benchmark','demo','flow-title','leaderboard','rollouts','explore','v2'];
   const preview = attributes(homepage.match(/<img\b[^>]*class="scene-placeholder"[^>]*>/)[0]);
   assert.equal(preview.src,'assets/scene-stills/rf02.webp');
   assert.deepEqual([preview.width,preview.height],['1600','900']);
