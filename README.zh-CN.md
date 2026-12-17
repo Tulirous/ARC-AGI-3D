@@ -3,11 +3,11 @@
 <div align="center">
 
 [![English](docs/assets/en.svg)](README.md)
-[![项目主页](docs/assets/project-zh.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=zh) [![在线试玩](docs/assets/demo-zh.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#demo) [![下载自测包](docs/assets/kit-zh.svg)](https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip) [![申请代测](docs/assets/apply-zh.svg)](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation-zh.yml)
+[![项目主页](docs/assets/project-zh.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=zh) [![在线试玩](docs/assets/demo-zh.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=zh#demo) [![下载自测包](docs/assets/kit-zh.svg)](https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip) [![Hugging Face](docs/assets/hub-zh.svg)](https://huggingface.co/datasets/Tulirous/ARC-AGI-3D) [![申请代测](docs/assets/apply-zh.svg)](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation-zh.yml)
 
 </div>
 
-只告诉机器人**「整理阅览区」**，它能判断该移动哪些物品吗？同一个图书馆任务，普通指令会明确要求**「整理椅子，把书车送回停放区」**。ARC-AGI-3D 把两种指令分开测，模型通过机器人相机观察环境，自主决定下一步动作。本地测评使用英文指令。
+**只告诉机器人「整理阅览区」，它能判断该移动哪些物品吗？** 同一个图书馆任务，普通指令会明确要求「整理椅子，把书车送回停放区」。ARC-AGI-3D 把两种指令分开测，模型通过机器人相机观察环境，自主决定下一步动作。本地测评使用英文指令。
 
 | 测评方式 | 场景 | 关卡 | 每次测评局数 |
 |:---|:---|:---|:---|

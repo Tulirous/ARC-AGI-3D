@@ -3,7 +3,7 @@
 <div align="center">
 
 [![中文](docs/assets/zh-CN.svg)](README.zh-CN.md)
-[![Website](docs/assets/project-en.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=en) [![Try it live](docs/assets/demo-en.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=en#demo) [![Download kit](docs/assets/kit-en.svg)](https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip) [![Request evaluation](docs/assets/apply-en.svg)](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml)
+[![Website](docs/assets/project-en.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=en) [![Try it live](docs/assets/demo-en.svg)](https://tulirous.github.io/ARC-AGI-3D/?lang=en#demo) [![Download kit](docs/assets/kit-en.svg)](https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip) [![Hugging Face](docs/assets/hub-en.svg)](https://huggingface.co/datasets/Tulirous/ARC-AGI-3D) [![Request evaluation](docs/assets/apply-en.svg)](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml)
 
 </div>
 
