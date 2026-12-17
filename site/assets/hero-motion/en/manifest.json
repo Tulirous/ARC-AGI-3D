@@ -1,5 +1,5 @@
 {
-  "schema": "arc-hero-motion-v3",
+  "schema": "arc-hero-motion-v4",
   "language": "en",
   "renderer": {
     "revision": 180,
@@ -19,19 +19,27 @@
       "RF12": "6c89d4162a092bf02c69a938cd66f1787b24ebca5ce433dd926ec97b028aaa9b"
     }
   },
-  "width": 1600,
-  "height": 900,
+  "capture": {
+    "width": 3072,
+    "height": 1728,
+    "samples": 2,
+    "intermediate": "PNG",
+    "offline_bundle_sha256": "625be2cd682084aaa6b9de854f201ce7d4aafac06f108f813f4ec48497c20212"
+  },
+  "width": 2560,
+  "height": 1440,
   "fps": 25,
-  "encoded_frames": 700,
-  "duration_seconds": 28.0,
+  "encoded_frames": 950,
+  "duration_seconds": 38.0,
   "speed": "variable",
   "audio": false,
   "codec": "H.264",
   "pixel_format": "yuv420p",
   "labels": false,
-  "scope": "Camera moves and selected interactions from recorded simulation poses. Playback is edited and time compressed. These excerpts do not represent task scores.",
+  "scope": "Edited, time-compressed clips from simulation recordings. The G1 scenes show high-level interactions. The chair follows the recorded carry state. The industrial clip shows a button press only. These clips do not represent task scores.",
   "robots": [
     "quanta_x1",
+    "g1",
     "alohamini2"
   ],
   "segments": [
@@ -68,26 +76,34 @@
       "source_sha256": "97367b9ed38bde348e0432ccb88238164dfb72d9dd67f9c1eb9d64fbea4ab151"
     },
     {
-      "scene": "RF10",
+      "scene": "RF02",
       "robot": "quanta_x1",
-      "operation": "cross_tennis_court",
+      "operation": "extinguish_fire",
       "first_frame": 228,
-      "frames": 66,
-      "source_sha256": "60fb90cf8ba361f8098fd5c8235ff9b1a3d001fa40c78f13d5fdd4ab3a6ccc98"
+      "frames": 70,
+      "source_sha256": "97367b9ed38bde348e0432ccb88238164dfb72d9dd67f9c1eb9d64fbea4ab151"
     },
     {
-      "scene": "RF10",
-      "robot": "quanta_x1",
-      "operation": "release_ball_into_basket",
-      "first_frame": 294,
-      "frames": 74,
-      "source_sha256": "60fb90cf8ba361f8098fd5c8235ff9b1a3d001fa40c78f13d5fdd4ab3a6ccc98"
+      "scene": "RF01",
+      "robot": "g1",
+      "operation": "approach_shutter",
+      "first_frame": 298,
+      "frames": 45,
+      "source_sha256": "fcf3e8276a9c75ad9829921acd2cf85b1aaed384f44dbb4b1e11aec1962a4aef"
+    },
+    {
+      "scene": "RF01",
+      "robot": "g1",
+      "operation": "press_outside_button",
+      "first_frame": 343,
+      "frames": 55,
+      "source_sha256": "fcf3e8276a9c75ad9829921acd2cf85b1aaed384f44dbb4b1e11aec1962a4aef"
     },
     {
       "scene": "RF11",
       "robot": "alohamini2",
       "operation": "push_produce_cart",
-      "first_frame": 368,
+      "first_frame": 398,
       "frames": 80,
       "source_sha256": "e42bc7566cfda908f89168b87cac8dec1686d8d1db59315683c2869fda1c090b"
     },
@@ -95,7 +111,7 @@
       "scene": "RF11",
       "robot": "quanta_x1",
       "operation": "lower_produce_onto_scale",
-      "first_frame": 448,
+      "first_frame": 478,
       "frames": 89,
       "source_sha256": "68b493c8595a95de0afc15f3920c12981af729ceccc7ec0201dfb0999e299dbd"
     },
@@ -103,7 +119,7 @@
       "scene": "RF03",
       "robot": "quanta_x1",
       "operation": "grasp_towel",
-      "first_frame": 537,
+      "first_frame": 567,
       "frames": 47,
       "source_sha256": "5f8d59f2c0129d19941279b74079229f1d36bd286f170325409804bf5d91002e"
     },
@@ -111,27 +127,51 @@
       "scene": "RF03",
       "robot": "quanta_x1",
       "operation": "lift_towel",
-      "first_frame": 584,
+      "first_frame": 614,
       "frames": 46,
       "source_sha256": "5f8d59f2c0129d19941279b74079229f1d36bd286f170325409804bf5d91002e"
     },
     {
       "scene": "RF02",
-      "robot": "quanta_x1",
-      "operation": "extinguish_fire",
-      "first_frame": 630,
+      "robot": "g1",
+      "operation": "reach_for_chair",
+      "first_frame": 660,
       "frames": 70,
-      "source_sha256": "97367b9ed38bde348e0432ccb88238164dfb72d9dd67f9c1eb9d64fbea4ab151"
+      "source_sha256": "5ab61c93b1abe9113ef9013ee1e940665b13d127d4e0740b980e1e9066c9c6f1"
+    },
+    {
+      "scene": "RF02",
+      "robot": "g1",
+      "operation": "move_and_release_chair",
+      "first_frame": 730,
+      "frames": 80,
+      "source_sha256": "5ab61c93b1abe9113ef9013ee1e940665b13d127d4e0740b980e1e9066c9c6f1"
+    },
+    {
+      "scene": "RF10",
+      "robot": "quanta_x1",
+      "operation": "cross_tennis_court",
+      "first_frame": 810,
+      "frames": 66,
+      "source_sha256": "60fb90cf8ba361f8098fd5c8235ff9b1a3d001fa40c78f13d5fdd4ab3a6ccc98"
+    },
+    {
+      "scene": "RF10",
+      "robot": "quanta_x1",
+      "operation": "release_ball_into_basket",
+      "first_frame": 876,
+      "frames": 74,
+      "source_sha256": "60fb90cf8ba361f8098fd5c8235ff9b1a3d001fa40c78f13d5fdd4ab3a6ccc98"
     }
   ],
   "movie": {
     "file": "arc-robots-hero.mp4",
-    "bytes": 5333491,
-    "sha256": "6e53b863006f6e06607c2c4cd6cf320e40ab11d75654b381c9f42b67095e4c3e"
+    "bytes": 25229390,
+    "sha256": "562eca72b3c99a2553eb86bdd58b78ba2b4878b0704773454ec23f6f4f9d8739"
   },
   "poster": {
     "file": "arc-robots-hero.jpg",
-    "bytes": 152683,
-    "sha256": "836d9db718961c6eb1e8c55d24899f8b10f319068a3f5055a2f59622a1e78813"
+    "bytes": 502730,
+    "sha256": "cda92001c8d12e0b17dcd47ec46c1ac467915ed24467b6d347c475ddee8ec9e0"
   }
 }

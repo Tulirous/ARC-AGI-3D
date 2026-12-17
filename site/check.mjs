@@ -738,8 +738,10 @@ assert.equal(heroAttributes['data-src'],undefined);
 function checkHero(lang,dir){
   const heroRoot=path.join(root,dir);
   const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
-  exactKeys(hero,['schema','language','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
-  assert.equal(hero.schema,'arc-hero-motion-v3');
+  exactKeys(hero,['schema','language','renderer','capture','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
+  assert.equal(hero.schema,'arc-hero-motion-v4');
+  assert.deepEqual(hero.capture,{width:3072,height:1728,samples:2,intermediate:'PNG',
+    offline_bundle_sha256:'625be2cd682084aaa6b9de854f201ce7d4aafac06f108f813f4ec48497c20212'});
   assert.equal(hero.language,lang);
   exactKeys(hero.renderer,['revision','shader_bundle_sha256','light_atlas_sha256'],'hero renderer');
   assert.equal(hero.renderer.revision,180);
@@ -750,17 +752,21 @@ function checkHero(lang,dir){
     assert.equal(createHash('sha256').update(light).digest('hex'),hero.renderer.light_atlas_sha256[id]);
   }
   // Match the reviewed shot list and source records for both languages.
-  assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),'a005cd7613f759312bc0ea2541f311d0dc2ef3d52a597e39e5e13b504a6da1b5');
-  const format={width:1600,height:900,duration_seconds:28,fps:25,encoded_frames:700,
+  assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),'a0710aad427134c5398af962648dd0ce74e3f74fbdc87afb3148380a66aa3ee0');
+  const format={width:2560,height:1440,duration_seconds:38,fps:25,encoded_frames:950,
     speed:'variable',audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false};
   for(const [key,value] of Object.entries(format))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
   assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
-  assert.deepEqual(hero.robots,['quanta_x1','alohamini2']);
-  assert.deepEqual(hero.segments.map(s=>s.scene),['RF02','RF02','RF02','RF02','RF10','RF10','RF11','RF11','RF03','RF03','RF02']);
+  assert.deepEqual(hero.robots,['quanta_x1','g1','alohamini2']);
+  assert.deepEqual(hero.segments.map(s=>s.scene),['RF02','RF02','RF02','RF02','RF02','RF01','RF01','RF11','RF11','RF03','RF03','RF02','RF02','RF10','RF10']);
+  const g1Actions=['approach_shutter','press_outside_button','reach_for_chair','move_and_release_chair'];
+  assert.deepEqual(hero.segments.filter(s=>s.robot==='g1').map(s=>s.operation),g1Actions);
+  assert.equal(hero.segments[4].operation,'extinguish_fire');
+  assert.equal(hero.segments.at(-1).operation,'release_ball_into_basket');
   let next=0;
   for(const segment of hero.segments){
     exactKeys(segment,['scene','robot','operation','first_frame','frames','source_sha256'],'hero segment');
-    assert.equal(segment.robot,segment.operation==='push_produce_cart'?'alohamini2':'quanta_x1');
+    assert.equal(segment.robot,g1Actions.includes(segment.operation)?'g1':segment.operation==='push_produce_cart'?'alohamini2':'quanta_x1');
     assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
     assert.equal(segment.first_frame,next);
     assert.ok(Number.isInteger(segment.frames)&&segment.frames>0);
@@ -771,7 +777,7 @@ function checkHero(lang,dir){
   for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
     exactKeys(hero[kind],['file','sha256','bytes'],`hero ${kind}`);assert.equal(hero[kind].file,name);
     const file=path.join(heroRoot,name);assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink());
-    const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=(kind==='movie'?6*1024*1024:300*1024));
+    const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=(kind==='movie'?26*1024*1024:600*1024));
     assert.equal(bytes.length,hero[kind].bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),hero[kind].sha256);
     if(kind==='movie')assert.equal(bytes.subarray(4,8).toString(),'ftyp');else assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
   }
@@ -786,6 +792,7 @@ function checkHero(lang,dir){
 }
 const zhHero=checkHero('zh','assets/hero-motion');
 const enHero=checkHero('en','assets/hero-motion/en');
+assert.deepEqual(enHero.segments,zhHero.segments);
 for(const asset of ['movie','poster'])assert.notEqual(enHero[asset].sha256,zhHero[asset].sha256);
 for(const flag of ['muted','loop','playsinline'])assert.match(heroTag,new RegExp(`\\s${flag}(?=\\s|>)`));
 assert.doesNotMatch(heroTag,/\scontrols(?=\s|>)/);
