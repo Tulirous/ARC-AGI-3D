@@ -121,7 +121,7 @@ for(const [file,source] of pages){
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
 for(const id of ['paper-highlights','completion-chart','completion-note','study','paper-appendix','benchmark','scene-explorer','v2','engine-video','engine-time','engine-play','engine-height'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
-assert.ok(homeIds.has('hero-play'),'The decorative video must be opt-in');
+assert.ok(homeIds.has('hero-play'),'Keep a play/pause control for the background video');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
 const metrics=[...homepage.matchAll(/\sdata-result-metric\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
@@ -338,7 +338,22 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   assert.ok(homepage.includes(value+' of 480')&&appSource.includes('完成了 '+value+' 局'));
 }
 {
-  const order=['rollouts','demo','flow-title','leaderboard'];
+  const order=['rollouts','explore','demo','flow-title','leaderboard'];
+  const preview = attributes(homepage.match(/<img\b[^>]*class="scene-placeholder"[^>]*>/)[0]);
+  assert.equal(preview.src,'assets/scene-stills/rf02.webp');
+  assert.deepEqual([preview.width,preview.height],['1600','900']);
+  function checkStill(bytes,width,height,maxBytes) {
+    assert.equal(bytes.toString('ascii',8,16),'WEBPVP8 ');
+    assert.deepEqual([bytes.readUInt16LE(26),bytes.readUInt16LE(28)],[width,height]);
+    assert.ok(bytes.length>5000 && bytes.length<maxBytes);
+    assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
+  }
+  const uniqueStills=new Set();
+  for(const {id} of catalog){
+    const image=fs.readFileSync(path.join(root,'assets/scene-stills',id.toLowerCase()+'.webp'));
+    checkStill(image,1600,900,400000);
+    uniqueStills.add(createHash('sha256').update(image).digest('hex'));
+  }
   assert.deepEqual([...homeIds].filter(id=>order.includes(id)),order);
   const section=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
@@ -361,12 +376,13 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   assert.equal(launch.target??'_self','_self');
   assert.match(launchTag,/&amp;collection=ordinary&amp;play=/);
   assert.equal(launch.href,base+'?lang=en&collection=ordinary&play=rf02-L1#demo');
-  assert.equal(stills[0].src,'assets/action-stills/rf02.webp');
+  assert.equal(stills[0].src,'assets/action-stills/rf02.webp?v=live4');
   for(const row of catalog){
     const bytes=fs.readFileSync(path.join(root,'assets/action-stills',row.id.toLowerCase()+'.webp'));
-    assert.equal(bytes.toString('ascii',8,12),'WEBP');
-    assert.ok(bytes.length>5000&&bytes.length<250000);
+    checkStill(bytes,1280,720,250000);
+    uniqueStills.add(createHash('sha256').update(bytes).digest('hex'));
   }
+  assert.equal(uniqueStills.size,2*catalog.length);
 
   function selector(id){
     const body=[...section.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)]
@@ -443,7 +459,7 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
     assert.equal(nodes['demo-instruction'].textContent,text[collection]);
     assert.ok(nodes['demo-tag'].textContent.startsWith(row.id+'-'+difficulty+' · '));
     assert.ok(poster['aria-label'].includes(row[lang]));
-    assert.equal(stills[0].src,'assets/action-stills/'+id+'.webp');
+    assert.equal(stills[0].src,'assets/action-stills/'+id+'.webp?v=live4');
     assert.equal(new Set(stills.map(img=>img.src)).size,5);
     assert.equal(String(launch.href),base+'?lang='+lang+'&collection='+collection+'&play='+id+'-'+difficulty+'#demo');
     verified.add(String(launch.href));
@@ -648,8 +664,18 @@ assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sor
 // private pose traces, robot models or simulation data in its public directory.
 const heroRoot=path.join(root,'assets/hero-motion');
 const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
-exactKeys(hero,['schema','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
-assert.equal(hero.schema,'arc-hero-motion-v1');
+exactKeys(hero,['schema','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
+assert.equal(hero.schema,'arc-hero-motion-v2');
+exactKeys(hero.renderer,['revision','shader_bundle_sha256','light_atlas_sha256'],'hero renderer');
+assert.equal(hero.renderer.revision,180);
+assert.equal(hero.renderer.shader_bundle_sha256,'3185a05ecae384e68b9645c75089df4ecf87156bf3ea5ea4b627b932ba126656');
+assert.deepEqual(Object.keys(hero.renderer.light_atlas_sha256),catalog.map(row=>row.id));
+for(const {id} of catalog){
+  const light=fs.readFileSync(path.join(root,'assets/light',id.toLowerCase()+'.png'));
+  assert.equal(createHash('sha256').update(light).digest('hex'),hero.renderer.light_atlas_sha256[id]);
+}
+// Pin the nine new renders, including all twelve separately encoded six-second cells.
+assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),'a4431215f3d0fdf6d5245029fe4729d9c2105c75994c8c7e5dd2490e76417316');
 for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:62,fps:25,encoded_frames:1550,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
 assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
 assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
@@ -667,7 +693,8 @@ for(const [index,segment] of hero.segments.entries()){
     assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
     for(const [position,source] of segment.sources.entries()){
       exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
-      assert.equal(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
+      assert.match(source.sha256,/^[0-9a-f]{64}$/);
+      assert.notEqual(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
     }
   }else if(isTask){
     assert.equal(segment.kind,'task_operation');assert.equal(segment.full_task_completion,false);
@@ -688,7 +715,7 @@ const heroTag=homepage.match(/<video\b[^>]*\bid="hero-video"[^>]*>/)?.[0];assert
 const heroAttributes=attributes(heroTag);
 assert.equal(heroAttributes.src,undefined);
 assert.equal(heroAttributes.preload,'none');
-assert.equal(heroAttributes['data-src'],`assets/hero-motion/${hero.movie.file}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}`);
+assert.equal(heroAttributes['data-src'],`assets/hero-motion/${hero.movie.file}?v=${hero.movie.sha256.slice(0,10)}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}?v=${hero.poster.sha256.slice(0,10)}`);
 assert.deepEqual([Number(heroAttributes.width),Number(heroAttributes.height)],[hero.width,hero.height]);
 for(const flag of ['muted','loop','playsinline'])assert.match(heroTag,new RegExp(`\\s${flag}(?=\\s|>)`));
 assert.doesNotMatch(heroTag,/\scontrols(?=\s|>)/);

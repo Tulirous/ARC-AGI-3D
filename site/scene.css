@@ -1,7 +1,8 @@
 #hero-play:not([hidden]) {
   color:#fff; background:rgba(18,26,31,.45); border:1px solid #ffffff66;
   padding:8px 16px; border-radius:100px; font:500 14px/1.4 var(--font-body);
-  display:inline-flex; align-items:center; gap:9px; margin-top:14px; min-height:40px;
+  display:inline-flex; align-items:center; gap:9px; min-height:40px;
+  position:absolute; right:clamp(16px,3vw,40px); bottom:20px; cursor:pointer;
 }
 #hero-play::before { content:""; border:6px solid transparent; border-left:9px solid; border-right:none }
 #hero-play.playing::before { width:4px; height:12px; border:0; border-inline:3px solid; box-sizing:content-box }
@@ -15,4 +16,8 @@
 .scene-explorer.is-expanded .scene-stage { min-height:0 }
 @media(max-width:734px){
   #explore-title { scroll-margin-top:124px }
+}
+#explore .section-heading { margin-bottom:32px }
+@media(min-width:735px) and (max-height:870px) {
+  .scene-start { padding-bottom:clamp(36px,calc(900px - 100svh),180px) }
 }

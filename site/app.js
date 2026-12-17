@@ -92,11 +92,11 @@ function previewTasks(){
   const poster=document.getElementById('demo-poster');
   const scenes=[...new Set([demoScene.value,'rf10','rf01','rf03','rf04','rf02'])].slice(0,5);
   poster.querySelectorAll('img').forEach((img,i)=>{
-    const src='assets/action-stills/'+scenes[i]+'.webp';
+    const src='assets/action-stills/'+scenes[i]+'.webp?v=live4';
     if(img.getAttribute('src')!==src)img.src=src;
   });
   const name=demoScene.selectedOptions[0].dataset[lang];
-  poster.setAttribute('aria-label',t('Robot task replays · '+name+' and four other scenes','机器人任务回放 · '+name+'等五个场景'));
+  poster.setAttribute('aria-label',t('Robot simulation · '+name+' and four other scenes','机器人仿真画面 · '+name+'等五个场景'));
 }
 function previewInstruction(){
   previewTasks();

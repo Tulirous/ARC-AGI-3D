@@ -5,11 +5,11 @@
   <meta name="description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="Try ARC-AGI-3D with Semantic or Native control. Download 48 local test episodes or request a full 96-episode evaluation across 12 scenes.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=results1"><link rel="stylesheet" href="presentation.css?v=public-a4">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=public-a4">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
-  <link rel="stylesheet" href="scene.css?v=3">
+  <link rel="stylesheet" href="scene.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -20,7 +20,7 @@
   </div></header>
   <main id="main">
     <div class="hero-surface hero-motion">
-      <video id="hero-video" class="hero-background" width="1280" height="720" muted loop playsinline preload="none" poster="assets/hero-motion/arc-robots-hero.jpg" data-src="assets/hero-motion/arc-robots-hero.mp4" aria-hidden="true" tabindex="-1"></video>
+      <video id="hero-video" class="hero-background" width="1280" height="720" muted loop playsinline preload="none" poster="assets/hero-motion/arc-robots-hero.jpg?v=ed524f589d" data-src="assets/hero-motion/arc-robots-hero.mp4?v=6f3101869b" aria-hidden="true" tabindex="-1"></video>
       <section class="hero section-width" aria-labelledby="hero-title">
         <div class="hero-copy">
 
@@ -30,10 +30,10 @@
 
           <div id="hero-resource-links" class="hero-actions"><a class="button primary" href="#rollouts" data-i18n="hero.watch">Watch rollouts</a><a class="button secondary" href="#evaluate" data-i18n="hero.evaluate">Evaluate a model</a></div>
           <p class="release-note" id="release-status">Linux preview v0.1.0a4 · 48 local episodes · Requests open for all 96 episodes</p>
-          <button id="hero-play" type="button" hidden>Play background video</button>
         </div>
 
       </section>
+      <button id="hero-play" type="button" hidden>Play background video</button>
     </div>
     <section id="benchmark" class="section-width section-space overview" aria-labelledby="actions-title">
       <div id="action-spaces" class="section-heading">
@@ -109,6 +109,35 @@
         </div>
       </div>
     </div></section>
+    <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
+      <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
+      <div class="scene-explorer" id="scene-explorer">
+        <div class="scene-toolbar">
+          <label class="scene-picker"><span class="sr-only" data-i18n="explore.choose">Choose a scene</span>
+            <select id="scene-choice" aria-label="Choose a scene">
+              <option value="RF02">RF02 · Library</option>
+              <optgroup id="scene-quality" label="Quality">
+                <option value="auto" data-i18n="explore.auto">Auto</option>
+                <option value="eco" data-i18n="explore.eco">Power saver</option>
+                <option value="detail" data-i18n="explore.detail">High</option>
+              </optgroup>
+              <optgroup id="scene-options" label="Preview" hidden>
+                <option id="scene-closeup" value="closeup" data-i18n="explore.closeup">Close up</option>
+                <option id="scene-release" value="release" data-i18n="explore.release">Close 3D</option>
+              </optgroup>
+            </select>
+          </label>
+          <div class="scene-actions"><button type="button" id="scene-top" disabled data-i18n="explore.top">Top view</button><button type="button" id="scene-reset" disabled data-i18n="explore.reset">Reset</button><button type="button" id="scene-fullscreen" data-i18n="explore.fullscreen">Full screen</button></div>
+        </div>
+        <div class="scene-stage" id="scene-stage" aria-busy="false">
+          <img class="scene-placeholder" src="assets/scene-stills/rf02.webp" loading="lazy" decoding="async" width="1600" height="900" alt="">
+          <div class="scene-start"><button type="button" id="scene-start" class="button primary" aria-describedby="scene-help" data-i18n="explore.start">Explore in 3D</button></div>
+          <p id="scene-status" role="status" aria-live="polite"></p>
+          <div class="scene-zoom" hidden><button type="button" id="scene-zoom-in" aria-label="Zoom in">+</button><button type="button" id="scene-zoom-out" aria-label="Zoom out">−</button></div>
+        </div>
+        <div class="scene-foot"><span id="scene-help"></span><span data-i18n="explore.preview">Static preview · no simulation</span></div>
+      </div>
+    </section>
     <section id="demo" class="section-width section-space demo-section" aria-labelledby="demo-title">
       <div class="section-heading">
         <p class="eyebrow" data-i18n="demo.label">Demo version · Unscored</p>
@@ -152,12 +181,12 @@
           <strong id="demo-instruction"></strong>
         </div>
         <div id="demo-stage">
-          <div id="demo-poster" role="img" aria-label="Robot task replays in the library and four other scenes">
-            <img src="assets/action-stills/rf02.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
-            <img src="assets/action-stills/rf10.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
-            <img src="assets/action-stills/rf01.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
-            <img src="assets/action-stills/rf03.webp" width="1152" height="648" loading="lazy" decoding="async" alt="">
-            <img src="assets/action-stills/rf04.webp" width="1280" height="720" loading="lazy" decoding="async" alt="">
+          <div id="demo-poster" role="img" aria-label="Robot simulation in the library and four other scenes">
+            <img src="assets/action-stills/rf02.webp?v=live4" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf10.webp?v=live4" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf01.webp?v=live4" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf03.webp?v=live4" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <img src="assets/action-stills/rf04.webp?v=live4" width="1280" height="720" loading="lazy" decoding="async" alt="">
           </div>
         </div>
         <div class="demo-info">
@@ -201,35 +230,6 @@
       </details>
       <div class="official-results" hidden><h3 data-i18n="results.official">Official reruns</h3><div class="board-tabs" role="tablist" aria-label="Leaderboard track"><button type="button" id="tab-g1" role="tab" aria-controls="board" aria-selected="true" data-track="g1">Semantic</button><button type="button" id="tab-mini2" role="tab" aria-controls="board" aria-selected="false" data-track="mini2">Native</button></div><div id="board" role="tabpanel" aria-labelledby="tab-g1"></div></div>
     </div></section>
-    <section id="explore" class="section-width section-space" aria-labelledby="explore-title">
-      <div class="section-heading"><h2 id="explore-title" data-i18n="explore.title">Step inside the scenes.</h2></div>
-      <div class="scene-explorer" id="scene-explorer">
-        <div class="scene-toolbar">
-          <label class="scene-picker"><span class="sr-only" data-i18n="explore.choose">Choose a scene</span>
-            <select id="scene-choice" aria-label="Choose a scene">
-              <option value="RF02">RF02 · Library</option>
-              <optgroup id="scene-quality" label="Quality">
-                <option value="auto" data-i18n="explore.auto">Auto</option>
-                <option value="eco" data-i18n="explore.eco">Power saver</option>
-                <option value="detail" data-i18n="explore.detail">High</option>
-              </optgroup>
-              <optgroup id="scene-options" label="Preview" hidden>
-                <option id="scene-closeup" value="closeup" data-i18n="explore.closeup">Close up</option>
-                <option id="scene-release" value="release" data-i18n="explore.release">Close 3D</option>
-              </optgroup>
-            </select>
-          </label>
-          <div class="scene-actions"><button type="button" id="scene-top" disabled data-i18n="explore.top">Top view</button><button type="button" id="scene-reset" disabled data-i18n="explore.reset">Reset</button><button type="button" id="scene-fullscreen" data-i18n="explore.fullscreen">Full screen</button></div>
-        </div>
-        <div class="scene-stage" id="scene-stage" aria-busy="false">
-          <img class="scene-placeholder" src="assets/paper/rf02-cutaway.png" loading="lazy" decoding="async" width="291" height="242" alt="">
-          <div class="scene-start"><button type="button" id="scene-start" class="button primary" aria-describedby="scene-help" data-i18n="explore.start">Explore in 3D</button></div>
-          <p id="scene-status" role="status" aria-live="polite"></p>
-          <div class="scene-zoom" hidden><button type="button" id="scene-zoom-in" aria-label="Zoom in">+</button><button type="button" id="scene-zoom-out" aria-label="Zoom out">−</button></div>
-        </div>
-        <div class="scene-foot"><span id="scene-help"></span><span data-i18n="explore.preview">Static preview · no simulation</span></div>
-      </div>
-    </section>
     <section id="v2" class="section-width section-space" aria-labelledby="engine-title">
       <div class="engine-copy">
         <h2 id="engine-title">MuJoCo 4.1.0</h2>
@@ -322,9 +322,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=public-a4-preview3"></script>
-  <script type="module" src="motion.js?v=2"></script>
-  <script type="module" src="scene-viewer.js?v=3"></script>
+  <script type="module" src="app.js?v=public-a4-live4"></script>
+  <script type="module" src="motion.js?v=3"></script>
+  <script type="module" src="scene-viewer.js?v=4"></script>
   <script type="module" src="demo.js?v=study2"></script>
   <script type="module" src="reveal.js?v=results1"></script>
 </body></html>

@@ -57,7 +57,7 @@ function updateUI() {
   panel.hidden = busy || ready;
   placeholder.hidden = ready || busy;
   if (!placeholder.hidden && choice.value) {
-    const file = 'assets/paper/' + choice.value.toLowerCase() + '-cutaway.png';
+    const file = 'assets/scene-stills/' + choice.value.toLowerCase() + '.webp';
     if (placeholder.getAttribute('src') !== file) placeholder.src = file;
   }
   stage.querySelector('.scene-zoom').hidden = !ready;

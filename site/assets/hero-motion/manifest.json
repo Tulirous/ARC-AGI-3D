@@ -1,5 +1,23 @@
 {
-  "schema": "arc-hero-motion-v1",
+  "schema": "arc-hero-motion-v2",
+  "renderer": {
+    "revision": 180,
+    "shader_bundle_sha256": "3185a05ecae384e68b9645c75089df4ecf87156bf3ea5ea4b627b932ba126656",
+    "light_atlas_sha256": {
+      "RF01": "113fd6c36fbebfb98270f77170700169a42448f89904f345c765009dd8ec114c",
+      "RF02": "6b9db817d28bfc79615ab88f8dcd701ef45ebb00106d70a57b294069a2f2644b",
+      "RF03": "4507a9be21365b6a1091910933851ba406ef6ca91bc71d40f0dc5b6f0d26e073",
+      "RF04": "bc27414a9b3a0b84e84a06666a987b24c74104049515b979203406f77c83bb9f",
+      "RF05": "8ea89a94d607fbde1b888de6b4b0a1bb5353dd63605b2515197018f263b50def",
+      "RF06": "3571991831d789fe22785949c1301a6d90d3bce30e10410d82cc76b5057eb9b5",
+      "RF07": "4c400534ea7d754393eb8abce0f913ed4f8a828ca1f5edc1c2a8b38a4f4acd2d",
+      "RF08": "78774cf77aedc8808ff81bd416683be12d6a89feac9a05e62f04a2b636a8a8d5",
+      "RF09": "605c2e41354e5c6b843c13f5c9ee676297aa85855e93ae5b9a003129fab92f70",
+      "RF10": "c59b3088cd22f2163e97f157b410344580e31443623643f798656d5b75bd4fe6",
+      "RF11": "30a816a1df60728975984334ddf826bfd7e671b9fb9a7c287b0d7a6acea869fe",
+      "RF12": "6c89d4162a092bf02c69a938cd66f1787b24ebca5ce433dd926ec97b028aaa9b"
+    }
+  },
   "width": 1280,
   "height": 720,
   "duration_seconds": 62,
@@ -10,7 +28,7 @@
   "codec": "H.264",
   "pixel_format": "yuv420p",
   "labels": false,
-  "scope": "Scripted simulation motion and partial task operations: legacy G1/F chair grip-move-release and Mini2 SDK cart contact pushing. No full task completion, model-policy inference or real-hardware claim. Original visuals; G1 and Quanta rendered offline with different lighting.",
+  "scope": "Recorded simulation poses rendered again with the live Three.js r180 renderer and lighting for all 12 scenes. The G1/F chair interaction uses legacy carry states. The Mini2 cart moves through contact. The clips show scripted motion and partial operations only. No task completion, model performance or physical robot results are claimed.",
   "robots": [
     "g1",
     "quanta_x1",
@@ -26,7 +44,7 @@
       "scene": "RF02",
       "label": "G1/F chair operation",
       "source_start_seconds": 9.24,
-      "source_sha256": "8ac89d35d3dc3e468e2fd724fa0cf79d34dc969aad851c23dc1786c9b3a653dc",
+      "source_sha256": "34dc3b31a4987aa718c96ba1afc00ceb74b05013bd95da16da72d6ab898dd9bc",
       "kind": "task_operation",
       "protocol": "G1/F",
       "operation": "chair_grip_move_release",
@@ -39,7 +57,7 @@
       "scene": "RF11",
       "label": "Mini2 cart contact operation",
       "source_start_seconds": 4.4,
-      "source_sha256": "7c0e450474bb88dd7a4f72c2ef13a1f56d39e51bbcbe4055e65e5bd13d25d5f1",
+      "source_sha256": "c4e451bc5e49b53ec0b8aab7e4f1f0500b9dcd53f40726f5834d336938505975",
       "kind": "task_operation",
       "protocol": "Mini2 SDK",
       "operation": "contact_push_cart",
@@ -51,8 +69,8 @@
       "robot": "g1",
       "scene": "RF01",
       "label": "Unitree G1",
-      "source_start_seconds": 1,
-      "source_sha256": "51bb16ceb5161c6855c1eb0b80426022293046ee182ee1464362f991ba1498f8"
+      "source_start_seconds": 1.0,
+      "source_sha256": "284d6ee26c784ebbdc81dce8966ede5cd118b2e72ae80414ae42001616cb88df"
     },
     {
       "start_seconds": 26,
@@ -60,8 +78,8 @@
       "robot": "quanta_x1",
       "scene": "RF02",
       "label": "Quanta X1 Pro",
-      "source_start_seconds": 1,
-      "source_sha256": "9dd9a735e44ad35abeb45c093427d90f2fbdf1c908abb1aa8b41cb62fd40b737"
+      "source_start_seconds": 1.0,
+      "source_sha256": "871eb03521636b8d44dd19535e217fa40150e93e55f3c889510c2c229785e02e"
     },
     {
       "start_seconds": 32,
@@ -69,8 +87,8 @@
       "robot": "quanta_x2_lite",
       "scene": "RF07",
       "label": "Quanta X2 Lite",
-      "source_start_seconds": 1,
-      "source_sha256": "356dbe8a33eaba50cc5b95151dbd87318ef5c2888d4c861d6722e529fb746808"
+      "source_start_seconds": 1.0,
+      "source_sha256": "60155744602ef533860352a0ba938d0972d3fa1bc65365ccae4058cf14ff298d"
     },
     {
       "start_seconds": 38,
@@ -78,8 +96,8 @@
       "robot": "quanta_x2_pro",
       "scene": "RF12",
       "label": "Quanta X2 Pro",
-      "source_start_seconds": 1,
-      "source_sha256": "941ae0009aba5591d8443e60f6f8005cd3b85e11b393490a87aa570a654519d8"
+      "source_start_seconds": 1.0,
+      "source_sha256": "f1cab61b835dc9e8114feda576b9e8fdd16dfb6fc241c58650b11935dc680087"
     },
     {
       "start_seconds": 44,
@@ -93,23 +111,23 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "d32933d41380d1420a29dfcead114636e976764f471304ffeafe11f61c9f493b",
+      "source_sha256": "93c77bf646e70dc481620b7ab1bdf65b88bb01f68fba951d05cacc40c5347dc3",
       "sources": [
         {
           "scene": "RF01",
-          "sha256": "1fec9fb36cc125e407f7242a1480e8add390c4fbeb97fac9b5c144cbf7a6a1b5"
+          "sha256": "85a4cff7ed7fac4fe36fff085542a9033cd41b8e726f989d5a412eb82fcf754a"
         },
         {
           "scene": "RF02",
-          "sha256": "e7a2533e8708d5e8c52a6fca805b6bd6d079970c12bac3b396343550e87ebaf7"
+          "sha256": "033b1ce7fe3309d98cea8fb6b94a20bc185fb0af9143b25ccdcf4cd1a721f9c7"
         },
         {
           "scene": "RF03",
-          "sha256": "8788323611e1c2032915b44f17ea03335e894c847913ae0074b0084e32b5f1c6"
+          "sha256": "136f052035629a2b68616efc53d5f53debdcf7ca88fb5532630a1c870c602bee"
         },
         {
           "scene": "RF04",
-          "sha256": "47508c95a8ac6b271f89ad5ced3e4351c394521078d361dc0e4e5ce2aa652fa6"
+          "sha256": "da4fbe57f22e2bf6328cccf835f7cf38177f253e59cba8a1dc5e4ed5e2cb5152"
         }
       ]
     },
@@ -125,23 +143,23 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "ce423abc7bba0048cdf2fd87db844b66fc57a1cb00c14fce318402eb38a56686",
+      "source_sha256": "5593bbe1e40593c309717bb852b588864767287a81b89e453c86833df0a575f4",
       "sources": [
         {
           "scene": "RF05",
-          "sha256": "cee6e6780f0f182b56944ebe34caa9b77014c858c485a4fd7985f9a897fc4a3a"
+          "sha256": "16e088adb4a20cd2748772996a18e9ba32d50fd7a615fe8f2e386c2b41aebe3f"
         },
         {
           "scene": "RF06",
-          "sha256": "37360ae4737ecfdd54d9d2d44244484a78f05b127fb2d47c572421e234c6a664"
+          "sha256": "0462129ed29c2fa9ca5b7aa5fe013642b462583c30d6ef3946841d687db46733"
         },
         {
           "scene": "RF07",
-          "sha256": "d230336745ac867eaecddaa1705b3e5355161f19abe022f6dbf005639a6478fe"
+          "sha256": "c91e3addf78b3937bb2d9c6190ad678845ae5fa90cf5aca734e22ce946e67c56"
         },
         {
           "scene": "RF08",
-          "sha256": "12efa54dc75f96dbf977c463e69d13e177164e113949ff7f51937b5aa22303b7"
+          "sha256": "b78e5ee059db96f87e8042f1ba15b87b32aa9a59a853a74c7076efdf11968efa"
         }
       ]
     },
@@ -157,35 +175,35 @@
       ],
       "label": "Mini2",
       "source_start_seconds": 1,
-      "source_sha256": "c7915b6d4b280e0b3edbceca4e8683fcffdf4ba0e5547000513462f50ba3a601",
+      "source_sha256": "165e9bfcf1bc53b8890c8b47a685931df78323cc29e85f6d1cfc0ec6d6bd7ec6",
       "sources": [
         {
           "scene": "RF09",
-          "sha256": "c9a61435e7066d96692396b42544c19092c131ed75e6c09dda6dc4553ac0f4f6"
+          "sha256": "4467ba73e61e6920e98b32ae1f375633e5ffbfd215c3b04e7fe970f9ea5c9294"
         },
         {
           "scene": "RF10",
-          "sha256": "7bba835b47b540208bca060ab34fdf38dde68c314d5b40b0544fa352bf76529e"
+          "sha256": "ad4db2768db38984d71c2349b64d2169f17988c621a1a882a6bc194e95f863ba"
         },
         {
           "scene": "RF11",
-          "sha256": "e00aba8359a7fd4ad52beb795034b71eb76ee58b45d1c26e9a6b3de9d16a39e1"
+          "sha256": "07a86010dc1c200771d336007006e9f43d8a4024288698752c213d58d8b89da4"
         },
         {
           "scene": "RF12",
-          "sha256": "ebf8c9d393b959d9a50f1eb935cd7b83ab57612020149ceb633f070d99340662"
+          "sha256": "ed2cd47cac60e44ed784547fa4acbabaf5ab7b6e40f0077ecd27e4b2d348670e"
         }
       ]
     }
   ],
   "movie": {
     "file": "arc-robots-hero.mp4",
-    "sha256": "5cb8e127192a3e1b776b38b8cfddc331084e70a7c974f6338fd4d37e8c542940",
-    "bytes": 2443964
+    "bytes": 2996606,
+    "sha256": "6f3101869b4f950977e18179fc9d59e48db946d358a7854003b055d63d733d55"
   },
   "poster": {
     "file": "arc-robots-hero.jpg",
-    "sha256": "baefa4bd008a2b7f5391b44a91a8c92bbf968205deaeabdb569e777193ffd028",
-    "bytes": 108567
+    "bytes": 151257,
+    "sha256": "ed524f589d8f6c443d77d1f4e262f517e177ce1abb47963c262c57686794028b"
   }
 }
