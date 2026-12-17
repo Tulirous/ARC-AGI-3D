@@ -1,0 +1,18 @@
+#hero-play:not([hidden]) {
+  color:#fff; background:rgba(18,26,31,.45); border:1px solid #ffffff66;
+  padding:8px 16px; border-radius:100px; font:500 14px/1.4 var(--font-body);
+  display:inline-flex; align-items:center; gap:9px; margin-top:14px; min-height:40px;
+}
+#hero-play::before { content:""; border:6px solid transparent; border-left:9px solid; border-right:none }
+#hero-play.playing::before { width:4px; height:12px; border:0; border-inline:3px solid; box-sizing:content-box }
+#hero-play:hover { background:#16202cbb }
+#explore-title { scroll-margin-top:88px }
+/* Keep a direct link to the interactive view stable while the page settles. */
+#explore:target .reveal-item { transform:none; opacity:1; transition:none }
+.scene-stage canvas { touch-action:pan-y pinch-zoom; user-select:none }
+.scene-stage[aria-busy=true] canvas { cursor:progress; pointer-events:none }
+.scene-explorer.is-expanded { height:100dvh; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+.scene-explorer.is-expanded .scene-stage { min-height:0 }
+@media(max-width:734px){
+  #explore-title { scroll-margin-top:124px }
+}

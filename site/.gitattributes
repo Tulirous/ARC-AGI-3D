@@ -1,0 +1,4 @@
+# These exact byte sequences are pinned by site/check.mjs.
+assets/engine/rf03.json text eol=lf
+assets/fonts/OFL-*.txt text eol=lf
+vendor/meshopt_simplifier.js text eol=lf

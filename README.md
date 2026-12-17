@@ -23,6 +23,10 @@ Registration is open. A request first goes through a reproducibility review. Off
 
 Submit one control level and one robot per request. Both Native robots share a leaderboard. Each entry identifies the robot. Keep robot-specific settings, model revisions and [episode records](docs/results.md) separate.
 
+## Browser scene preview
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root. Open the [local scene viewer](http://127.0.0.1:8000/?lang=en#explore) and select **Explore in 3D**. The scene menu includes quality settings. The browser renders one static cutaway at a time. **Start playing** still opens the separate simulator.
+
 ## Try the SDK without a simulator
 
 Use Python 3.10 or later from the repository root. These checks require neither Docker nor a model.

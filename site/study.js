@@ -29,7 +29,7 @@ export function initStudy(study,results,analysis){
   topics.forEach((_,i)=>{
     const button=document.createElement('button');
     button.type='button';
-    button.addEventListener('click',()=>{active=i;render();});
+    button.addEventListener('click',()=>{if(active!==i){active=i;render();}});
     nav.append(button);
   });
   function render(){
@@ -91,27 +91,50 @@ export function initStudy(study,results,analysis){
       note:t('Move the slider to compare rounds. Coverage counts reference steps mentioned in public plans and action reports, averaged across task pairs with usable text in both conditions (452/480 pairs across 193 reference stages). Each curve holds its last value after a run ends. End includes R151 if recorded. The 176 goals exclude initially satisfied goals. One run per variant at seed 42.','拖动滑块可以比较各轮。论文共标注 193 个流程步骤。曲线统计公开计划和执行报告中提及的步骤比例，对两种指令下都有有效文本的任务取平均，合计 452/480 对。提前结束后沿用最后一个值，终局包含有记录的第 151 轮。176 个目标只计算开局未满足的目标。每种条件在种子 42 下运行一次。'),
       connect(){
         const slider=$('#study-round'),marker=$('.st-marker'),plot=$('.st-plot');
+        const output=$('output'),readouts=body.querySelectorAll('.st-readout b');
+        let displayed=-1;
         function update(n){
           round=Math.min(150,Math.max(0,n));
+          if(displayed===round)return;
+          displayed=round;
           const label=round===150?t('End','终局'):'R'+(round+1);
           slider.value=round;
-          $('output').textContent=label;
+          output.textContent=label;
           marker.style.left=(100*round/150)+'%';
           const values=[m.standard[round],m.abstract[round]];
           values.forEach((v,i)=>{
             marker.children[i].style.bottom=v+'%';
-            $('.st-readout').children[i].querySelector('b').textContent=pct(v);
+            readouts[i].textContent=pct(v);
           });
           slider.setAttribute('aria-valuetext',label+', '+values.map((v,i)=>labels[i]+' '+pct(v)).join(', '));
         }
         slider.addEventListener('input',()=>update(slider.valueAsNumber));
         for(const b of body.querySelectorAll('[data-round]'))b.onclick=()=>update(+b.dataset.round);
+        // The plot only responds inside its bounds. Read layout once at the
+        // start of a drag and coalesce high-frequency samples into one paint.
+        let drag,frame=0,next;
         function point(e){
-          const rect=plot.getBoundingClientRect();
-          update(Math.round(150*(e.clientX-rect.left)/rect.width));
+          next=Math.round(150*(e.clientX-drag.left)/drag.width);
+          if(!frame)frame=requestAnimationFrame(()=>{
+            frame=0;
+            if(plot.isConnected)update(next);
+          });
         }
-        plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);point(e);};
-        plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))point(e);};
+        plot.onpointerdown=e=>{
+          if(!e.isPrimary || e.button!==0)return;
+          const {left,width}=plot.getBoundingClientRect();
+          if(!width)return;
+          drag={id:e.pointerId,left,width};
+          point(e);
+        };
+        plot.onpointermove=e=>{
+          if(drag?.id!==e.pointerId)return;
+          if(e.buttons&1)point(e);
+          else drag=null;
+        };
+        plot.onpointerup=plot.onpointerleave=plot.onpointercancel=e=>{
+          if(drag?.id===e.pointerId)drag=null;
+        };
         update(round);
       }
     };
@@ -130,7 +153,7 @@ export function initStudy(study,results,analysis){
     return {
       title:t('What happens after the agent looks around?', '看过相机画面后，智能体走到了哪里？'),
       content:`<div class="st-split st-observe">
-        <figure><img width="1500" height="1125" src="assets/paper/rf03-trajectories.jpg" alt="${t('Codex and VISTA cross the hallway to the bedroom. H0 and Continual Harness stay close to their starting positions.','Codex 和 VISTA 穿过走廊进入卧室，H0 和 Continual Harness 仍在起点附近。')}">
+        <figure><img width="1500" height="1125" loading="lazy" decoding="async" src="assets/paper/rf03-trajectories.jpg" alt="${t('Codex and VISTA cross the hallway to the bedroom. H0 and Continual Harness stay close to their starting positions.','Codex 和 VISTA 穿过走廊进入卧室，H0 和 Continual Harness 仍在起点附近。')}">
         <figcaption>${t('RF03-L3 · Standard · 20 decisions after camera browsing. Circles mark starts and triangles mark endpoints.','RF03-L3 · 普通指令 · 浏览相机后的 20 次决策。圆圈为起点，三角为终点。')}</figcaption></figure>
         <div><h4>${t('Same model, four harnesses · GPT-6 Astra','同一模型，四种框架 · GPT-6 Astra')}</h4>
         ${comparison([t('Harness','框架'),t('Switch share','切换占比'),t('Tasks done','完成整关')],items)}

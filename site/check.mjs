@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
+import {inflateSync} from 'node:zlib';
 import {resolveRollout,durationLabel} from './rollouts.js';
 import {instructions} from './instructions.js';
 import {sampleState} from './engine.js';
@@ -108,7 +109,7 @@ for(const [file,source] of pages){
   pageIds.set(file,new Set(ids));
 }
 for(const [file,source] of pages){
-  for(const match of source.matchAll(/\s(href|src|poster)\s*=\s*['"]([^'"]+)['"]/g)){
+  for(const match of source.matchAll(/\s(href|src|poster|data-poster|data-src)\s*=\s*['"]([^'"]+)['"]/g)){
     const url=new URL(match[2],`https://arc.invalid/${file}`);
     if(match[1]!=='href')assert.notEqual(url.protocol,'http:',`${file}: HTTP content must open as a link, not an embedded resource`);
     if(url.origin!=='https://arc.invalid')continue;
@@ -120,7 +121,7 @@ for(const [file,source] of pages){
 }
 const homepage=pages.get('index.html'),homeIds=pageIds.get('index.html');
 for(const id of ['paper-highlights','completion-chart','completion-note','study','paper-appendix','benchmark','scene-explorer','v2','engine-video','engine-time','engine-play','engine-height'])assert.ok(homeIds.has(id),`Missing results/viewer interface: ${id}`);
-assert.ok(!homeIds.has('hero-motion-toggle'),'The requested decorative background has no pause button');
+assert.ok(homeIds.has('hero-play'),'The decorative video must be opt-in');
 for(const id of ['task-search','task-grid','task-count','task-dialog','task-details'])assert.ok(!homeIds.has(id),`Removed task catalog node is still present: ${id}`);
 assert.doesNotMatch(homepage,/\sdata-level\s*=/,'The old difficulty filter must not remain on the homepage');
 const metrics=[...homepage.matchAll(/\sdata-result-metric\s*=\s*['"]([^'"]+)['"]/g)].map(match=>match[1]);
@@ -169,6 +170,29 @@ for(const [file,source] of pages){
   }
 }
 for(const required of ['app.js','motion.js','scene-viewer.js','guide.js','demo.js','reveal.js'])assert.ok(moduleEntries.has(required),`Missing browser module entry: ${required}`);
+// The motion worker is constructed via a module URL, not a direct import.
+checkModule(path.join(root,'scene-lod-worker.js'));
+assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,'vendor/meshopt_simplifier.js'))).digest('hex'),
+  'b8fb6180d6ec894aa2a1a2b3c4415274f47e43d3f1fd5dc1c38177939f382db2',
+  'Expected the unmodified meshoptimizer 1.0.1 simplifier');
+for(const id of ['scene-choice','scene-quality','scene-options','scene-start','scene-release','scene-closeup','scene-top','scene-reset','scene-fullscreen','hero-play']){
+  assert.ok(homeIds.has(id),`Missing viewer control: ${id}`);
+}
+assert.doesNotMatch(homepage,/<(?:script|link)\b[^>]*(?:scene-renderer|scene-three|meshopt_simplifier|\.glb)/i,
+  'Do not preload the 3D engine or a scene on the landing page');
+assert.match(fs.readFileSync(path.join(root,'scene-viewer.js'),'utf8'),/import\(['"]\.\/scene-renderer\.js['"]\)/);
+const lightRoot=path.join(root,'assets/light');
+assert.deepEqual(fs.readdirSync(lightRoot).sort(),catalog.map(item=>item.id.toLowerCase()+'.png').sort());
+for(const file of fs.readdirSync(lightRoot)){
+  const image=fs.readFileSync(path.join(lightRoot,file));
+  assert.ok(image.length<96*1024,`${file}: preview lighting exceeds 96 KiB`);
+  assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(image.toString('ascii',12,16),'IHDR');
+  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20),image[24],image[25]],[384,768,8,0]);
+  assert.equal(image.toString('ascii',37,41),'IDAT');
+  const pixels=inflateSync(image.subarray(41,41+image.readUInt32BE(33)),{maxOutputLength:385*768});
+  assert.equal(pixels.length,385*768);
+}
 
 // Font provenance is checked against the delivered files, without a network
 // dependency or claiming the normalized license text is an original HTTP body.
@@ -549,7 +573,12 @@ for(const invalid of [null,'RF03-L0','RF02-L5','RF02','RF99-L1','../RF02-L1','co
 assert.deepEqual(fs.readdirSync(rolloutDir).sort(),[...expectedRollouts].sort());
 const film=homepage.match(/<video\b[^>]*\bid="rollout-video"[^>]*>/)?.[0];
 assert.ok(film && !attributes(film).src && attributes(film).preload==='none','Rollouts must load only on request');
-assert.equal(attributes(film).poster,'assets/rollouts/preview.jpg');
+assert.equal(attributes(film).poster,undefined);
+assert.equal(attributes(film)['data-poster'],'assets/rollouts/preview.jpg');
+const replayTag=attributes(homepage.match(/<video\b[^>]*\bid="engine-video"[^>]*>/)[0]);
+assert.equal(replayTag['data-poster'],'assets/engine/rf03.webp');
+assert.equal(replayTag.preload,'none');
+assert.equal(replayTag.src,undefined);
 for(const id of ['action-spaces','rollouts','rollout-play','rollout-scene','rollout-levels','rollout-preview','book-rollout'])assert.ok(homeIds.has(id),id);
 // Instruction abstraction and robot control are independent dimensions.
 const overview=homepage.match(/<section id="benchmark"[^>]*>([\s\S]*?)<\/section>/)?.[1];
@@ -657,13 +686,16 @@ for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-
 assert.deepEqual(fs.readdirSync(heroRoot).sort(),['arc-robots-hero.jpg','arc-robots-hero.mp4','manifest.json']);
 const heroTag=homepage.match(/<video\b[^>]*\bid="hero-video"[^>]*>/)?.[0];assert.ok(heroTag);
 const heroAttributes=attributes(heroTag);
-assert.equal(heroAttributes.src,`assets/hero-motion/${hero.movie.file}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}`);
+assert.equal(heroAttributes.src,undefined);
+assert.equal(heroAttributes.preload,'none');
+assert.equal(heroAttributes['data-src'],`assets/hero-motion/${hero.movie.file}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}`);
 assert.deepEqual([Number(heroAttributes.width),Number(heroAttributes.height)],[hero.width,hero.height]);
 for(const flag of ['muted','loop','playsinline'])assert.match(heroTag,new RegExp(`\\s${flag}(?=\\s|>)`));
 assert.doesNotMatch(heroTag,/\scontrols(?=\s|>)/);
 // Share the publication boundary parser with the tracked-tree check. It checks
 // the GLB JSON/BIN contents, not just the extension or manifest claims.
-const previews=spawnSync('python3',[path.join(root,'../scripts/check_public_tree.py'),'--scene-previews-only'],{encoding:'utf8'});
+const python=process.env.PYTHON || (process.platform==='win32'?'py':'python3');
+const previews=spawnSync(python,[...(python==='py'?['-3']:[]),path.join(root,'../scripts/check_public_tree.py'),'--scene-previews-only'],{encoding:'utf8'});
 assert.equal(previews.status,0,`Scene preview checks failed: ${previews.error?.message||previews.stderr||previews.stdout}`);
 // A metadata-valid compressed buffer must also decode with the exact decoder
 // shipped to visitors. This does not require a browser or a WebGL context.

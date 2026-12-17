@@ -19,3 +19,4 @@ jobs:
       - run: python scripts/evaluate.py --config env_cfg/eval/mini2-sdk-independent.json --dry-run
       - run: arc-eval doctor
       - run: node site/check.mjs
+      - run: node --test tests/scene-viewer.test.mjs
