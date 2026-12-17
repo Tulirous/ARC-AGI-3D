@@ -9,9 +9,8 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-ALLOWED={'.github','.gitignore','.gitmodules','CHANGELOG.md','CONTRIBUTING.md','LICENSE','README.md',
-         'README.zh-CN.md','docs','env_cfg','examples','policy','protocols','pyproject.toml','runtime',
-         'scripts','site','src','submissions','tests','XPolicyLab'}
+ALLOWED={'.github','.gitignore','LICENSE','README.md','docs','env_cfg','examples','pyproject.toml',
+         'runtime','scripts','site','src','submissions','tests'}
 PRIVATE_SUFFIXES={'.so','.jsc','.onnx','.pt','.ckpt','.safetensors','.hdf5','.zip','.glb','.gltf',
                   '.obj','.fbx','.blend','.usd','.usda','.usdc','.usdz','.stl','.dae','.mjb','.pyc'}
 TOKEN=re.compile(rb'-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}')
@@ -268,7 +267,6 @@ def main():
     for name in filter(None,paths):
         path=ROOT/name;relative=Path(name)
         if relative.parts[0] not in ALLOWED:failures.append(name+': outside public allowlist')
-        if name=='XPolicyLab':continue
         if path.is_symlink():failures.append(name+': symlink');continue
         preview=name in PREVIEW_FILES
         if (path.suffix.lower() in PRIVATE_SUFFIXES and not preview) or any(p.startswith('.env') for p in relative.parts):
@@ -281,7 +279,7 @@ def main():
         try:check_scene_previews()
         except (ValueError,TypeError,KeyError,struct.error) as error:failures.append('Scene preview boundary: '+str(error))
     if failures:raise SystemExit('\n'.join(failures))
-    print(f'Public boundary checked: {count} tracked files, upstream Git link kept separate.')
+    print(f'Public boundary checked: {count} tracked files.')
 
 
 if __name__=='__main__':main()

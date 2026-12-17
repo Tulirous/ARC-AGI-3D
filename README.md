@@ -1,79 +1,54 @@
 # ARC-AGI-3D
 
-**Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments**
+**[下载完整自测包 · Download the test kit (358 MiB)](https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip)**　·　[项目主页 / Website](https://tulirous.github.io/ARC-AGI-3D/)　·　[安装指南 / Setup](docs/quickstart.md)　·　[模型接口 / Model API](docs/policy-integration.md)
 
-[Project website](https://tulirous.github.io/ARC-AGI-3D/) · [中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Protocol](docs/protocol.md) · [Release status](docs/release-status.md)
+ARC-AGI-3D 评测模型能否读懂指令、通过机器人相机观察三维环境，并连续执行动作完成任务。每关分别给出普通指令和抽象指令。
 
-ARC-AGI-3D measures how agents turn instructions into actions in simulated 3D scenes. Each task has a Standard instruction and an Abstract instruction. The evaluation runs each independently.
+ARC-AGI-3D tests whether a model can follow instructions, observe a 3D scene through robot cameras and act over multiple steps. Each task runs twice, once with a standard instruction and once with an abstract goal.
 
-| Choose a route | Scope for one model and robot |
-|---|---|
-| [Download and test locally](docs/quickstart.md) · [v0.1.0a5 preview](https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5) | **48 episodes**. Six even-numbered scenes × four levels × two instructions. Local testing is optional. |
-| [Request official evaluation](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) · [Submission guide](docs/submissions.md) | **96 episodes**. The team runs all 12 scenes from scratch, including every public task. Only reviewed official runs count. |
+## 本地开测 · Run locally
 
-Registration is open. A request first goes through a reproducibility review. Official runs depend on environment acceptance, which is still pending. **GitHub issues are public.** Keep keys, tokens, passwords and private files out of your request.
+完整包已包含三款机器人、六个公开场景、仿真器、相机渲染、SDK 和模型模板。无需导入机器人、另找场景或克隆仓库。使用 Ubuntu 24.04 x86_64、系统 Python 3.12 和 Chrome 或 Chromium。首次使用请检查[系统依赖](docs/quickstart.md)。
 
-## Choose a control level
+The ZIP includes all three robots, six public scenes, the simulator, camera renderer, SDK and a model template. No repository clone or separate robot or scene imports are needed. Use Ubuntu 24.04 x86_64 with system Python 3.12, Chrome or Chromium and the [system libraries](docs/quickstart.md).
 
-| Leaderboard | Robot | SDK track | Local preview |
-|---|---|---|---|
-| Semantic | G1/F | `g1-f` | High-level actions and contextual F interaction, MuJoCo 3.3.7 |
-| Native | AlohaMini2 | `mini2-sdk` | Robot commands with optional [XPolicyLab integration](docs/policy-integration.md), MuJoCo 3.3.7 |
-| Native | Quanta X1 Pro/G | `quanta-x1` | Robot-specific commands in a separate MuJoCo 4.1.0 package |
-
-Submit one control level and one robot per request. Both Native robots share a leaderboard. Each entry identifies the robot. Keep robot-specific settings, model revisions and [episode records](docs/results.md) separate.
-
-## Local robot views in v0.1.0a5
-
-The [Linux self-test](docs/quickstart.md) uses `arc-live-20261217` across all 48 episodes per interface. Each observation includes 320 × 240 RGB images from the robot's current camera poses. G1/F has one letterboxed 16:9 view, AlohaMini2 has five views and Quanta X1 Pro/G has seven.
-
-The renderer combines visual assets from 24 levels with live object poses, lighting and post-processing from `look.js`. Materials, event effects and resolution may differ from the website. Install a recent Google Chrome or Chromium on Ubuntu 24.04 x86_64 and run as a non-root user with the browser sandbox enabled. SwiftShader uses the CPU. Rendering requires no GPU or external service.
-
-## Browser scene preview
-
-Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root. Open the [local scene viewer](http://127.0.0.1:8000/?lang=en#explore) and select **Explore in 3D**. The scene menu includes quality settings. The browser renders one static cutaway at a time. **Start playing** still opens the separate simulator.
-
-## Try the SDK without a simulator
-
-Use Python 3.10 or later from the repository root. These checks require neither Docker nor a model.
+**1. 解压后试一次动作 · Unzip and try one action**
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-arc-eval doctor
-arc-eval matrix --track g1-f
-arc-eval matrix --track mini2-sdk
-arc-eval matrix --track quanta-x1
+unzip ARC-AGI-3D-local.zip
+cd ARC-AGI-3D-local
+python3.12 start.py --track g1-f --output first-look
 ```
 
-Without an endpoint, `doctor` checks local prerequisites and leaves `runtime_verified` false. Each `matrix` command prints a 48-episode plan. To run a policy, follow the [quickstart](docs/quickstart.md) for current package availability, prerequisites and startup instructions. The development packages target Linux x86_64, CPython 3.12 and Node.js 22.18.0. Installing the SDK alone does not install the simulator.
+打开 `first-look/` 查看动作前后的相机图像。换机器人只需更换 `--track` 参数，并指定新的输出目录。
 
-With the matching runtime, `arc-eval suite` runs the public tasks. `arc-eval verify-suite` checks the 48 local records offline. The public preview does not certify full-task completion or an official score.
+Open `first-look/` to compare the camera images before and after motion. To switch robots, change `--track` and choose a fresh output directory.
 
-## Demonstrations and paper results
+| 控制层级 / Control | 内置机器人 / Included robot | `--track` | 相机 / Cameras |
+|---|---|---|---|
+| 语义控制 / Semantic | G1/F | `g1-f` | 1 |
+| 原生控制 / Native | AlohaMini2 | `mini2-sdk` | 5 |
+| 原生控制 / Native | Quanta X1 Pro/G | `quanta-x1` | 7 |
 
-Explore the [3D scenes](https://tulirous.github.io/ARC-AGI-3D/?lang=en#explore), [play G1/F](https://tulirous.github.io/ARC-AGI-3D/?lang=en#demo) or [watch Quanta rollouts](https://tulirous.github.io/ARC-AGI-3D/?lang=en#rollouts). These are demonstration versions. The team keeps the evaluation instances for the six odd-numbered scenes separate. The website cannot serve as an SDK endpoint.
+**2. 接入模型，运行 48 局 · Connect your model and run 48 episodes**
 
-The [cloth replay](site/assets/engine/rf03.mp4) illustrates a single AlohaMini2 grasp in a separate MuJoCo 4.1.0 development environment. The Quanta demonstrations use simulator ground truth. Neither is an autonomous evaluation result.
+在 [my_policy.py](examples/my_policy.py) 的 `Policy.decide()` 中，把任务指令、各路相机 PNG 和可用的机器人状态交给模型，返回所选机器人的[动作列表](docs/protocol.md)。替换下方的模型名和版本后运行。
 
-The [historical paper results](https://tulirous.github.io/ARC-AGI-3D/?lang=en#leaderboard) use a frozen G1/F protocol. Only `arc-eval matrix --track g1-f --paper-transfer` prints that historical schedule of 144 stages and 120 scoring units. The 24 transfer chains are excluded from both local and official evaluation. The paper link and citation await confirmation.
+Edit `Policy.decide()` in [my_policy.py](examples/my_policy.py). Send the instruction, camera PNGs and available robot state to your model. Return a [list of actions](docs/protocol.md) for the chosen robot. Replace the model name and revision below.
 
-## Repository map
+```bash
+python3.12 start.py --track g1-f --policy my_policy:create \
+  --model my-model --model-revision v1 --output run-48
+```
 
-| Location | Contents |
-|---|---|
-| [src/arc_agi3d](src/arc_agi3d/) | Public client, episode runner, reporting and policy bridge |
-| `XPolicyLab/` | Optional pinned upstream policy infrastructure (Git submodule) |
-| [policy](policy/) and [scripts](scripts/) | Policy service example, evaluation and runtime entry points |
-| [env_cfg/eval](env_cfg/eval/) | Editable single-task and independent-suite configurations |
-| [runtime](runtime/) | Runtime release metadata |
-| [submissions](submissions/) | Machine-readable reproduction template |
-| [examples](examples/) | Minimal policy examples |
-| [protocols](protocols/) | Versioned protocol metadata and XPolicyLab lock |
-| [docs](docs/) | Installation, protocol, submissions and release status |
-| [site](site/) | Static project site and public release metadata |
+[查看结果 / Read results](docs/results.md)　·　[48 局清单 / Local episodes](env_cfg/public-dev.csv)　·　[先跑单关 / Try one task](docs/policy-integration.md)
 
-## Distribution
+## 官方代测 · Official evaluation
 
-The Git tree excludes private scene implementations and runtime binaries. SDK licensing does not grant rights to unpublished environments or third-party assets. Retain licenses supplied with any runtime or dependency. See [distribution notes](docs/distribution.md) and [what belongs in Git](docs/repository-boundary.md).
+[申请官方代测 / Request an evaluation](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml)　·　[申请说明 / Submission guide](docs/submissions.md)
+
+本地自测覆盖 6 个偶数场景，共 48 局。官方审核后从头运行全部 12 个场景，共 96 局。两款原生机器人共用 Native 榜，成绩注明模型、版本和机器人。申请内容公开，请勿填写密钥。
+
+Local testing covers 48 episodes in six even-numbered scenes. After review, the team reruns all 96 episodes across 12 scenes. Both Native robots share one leaderboard. Results identify the model, version and robot. Applications are public. Keep credentials private.
+
+[SDK 许可 / SDK license](LICENSE) · 运行包中的第三方资产遵循随附条款。Third-party assets retain their own terms.

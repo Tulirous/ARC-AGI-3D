@@ -44,6 +44,46 @@ class PreviewTests(unittest.TestCase):
                               "--model-revision", "mock", "--output", "unused"])
                     create.assert_called_once_with(endpoint)
 
+    def test_one_download_and_standalone_scripts(self):
+        preview = json.loads((ROOT / "runtime/preview.json").read_text())
+        guide = (ROOT / "docs/quickstart.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        bundle = preview["bundle"]
+        self.assertGreater(bundle["bytes"], sum(row["bytes"] for row in preview["runtimes"]))
+        self.assertRegex(bundle["sha256"], r"^[0-9a-f]{64}$")
+        for text in (guide, readme):
+            self.assertIn(preview["download_base"] + bundle["file"], text)
+            self.assertIn("python3.12 start.py", text)
+            self.assertIn("--policy my_policy:create", text)
+        for key, path in [("installer", "scripts/start.py"), ("template", "examples/my_policy.py")]:
+            item = preview[key]
+            source = ROOT / path
+            data = source.read_bytes()
+            self.assertEqual(item["file"], source.name)
+            self.assertEqual(item["bytes"], len(data))
+            self.assertEqual(item["sha256"], hashlib.sha256(data).hexdigest())
+            self.assertIn(preview["download_base"] + source.name, guide)
+
+    def test_policy_template_handles_all_default_probe_cameras(self):
+        import base64
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("my_policy", ROOT / "examples/my_policy.py")
+        template = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(template)
+        policy = template.create()
+        for track, count in (("g1-f", 1), ("mini2-sdk", 5), ("quanta-x1", 7)):
+            frames = {str(i): b"camera-" + bytes([i]) for i in range(count)}
+            obs = {"track": track, "instruction": "example", "images": {
+                key: {"png_b64": base64.b64encode(value).decode()} for key, value in frames.items()
+            }}
+            policy.reset()
+            with patch.object(policy, "decide", wraps=policy.decide) as decide:
+                actions = policy.act(obs)
+                decide.assert_called_once_with(obs, frames)
+            validate_actions(actions, track)
+            self.assertEqual(actions, probe.motion(track))
+
     def test_public_camera_renderer(self):
         preview = json.loads((ROOT / "runtime/preview.json").read_text())
         renderer = preview["renderer"]

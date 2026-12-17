@@ -63,5 +63,20 @@
       "live/scene-three.js": "55daa53b843fe2e173ceb857cccfc9b677c8fd065023823d9c6bf3d81507db88",
       "live/sync.js": "7f66258e895e4bc8a74b1296fcb33b83d5e7aaa58d442f6815bb9daeab755108"
     }
+  },
+  "installer": {
+    "file": "start.py",
+    "bytes": 16007,
+    "sha256": "18cbba0a38716185fce38ebbd72e9edceaf65afd04bc2ce512b0919a9b00393d"
+  },
+  "template": {
+    "file": "my_policy.py",
+    "bytes": 1858,
+    "sha256": "8acd61def37257460195e3875a899dfffd9900f00974a68cff4d9c4bf3e28a75"
+  },
+  "bundle": {
+    "file": "ARC-AGI-3D-local.zip",
+    "bytes": 375515167,
+    "sha256": "a69f80832db73e31e5cfdec13cdef589b2c68bd4015874cd60b3c45be94b6a4f"
   }
 }

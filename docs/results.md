@@ -1,65 +1,53 @@
-# Local records and official results
+# 查看自测结果 · Read local results
 
-A completed local episode has three public files. The SDK also records incomplete attempts. If setup fails before the first observation, a trajectory or runtime manifest may be absent. Missing measurements remain unknown.
+启动器默认将每次运行写到 `.arc-agi3d/runs/` 下的新目录。手动使用 `arc-eval` 时，该目录由 `--output` 指定。The launcher creates a new directory under `.arc-agi3d/runs/` for each run. With `arc-eval`, use the directory you passed to `--output`.
 
-| File | Contents |
+| 找什么 / What to check | 文件 / File |
 |---|---|
-| `run.json` (`arc-public-run-v1`) | SDK, split, track, task, condition, seed, model/revision, client call budget and runtime-reported manifest |
-| `trajectory.jsonl` | Initial allowed observation, attempted action chunks and returned observations, including camera PNGs when provided |
-| `report.json` (`arc-public-report-v1`) | Run manifest, acknowledged call count, terminal result, error category and SHA-256 of the recorded trajectory when available |
+| 无策略试跑的摘要和相机图片 / Motion probe without a policy | `probe.json`, `before-*.png`, `after-*.png` |
+| 单局是否终局、调用次数、错误 / Outcome, completed calls and errors | `report.json` |
+| 模型、版本、任务、指令类别、预算 / Model, revision, task, condition and budget | `run.json` |
+| 初始观测、动作、后续观测及 PNG / Initial observation, actions, later observations and PNGs | `trajectory.jsonl` |
+| 整套 48 局计划与汇总 / Suite plan and totals | `suite.json`, `suite-report.json` |
 
-## Reading an outcome
+## 单局 · One episode
 
-All local records have `verification` set to `unverified-local`. Check the report's `error` and optional `cleanup_error` **before** interpreting its result. A completed attempt requires explicit `error: null`, no cleanup error and agreement between the final observation and close result. Only three task outcomes qualify.
+先查 `error` 和可选的 `cleanup_error`。若无错误，再核对 `result.status` 和 `result.success`。只有 `success` 且成功标志为真才算成功。`failed` 和 `timeout` 都是有效终局，计入分母。
 
-| Final status | Required close `success` | Count |
-|---|---|---|
-| `success` | `true` | Completed success |
-| `failed` | `false` | Completed failure |
-| `timeout` | `false` | Completed failure due to the runtime task limit |
+Check `error` and any `cleanup_error` first. For an error-free run, inspect `result.status` and `result.success`. A success requires status `success` and a true success flag. Both `failed` and `timeout` are valid terminal outcomes and count toward the denominator.
 
-A client call limit, policy failure, transport error or contradictory response makes the attempt incomplete, even if cleanup returns success. The SDK records keyboard and system interruptions before re-raising them, including interruptions during close. A separate `cleanup_error` can preserve a second failure. A network timeout leaves execution uncertain. The SDK never automatically retries actions or close requests. One acknowledged action chunk counts as one call, regardless of how many physics steps ran.
+`client_call_limit` 表示用完策略调用预算时任务还在运行。连接出错、提前关闭或中断也可能导致记录不完整。保留原记录，排查后另建目录复测。
 
-## Recording and packaging
+`client_call_limit` means the task was still running when the policy call budget ran out. Transport errors, early closure and interruptions can also leave incomplete attempts. Preserve the original record and retry in a fresh directory.
 
-The runner checks `track`, `task_id`, `condition` and `seed` wherever the runtime manifest, observations or close result echo them. It checks observations before passing them to the policy. Omitted fields provide no evidence of a match. The SDK rejects duplicate JSON keys and non-finite numbers on the wire and when packaging. Action chunks must contain 1–5 nonempty objects for G1/F or 1–64 for either Native robot. G1 actions must specify a nonempty string `type`. The gateway retains responsibility for detailed command validation and execution.
+## 整套 · Full suite
 
-`arc-eval pack` includes only those three files and `checksums.json`. It checks manifest agreement including JSON types, the number and order of action/observation pairs and the terminal outcome. Starting with SDK 0.1.0a3, the runner hashes the exact trajectory bytes as it records them. Packing compares those bytes with `report.json`’s `trajectory_sha256`, catching accidental substitutions even when two episodes have the same call count and status. SDK 0.1.0a1 and 0.1.0a2 records can omit the digest. Since 0.1.0a4, packaging requires a task in the public split even for earlier records. Packaging validates one line at a time and uses temporary storage for large traces. Allow free temporary space up to the size of the uncompressed trace.
+`suite-report.json` 在每局后更新。`attempted` 是已尝试局数，`completed` 是有效终局数，`successes` 是成功局数，`failures` 包含失败和任务超时。未尝试局数等于 `48 - attempted`。
 
-Checksums detect inconsistent files. Anyone able to edit all records can also regenerate checksums. Keep credentials outside all public records. Describe code and model access separately in the [evaluation request](submissions.md). Local reports are optional.
+The suite report updates after each attempt. `attempted` counts attempts, `completed` counts valid terminal outcomes and `successes` counts successes. `failures` includes task failures and timeouts. Unattempted episodes equal `48 - attempted`.
 
-## Independent suites
+| 统计范围 / Scope | 普通 / Standard | 抽象 / Abstract | 总成功率 / Overall success rate |
+|---|---:|---:|---|
+| 公开自测 / Local | 24 | 24 | 成功局数 ÷ 48 / successes ÷ 48 |
+| 官方代测 / Official | 48 | 48 | 成功局数 ÷ 96 / successes ÷ 96 |
 
-A public suite writes `suite.json` and `suite-report.json`. Both identify `public-even-v1`, which contains **48 planned conditions** for one robot. The six even-numbered scenes each have four levels and two instruction types. Attempted trials are the sum of successes, completed failures and incomplete attempts. The G1 paper's transfer stages and 120-unit scoring use a separate protocol.
+仅当整套完整时报告总成功率。例如，自测有 12 局成功，48 局都已终局，成功率为 25%。若有一局中断，应先报告 47/48 局完成和中断原因。
 
-The first valid terminal episode establishes `runtime_binding_sha256`. The SDK hashes declared runtime fields `build`, `protocol`, `protocols`, `task_protocols`, `renderer`, `dependencies`, `scoring`, `paper_equivalent`, `python_abi`, `node`, `v8` and keys ending in `_sha256`. It uses Python `json.dumps` with sorted keys, ASCII escaping and compact separators. A null digest means that none of these fields were available. If a later completed episode has a different binding, its suite record receives `runtime_binding_mismatch` and counts as incomplete. The original episode report remains intact. Consistently absent metadata cannot establish a common build.
+Report an overall rate only for a complete suite. For example, 12 successes among 48 terminal episodes gives 25%. With one interruption, report coverage of 47/48 and the reason instead.
 
-Each trial records its `trial_id` in the run manifest. A policy's `begin_episode` setup failure belongs to that attempt and is recorded without raw exception messages. An explicit interruption stops the suite after recording the interrupted attempt. Remaining conditions stay unattempted.
+## 核对记录 · Verify records
 
-The team retains private judge traces, terminal reasons, raw event records and hash chains outside this repository. Official results require a fresh run of **all 96 conditions**, including the 48 public conditions, followed by review under an accepted immutable environment release. Self-reported scores contribute no points.
+当 48 局都有有效终局时，启动器会自动核对整套记录。手动核对时，安装与运行时相同版本的 SDK，将示例路径换成实际目录。整套目录只保留 SDK 生成的文件，额外笔记、图片和检查输出放在目录外。
 
-## Checking a complete suite offline
+The launcher checks suites automatically once all 48 episodes reach valid terminal states. For a manual check, install the matching SDK version and replace these paths with yours. Keep extra files, notes and verification output outside the suite directory.
 
-Run the following from an environment with the matching SDK installed. Keep anything you save from this check outside the suite directory.
-
-```sh
-arc-eval verify-suite runs/my-suite
+```bash
+arc-eval report runs/one
+arc-eval verify-suite runs/public
 ```
 
-The command only reads local files. It never loads a policy, starts a runtime or contacts the network. Exit code 0 means that the available local records agree, even if every task failed. The JSON output includes `verification` set to `unverified-local`, `official` set to `false`, separate success, failure and task timeout counts in `status_counts`, and the model, protocol, seed, budget and runtime identifiers. A missing or inconsistent record produces exit code 2.
+`verify-suite` 离线核对 48 局的任务、模型、运行包、预算、轨迹与终局。结果标记为 `unverified-local`。轨迹包含相机画面，分享前请先检查内容。
 
-The 0.1.0a5 verifier requires a fresh independent public suite from SDK 0.1.0a5 with an explicit model name and revision. Use the matching SDK to verify archived 0.1.0a4 suites. Keep those records separate from runs with `arc-live-20261217`. Historical 96-condition suites use a different split.
+`verify-suite` checks the 48 tasks and conditions, model, runtime, budget, trajectories and outcomes offline. Local records remain `unverified-local`. Inspect trajectories before sharing because they contain camera images.
 
-Keep just the plan, summary and 48 numbered trial directories at the root, with exactly the three public run files in each directory. Extra attempts, links and unrelated files are rejected. The verifier rebuilds the canonical matrix, checks every manifest and trajectory, reconstructs the ordered trial ledger and compares the entire saved summary. Incomplete attempts remain useful for diagnosis and prevent a complete-suite check from passing.
-
-Each runtime manifest must echo the selected track, task, condition and seed. The verifier also requires one common `runtime_core_sha256` of 64 lowercase hexadecimal characters and a matching runtime binding. The track protocol must match [the release manifest](../runtime/release.json). The SDK pins `arc-g1-headless-v1` for G1/F, `arc-mini2-headless-v1` for AlohaMini2 and `arc-quanta-x1-headless-v1` for Quanta X1 Pro/G. A runtime may declare the protocol directly or use `protocols` or `task_protocols` maps. The umbrella name `arc-headless-candidate-v1` alone is insufficient. All supplied declarations must agree.
-
-The plan, summary and each run share one random `suite_id`. Each ledger entry binds its report through `report_sha256`, and the output `suite_sha256` covers the JSON array of the plan and reconstructed summary. Both use the same sorted, ASCII-escaped compact JSON encoding as the runtime binding. Only the trajectory digest covers raw file bytes. These checks cannot establish the origin of a runtime or detect coordinated rewriting of all evidence.
-
-## Paper results on the project site
-
-`site/paper-results.json` records historical G1/F results transcribed from the author-supplied manuscript, Tables 2 and 5. Standard and Abstract each contain 48 independent conditions. Independent combines those 96 conditions; Overall adds the 24 transfer-target L3 scoring units. The experiments use seed 42 and one scored run per condition. The separate human reference from Table 6 covers 960 independent attempts by 20 participants.
-
-These figures do not populate `site/release.json` or certify a new runtime. The site labels them as paper results and keeps the official Semantic and Native boards separate. Both Native robots share a board with the robot identified in each entry. The data records the source PDF hash and references. Figure provenance is in `site/assets/paper-provenance.json`.
-
-SDK 0.1.0a5 在本地核对同版本的 48 条公开自测记录。旧记录请用对应版本的 SDK 核对。官方重测全部 96 局，独立审核后分 Semantic 和 Native 两榜报告。主页论文历史结果保留 48、96、120 的不同分母，人类参考单列为 960 次独立任务尝试。
+[申请官方代测 / Request official evaluation](submissions.md) · [动作与预算 / Actions and budgets](protocol.md)

@@ -32,3 +32,6 @@ local_controller/
 *.so
 *.jsc
 *.tar.gz
+.arc-agi3d/
+ARC-AGI-3D-local/
+*.whl

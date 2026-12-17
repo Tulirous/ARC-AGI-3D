@@ -1,166 +1,104 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for G1/F, AlohaMini2 or Quanta X1 Pro/G."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=public-a4"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for G1/F, AlohaMini2 or Quanta X1 Pro/G."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=kit-a5"></head><body>
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC–AGI–3D</span></a><nav aria-label="Main navigation"><a href="index.html#benchmark" data-guide-text="benchmark">Benchmark</a><a href="index.html#leaderboard" data-guide-text="results">Results</a></nav><button id="guide-language" class="language" type="button" aria-label="Switch to Chinese">中文</button></div></header>
 <main class="section-width section-space guide">
 <article data-lang="en">
-<p class="eyebrow">ARC-AGI-3D / SDK 0.1.0a5</p>
+<p class="eyebrow">ARC-AGI-3D / v0.1.0a5</p>
 <h1>Evaluation guide</h1>
-<p>Run a 48-episode local test or request a 96-episode official evaluation. You can apply without running any local tests.</p>
-<nav class="guide-nav" aria-label="Guide sections"><a href="#release">Availability</a><a href="#setup">SDK preview</a><a href="#submit">Apply</a><a href="#protocol">Protocol</a><a href="#runtime">Runtime</a><a href="#architecture">Architecture</a></nav>
-<section id="release"><h2>What you can do now</h2>
-<div class="notice">
-  <p><strong>Local testing.</strong> Download SDK 0.1.0a5 and one Linux x86_64 runtime. Install Chrome or Chromium. Start the new runtime and check that the motion probe reports <code>arc-live-20261217</code> for the new camera images. Official runtime certification is pending.</p>
-  <p><strong>Official evaluation.</strong> Register a request on GitHub. The team reviews reproducibility and schedules runs only after the evaluation environment passes acceptance checks.</p>
-</div>
-<p><a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">Check test package downloads and supported platforms</a> · <a href="#submit">Prepare a request</a></p>
-<div data-release-links></div>
-<h3><a href="index.html#action-spaces">Choose a control level</a></h3>
-<p><strong>ARC-AGI-3D Semantic</strong> uses G1/F (<code>g1-f</code>). The agent moves, turns, looks, interacts or waits. The environment interprets the interaction in context.</p>
-<p><strong>ARC-AGI-3D Native</strong> uses camera and proprioceptive feedback to control the robot directly. Choose AlohaMini2 (<code>mini2-sdk</code>) or Quanta X1 Pro/G (<code>quanta-x1</code>). The commands, units and limits depend on the robot.</p>
-<p>Semantic and Native have separate leaderboards. Both Native robots share a leaderboard, with the robot identified in each entry.</p>
-</section>
-<section id="setup"><h2>Install the SDK preview</h2>
-<p>Use Python 3.10 or later from the root of the <a href="https://github.com/Tulirous/ARC-AGI-3D">repository</a>. These commands work without Docker or a simulator.</p>
-<pre><code>python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-arc-eval doctor</code></pre>
-<p>Without an endpoint, <code>doctor</code> checks local dependencies and leaves <code>runtime_verified</code> false. Choose the command for your policy.</p>
-<pre><code>arc-eval matrix --track g1-f
-arc-eval matrix --track mini2-sdk
-arc-eval matrix --track quanta-x1</code></pre>
-<p>Each command lists 48 local episodes across RF02, RF04, RF06, RF08, RF10 and RF12. It does not start a simulator or call your model.</p>
-</section>
-<section id="submit"><h2>Request a full evaluation</h2>
-<p>File one request per control level and choose one robot for a Native request. To test a second robot, submit another request.</p>
-<ul>
-  <li>Give the model name and exact revision or API snapshot. Explain how the team can obtain access.</li>
-  <li>List policy, harness and prompt revisions, observation settings and action conversion. Keep prompt text, private code and personal contact details out of public issues.</li>
-  <li>Include setup and inference commands, dependencies and hardware requirements. Disclose external tools, additional data and human assistance.</li>
-  <li>A local report is optional. The team runs all 96 episodes, including the 48 public episodes, and uses only official results for ranking.</li>
-</ul>
-<p id="warning"><strong>GitHub issues are public.</strong> Keep API keys, tokens, passwords, private links and confidential files out of your request. Registration does not guarantee a run date or a score.</p>
-<a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning">Register a request on GitHub</a>
-</section>
-<section id="protocol"><h2>What counts toward a score</h2>
-<p>Each task runs independently under Standard and Abstract instructions. Standard instructions specify more details. Abstract instructions leave more for the agent to infer.</p>
+<p>Test your model locally or request an official evaluation. You can apply without a local score.</p>
+<nav class="guide-nav" aria-label="Guide sections"><a href="#release">Overview</a><a href="#setup">Download and try</a><a href="#runtime">Test a model</a><a href="#submit">Apply</a></nav>
+<section id="release">
+<h2>Overview</h2>
+<p>Choose one robot. Each task runs independently with Standard and Abstract instructions in English.</p>
 <table class="guide-table">
-  <thead><tr><th>Scope</th><th>Tasks</th><th>Episodes</th></tr></thead>
+  <thead><tr><th>Evaluation</th><th>Tasks</th><th>Episodes</th></tr></thead>
   <tbody>
-    <tr><td>Optional local test</td><td>6 even-numbered scenes × 4 levels</td><td>24 × 2 = 48</td></tr>
-    <tr><td>Official evaluation</td><td>All 12 scenes × 4 levels</td><td>48 × 2 = 96</td></tr>
+    <tr><td>Local</td><td>6 even-numbered scenes × 4 levels</td><td>24 × 2 = 48</td></tr>
+    <tr><td>Official</td><td>All 12 scenes × 4 levels</td><td>48 × 2 = 96</td></tr>
   </tbody>
 </table>
-<p>The official run includes six odd-numbered scenes whose evaluation instances are reserved for the team. The <a href="index.html#demo">web demo</a>, <a href="index.html#rollouts">Quanta rollouts</a> and <a href="index.html#v2">cloth replay</a> show demonstration versions. The rollouts use simulator ground truth. None count toward the score.</p>
-<h3>Historical paper results</h3>
-<p><code>arc-eval matrix --track g1-f --paper-transfer</code> only prints the historical G1/F schedule. The 24 L2→L3 transfer chains bring the paper total to 144 stages and 120 scoring units. The official 96-episode evaluation excludes transfer chains.</p>
-<h3>Observations and failures</h3>
-<p>Use only observations allowed for the selected robot and protocol. Keep debug state, hidden task graphs and viewer data out of policy inputs. An Abstract run must not receive the Standard instruction. Reset the policy for each episode and preserve failures and timeouts. A network timeout leaves execution uncertain.</p>
+<p><strong>ARC-AGI-3D Semantic</strong> uses G1/F (<code>g1-f</code>) for high-level actions and contextual interaction. <strong>ARC-AGI-3D Native</strong> uses direct robot commands for AlohaMini2 (<code>mini2-sdk</code>) or Quanta X1 Pro/G (<code>quanta-x1</code>). Semantic has its own leaderboard. Both Native robots share a leaderboard, with each entry identifying the robot.</p>
 </section>
-<section id="runtime"><h2>Run a compatible test package</h2>
-<p>Check the <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">quickstart</a> for available builds, platforms and robot support. Start a matching runtime as documented for your package. The examples below assume a local endpoint on port 4460. The web demo cannot serve as the SDK endpoint.</p>
-<pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
-arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre>
-<h3>Check an AlohaMini2 connection</h3>
-<pre><code>arc-eval run \
-  --track mini2-sdk --task RF02-L1 \
-  --condition standard --seed 42 \
-  --policy arc_agi3d.idle_policy:create \
-  --model idle-wiring-check --model-revision local \
-  --max-calls 3 --output runs/wiring-check
-
-arc-eval report runs/wiring-check</code></pre>
-<p>The idle policy checks the interface only. Reaching the call limit leaves an incomplete record. Keep the output and use a fresh directory for each run.</p>
-<h3>Run and check the local suite</h3>
-<p>Supply a policy factory with <code>reset()</code> and <code>act(observation)</code>. Replace the example policy and model details with your own. AlohaMini2 also supports an XPolicyLab policy server via <code>--xpl-url</code>.</p>
-<pre><code>arc-eval suite --track mini2-sdk --seed 42 \
-  --policy my_policy:create --model my-model \
-  --model-revision EXACT_REVISION --output runs/mini2-independent
-arc-eval verify-suite runs/mini2-independent</code></pre>
-<p>The offline check covers 48 local records. It can pass with valid task failures or timeouts. It does not award an official score.</p>
+<section id="setup">
+<h2>Download and try one action</h2>
+<p>Use Ubuntu 24.04 x86_64 with Python 3.12, system graphics libraries and a recent Chrome or Chromium. Run as a non-root user with the browser sandbox enabled. See <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">system requirements and setup</a> for the installation commands.</p>
+<div class="kit-choice">
+  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip">Complete test kit · ZIP · 358 MiB</a>
+  <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/start.py">Or download start.py</a>
+</div>
+<p>Choose one download. For offline use, extract the ZIP and keep <code>.arc-agi3d/</code> beside <code>start.py</code>. It contains the SDK and both runtimes with all three robots and 24 tasks. For online setup, run the standalone script to fetch the SDK and the selected runtime.</p>
+<p>In the folder containing <code>start.py</code>, run one command for your robot.</p>
+<pre><code>python3.12 start.py --track g1-f
+python3.12 start.py --track mini2-sdk
+python3.12 start.py --track quanta-x1</code></pre>
+<p>The default check opens RF02-L1 and takes one action. In the output directory, compare the before and after PNGs and check that <code>probe.json</code> reports <code>arc-live-20261217</code>. This check produces no score.</p>
 </section>
-<section id="architecture"><h2>Runtime architecture</h2>
-<p>The planned runtime handles world generation, physics, clocks, events, RGB sensors and scoring in the backend. A browser is an optional viewer. The historical G1/F browser protocol remains the paper reference. Equivalence with the new backend is still under review.</p>
+<section id="runtime">
+<h2>Connect your model and run 48 episodes</h2>
+<p>Place <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/my_policy.py">my_policy.py</a> beside the script. The ZIP includes a copy. In <code>Policy.decide()</code>, replace the sample motion with your model's prediction from the instruction, camera images and available state. Return a list of actions for the selected robot.</p>
+<p>Replace <code>NAME</code> and <code>REV</code> with the model name and exact version. Change the track to match your robot.</p>
+<pre><code>python3.12 start.py --track g1-f --policy my_policy:create --model NAME --model-revision REV</code></pre>
+<p>To try one episode first, append <code>--task RF04-L2 --condition abstract</code>. Without <code>--task</code>, the model runs all 48 public episodes at seed 42.</p>
+<p>Reset policy memory for each episode. Use only the permitted observations and actions. Keep Standard instructions out of Abstract episodes and record failures and timeouts.</p>
+</section>
+<section id="submit">
+<h2>Request an official evaluation</h2>
+<p>Submit one request per control level and robot. Include the model version, how to access it, the policy revision, dependencies and reproduction commands. Disclose external tools and assistance.</p>
+<p>After reproducibility review and environment acceptance, the team runs all 96 episodes from scratch, including the 48 public episodes. Only reviewed official runs count toward the leaderboard.</p>
+<p id="warning"><strong>GitHub issues are public.</strong> Never post credentials, private links, prompts or confidential files.</p>
+<div class="kit-choice">
+  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning">Request an evaluation</a>
+  <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md">Application and scoring details</a>
+</div>
 </section>
 </article>
 <article data-lang="zh" hidden>
-<p class="eyebrow">ARC-AGI-3D / SDK 0.1.0a5</p>
+<p class="eyebrow">ARC-AGI-3D / v0.1.0a5</p>
 <h1>测评指南</h1>
-<p>你可以下载运行包，在本地自测 48 局，也可以直接申请 96 局官方代测。申请前无需先做自测。</p>
-<nav class="guide-nav" aria-label="指南目录"><a href="#release-zh">开放范围</a><a href="#setup-zh">SDK 预览</a><a href="#submit-zh">代测申请</a><a href="#protocol-zh">评测协议</a><a href="#runtime-zh">运行环境</a><a href="#architecture-zh">系统架构</a></nav>
-<section id="release-zh"><h2>当前开放范围</h2>
-<div class="notice">
-  <p><strong>本地自测</strong>　下载 SDK 0.1.0a5 和对应的 Linux x86_64 运行包。另行安装 Chrome 或 Chromium。启动新版运行包，按指南查看动作前后的相机画面，确认渲染器为 <code>arc-live-20261217</code>。运行环境的正式认证待完成。</p>
-  <p><strong>官方代测</strong>　现在可以在 GitHub 登记申请。团队会核对复现材料，待复现检查和运行环境验收通过后再安排评测。</p>
-</div>
-<p><a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">自测包下载与使用指南</a> · <a href="#submit-zh">准备代测申请</a></p>
-<div data-release-links></div>
-<h3><a href="index.html#action-spaces">选择控制层级</a></h3>
-<p><strong>ARC-AGI-3D Semantic（语义控制版）</strong>关注场景理解、规则推理、任务规划与高层交互。智能体通过 G1/F（<code>g1-f</code>）移动、转向、观察、交互或等待。环境根据上下文执行交互。</p>
-<p><strong>ARC-AGI-3D Native（原生控制版）</strong>关注自主决策、运动控制、物理接触与精细操作。策略根据相机和本体反馈直接控制 AlohaMini2（<code>mini2-sdk</code>）或 Quanta X1 Pro/G（<code>quanta-x1</code>）。动作、单位及限位由机器人决定。</p>
-<p>Semantic 和 Native 分榜。两款原生机器人共用 Native 榜，每条成绩注明所用机器人。</p>
-</section>
-<section id="setup-zh"><h2>安装 SDK 预览版</h2>
-<p>在<a href="https://github.com/Tulirous/ARC-AGI-3D">仓库</a>根目录使用 Python 3.10 或更新版本。以下命令无需 Docker 或仿真器。</p>
-<pre><code>python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-arc-eval doctor</code></pre>
-<p>未指定端点时，<code>doctor</code> 检查本机依赖，<code>runtime_verified</code> 保持 false。按所选机器人执行对应命令。</p>
-<pre><code>arc-eval matrix --track g1-f
-arc-eval matrix --track mini2-sdk
-arc-eval matrix --track quanta-x1</code></pre>
-<p>每条命令都列出 RF02、RF04、RF06、RF08、RF10、RF12 共 48 局自测计划，不启动仿真或调用模型。</p>
-</section>
-<section id="submit-zh"><h2>申请全量代测</h2>
-<p>每份申请只选一个控制层级。原生控制每次选一款机器人，若要测另一款，请另填一份申请。</p>
-<ul>
-  <li>填写模型名称和精确版本或 API 快照，说明团队如何获得访问权限。</li>
-  <li>说明策略、执行框架及提示词的版本，列出观测配置和动作转换方式。请勿在公开申请中粘贴提示词、私有代码或个人联系方式。</li>
-  <li>列出安装和推理命令、依赖版本和硬件要求，说明外部工具、额外数据及人工干预情况。</li>
-  <li>自测报告可选。官方独立执行全部 96 局，包括重测公开的 48 局。榜单只采用官方实测成绩。</li>
-</ul>
-<p id="warning-zh"><strong>GitHub 申请内容公开。</strong>请勿提交 API 密钥、令牌、密码、私有链接或保密文件。登记申请后，具体测评日期和成绩需等待后续确认。</p>
-<a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning-zh">在 GitHub 登记代测申请</a>
-</section>
-<section id="protocol-zh"><h2>评测范围与计分</h2>
-<p>每关分别使用普通指令（Standard）和抽象指令（Abstract）独立评测。普通指令写明更多任务细节，抽象指令需要智能体结合场景推断。</p>
+<p>你可以在本地测试模型，也可以直接申请官方代测。申请前无需自测。</p>
+<nav class="guide-nav" aria-label="指南目录"><a href="#release-zh">测评概况</a><a href="#setup-zh">下载并试测</a><a href="#runtime-zh">接入模型与自测</a><a href="#submit-zh">申请官方代测</a></nav>
+<section id="release-zh">
+<h2>测评概况</h2>
+<p>每次选择一款机器人。每关分别用普通和抽象两种英文指令独立测评。</p>
 <table class="guide-table">
-  <thead><tr><th>范围</th><th>任务配置</th><th>局数</th></tr></thead>
+  <thead><tr><th>测评方式</th><th>关卡</th><th>局数</th></tr></thead>
   <tbody>
-    <tr><td>可选自测</td><td>6 个偶数场景 × 4 级</td><td>24 × 2 = 48</td></tr>
+    <tr><td>本地自测</td><td>6 个偶数场景 × 4 级</td><td>24 × 2 = 48</td></tr>
     <tr><td>官方代测</td><td>全部 12 个场景 × 4 级</td><td>48 × 2 = 96</td></tr>
   </tbody>
 </table>
-<p>6 个奇数场景的正式评测实例由官方另行封存。<a href="index.html#demo">网页试玩</a>、<a href="index.html#rollouts">Quanta 任务回放</a>和<a href="index.html#v2">布料回放</a>均为展示版本。Quanta 回放使用了仿真真值。以上演示均不计分。</p>
-<h3>论文历史排程</h3>
-<p><code>arc-eval matrix --track g1-f --paper-transfer</code> 只列出论文的 G1/F 历史排程。加入 24 条 L2→L3 迁移链后，共 144 个执行阶段和 120 个计分单元。官方 96 局代测不包含迁移链。</p>
-<h3>观测和失败处理</h3>
-<p>策略只接收所选机器人和协议允许的观测。不得使用调试状态、私有任务图或查看器数据。抽象指令回合不得传入同关普通指令。每局重置策略，保留失败和超时记录。网络超时表示执行结果仍待确认。</p>
+<p><strong>ARC-AGI-3D Semantic（语义控制版）</strong>使用 G1/F（<code>g1-f</code>），通过高层动作与场景交互。<strong>ARC-AGI-3D Native（原生控制版）</strong>直接控制 AlohaMini2（<code>mini2-sdk</code>）或 Quanta X1 Pro/G（<code>quanta-x1</code>）。两种控制层级分榜。两款原生机器人共用 Native 榜，每条成绩注明所用机器人。</p>
 </section>
-<section id="runtime-zh"><h2>使用配套自测包</h2>
-<p>请先查看<a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">下载指南</a>中的可用版本、平台与机器人支持情况，再按配套说明启动服务。下方示例假定本地端口为 4460。网页试玩地址无法用作 SDK 端点。</p>
-<pre><code>arc-eval doctor --endpoint http://127.0.0.1:4460
-arc-eval catalog --endpoint http://127.0.0.1:4460</code></pre>
-<h3>检查 AlohaMini2 接口</h3>
-<pre><code>arc-eval run \
-  --track mini2-sdk --task RF02-L1 \
-  --condition standard --seed 42 \
-  --policy arc_agi3d.idle_policy:create \
-  --model idle-wiring-check --model-revision local \
-  --max-calls 3 --output runs/wiring-check
-
-arc-eval report runs/wiring-check</code></pre>
-<p>示例中的空闲策略只检查接口。若调用次数达到上限，记录仍为未完成。请保留输出，每次运行使用新目录。</p>
-<h3>执行并核对本地自测</h3>
-<p>策略工厂需提供 <code>reset()</code> 和 <code>act(observation)</code>。请替换示例中的策略和模型信息。AlohaMini2 还支持通过 <code>--xpl-url</code> 接入 XPolicyLab 策略服务。</p>
-<pre><code>arc-eval suite --track mini2-sdk --seed 42 \
-  --policy my_policy:create --model my-model \
-  --model-revision EXACT_REVISION --output runs/mini2-independent
-arc-eval verify-suite runs/mini2-independent</code></pre>
-<p>离线核对覆盖 48 条自测记录。完整记录可包含合法的任务失败和超时。核对通过不会产生官方成绩。</p>
+<section id="setup-zh">
+<h2>下载并试测一次动作</h2>
+<p>使用 Ubuntu 24.04 x86_64，安装 Python 3.12、系统图形库及近期版本的 Chrome 或 Chromium。请用能正常开启浏览器沙箱的非 root 账户运行。安装命令见<a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">环境要求与安装指南</a>。</p>
+<div class="kit-choice">
+  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip">下载完整自测包 · ZIP · 358 MiB</a>
+  <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/start.py">或只下载 start.py</a>
+</div>
+<p>两种方式任选其一。离线试测请解压完整包，保留与 <code>start.py</code> 同目录的隐藏文件夹 <code>.arc-agi3d/</code>。其中已有 SDK 和两个运行包，包含三款机器人和全部 24 关。联网按需安装只需下载脚本，运行时会获取 SDK 和所选机器人对应的运行包。</p>
+<p>进入 <code>start.py</code> 所在目录，按机器人选择一条命令运行。</p>
+<pre><code>python3.12 start.py --track g1-f
+python3.12 start.py --track mini2-sdk
+python3.12 start.py --track quanta-x1</code></pre>
+<p>默认在 RF02-L1 试一次动作。在输出目录查看动作前后的 PNG 图像，并确认 <code>probe.json</code> 中的渲染器为 <code>arc-live-20261217</code>。这一步只检查接口，不计分。</p>
 </section>
-<section id="architecture-zh"><h2>运行环境架构</h2>
-<p>运行包按设计会在后端处理世界生成、物理、计时、事件、RGB 传感器和评分。浏览器只提供可选的可视化。历史 G1/F 浏览器协议仍是论文对照，新后端与历史版本的等价性尚待验收。</p>
+<section id="runtime-zh">
+<h2>接入模型并自测 48 局</h2>
+<p>将 <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/my_policy.py">my_policy.py 模板</a>放在脚本同目录，完整包已附带。在 <code>Policy.decide()</code> 里调用你的模型，输入任务指令、相机画面和可用状态，将示例动作换成模型给出的机器人动作列表。</p>
+<p>把 <code>NAME</code> 和 <code>REV</code> 换成模型名与精确版本，再按所选机器人修改 <code>--track</code> 参数。</p>
+<pre><code>python3.12 start.py --track g1-f --policy my_policy:create --model NAME --model-revision REV</code></pre>
+<p>如需先试一局，在命令末尾加上 <code>--task RF04-L2 --condition abstract</code>。省略 <code>--task</code> 时，模型会按固定种子 42 运行全部 48 局。</p>
+<p>每局重置模型记忆，只使用协议允许的观测与动作。抽象指令回合不得传入同关普通指令，失败和超时也要保留记录。</p>
+</section>
+<section id="submit-zh">
+<h2>申请官方代测</h2>
+<p>每份申请选一个控制层级和一款机器人。填写模型版本、获取方式、策略版本、依赖和复现命令，说明使用的外部工具与辅助。</p>
+<p>复现审核及运行环境验收通过后，项目方从头运行全部 96 局，包括重测公开的 48 局。榜单只采用经审核的官方实测成绩。</p>
+<p id="warning-zh"><strong>GitHub 申请内容公开。</strong>请勿提交密钥、令牌、私有链接、提示词或保密文件。</p>
+<div class="kit-choice">
+  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml" aria-describedby="warning-zh">申请官方代测</a>
+  <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md">申请流程与计分</a>
+</div>
 </section>
 </article>
 </main><footer><div class="section-width footer-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><p data-guide-text="footer">Versioned environments · Reproducible evaluation</p></div></footer><script type="module" src="guide.js?v=eval4"></script></body></html>

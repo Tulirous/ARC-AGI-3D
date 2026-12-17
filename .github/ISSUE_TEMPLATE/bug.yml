@@ -1,51 +1,48 @@
-name: Bug report
-description: Report a reproducible SDK, policy integration, documentation or runtime problem.
-title: '[Bug] '
+name: 报告问题 / Report a bug
+description: 报告启动、模型接入、仿真或文档问题。Report a launcher, policy, simulation or documentation issue.
+title: "[Bug] "
 body:
   - type: markdown
     attributes:
       value: |
-        Include only sanitized public evidence. Do not paste credentials, token-bearing viewer URLs, private task-state dumps or unreleased environment sources. Keep failures and incomplete runs visible.
+        此页面公开可见。请删除密钥、令牌、私人链接、本地路径中的姓名和保密信息。
+        This issue is public. Remove keys, tokens, private links, names in local paths and confidential information.
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: 问题类型 / Area
       options:
-        - SDK / evaluator
-        - XPolicyLab / policy adapter
-        - Runtime
-        - Documentation / site
+        - 启动或安装 / Launcher or setup
+        - 模型接入 / Policy integration
+        - 仿真与画面 / Simulation and cameras
+        - 结果与核对 / Results and verification
+        - 网站或文档 / Website or docs
     validations:
       required: true
-  - type: textarea
+  - type: input
     id: versions
     attributes:
-      label: Versions and environment
-      description: SDK commit, runtime version/digest, XPolicyLab commit if used, OS, Python, and relevant hardware.
+      label: 版本和环境 / Versions and environment
+      description: 系统、Python、浏览器、SDK 和运行包版本。Include OS, Python, browser, SDK and runtime versions where relevant.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Minimal reproduction
-      description: Commands plus track, task, description condition and seed where relevant. Remove secrets and private paths.
+      label: 如何复现 / Steps to reproduce
+      description: 提供最短复现命令或操作。如适用，附机器人、任务、指令类别和种子。Include minimal commands or steps, plus the track, task, condition and seed if relevant.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: 预期结果 / Expected behavior
     validations:
       required: true
   - type: textarea
     id: observed
     attributes:
-      label: Observed behavior and evidence
-      description: Sanitized error, report excerpt and whether the run ended or remained active. Do not replace a failed result with a later successful attempt.
+      label: 实际结果 / Observed behavior
+      description: 粘贴脱敏的报错或报告片段，并说明在哪一步停止。Include a sanitized error or report excerpt and the step where the problem occurred.
     validations:
       required: true
-  - type: input
-    id: regression
-    attributes:
-      label: Last known working version
-      description: Leave blank if unknown.

@@ -89,8 +89,6 @@ for(let i=0;i<12;i++){assert.equal(catalog[i].id,`RF${String(i+1).padStart(2,'0'
 assert.equal(release.schema,'arc-public-site-v1');
 for(const field of ['repository','runtime','paper','submission','demo_video']){if(release[field]!==null){assert.equal(typeof release[field],'string');assert.ok(['http:','https:'].includes(new URL(release[field]).protocol));}}
 const pages=new Map(['index.html','guide.html'].map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
-assert.equal(pages.get('guide.html').split('arc-eval verify-suite runs/mini2-independent').length, 3,
-  'Both languages must show the offline suite check');
 function attributes(tag){
   return Object.fromEntries([...tag.matchAll(/\b([\w-]+)\s*=\s*(['"])(.*?)\2/g)].map(([,key,,value])=>[key.toLowerCase(),value.replaceAll('&amp;','&')]));
 }
@@ -271,9 +269,21 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   assert.equal(preview.renderer.three_revision,heroRenderer.revision);
   assert.equal(preview.renderer.files['live/look.js'],heroRenderer.shader_bundle_sha256);
   const links=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a).href);
+  for(const [field,name] of Object.entries({bundle:'ARC-AGI-3D-local.zip',installer:'start.py',template:'my_policy.py'})){
+    const asset=preview[field];
+    assert.equal(asset?.file,name,'Release manifest entry for '+field);
+    assert.ok(Number.isSafeInteger(asset.bytes)&&asset.bytes>0,name+' file size');
+    assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+  }
+  const bundle=base+preview.bundle.file,installer=base+preview.installer.file;
+  const bundleSize=Math.round(preview.bundle.bytes/1048576)+' MiB';
+  const script='python3.12 start.py --track ';
   const files=[preview.sdk,...preview.runtimes];
   assert.deepEqual(links.filter(href=>href.includes('/releases/download/')).sort(),
-    [...files.map(item=>base+item.file),base+'SHA256SUMS'].sort());
+    [bundle,installer,...files.map(item=>base+item.file),base+'SHA256SUMS'].sort());
+  assert.ok(section.indexOf(bundle)<section.indexOf(installer) && section.indexOf(installer)<section.indexOf('<details'));
+  assert.ok(section.split('href="'+bundle+'"')[1].split('</a>')[0].includes(bundleSize));
+  assert.ok(section.includes(script+'g1-f')&&section.includes('mini2-sdk')&&section.includes('quanta-x1'));
   assert.ok(links.includes(repo+'/releases/tag/'+tag));
   assert.ok(links.includes(repo+'/blob/main/docs/submissions.md'));
   for(const item of files){
@@ -286,18 +296,28 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
       'g1-f':'G1/F','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
     }[track]),item.file+' robot mapping');
   }
-  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Linux x86_64','Python 3.12','Chrome','Chromium','144']){
+  for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Ubuntu 24.04 x86_64','Python 3.12','Chrome','Chromium','144']){
     assert.ok(section.includes(token) && appSource.includes(token),'Bilingual preview scope '+token);
   }
   const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.deepEqual(guide.map(([,lang])=>lang),['en','zh']);
   for(const [,lang,html] of guide){
-    assert.ok(html.includes(preview.renderer.id) && html.includes('Chromium'));
-    for(const track of ['g1-f','mini2-sdk','quanta-x1']){
-      assert.ok(html.includes('arc-eval matrix --track '+track+'\n') ||
-        html.includes('arc-eval matrix --track '+track+'</code>'),lang+' local plan '+track);
+    const ids=['release','setup','runtime','submit'].map(name=>name+(lang==='zh'?'-zh':''));
+    assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),ids);
+    const nav=html.match(/<nav class="guide-nav"[^>]*>([\s\S]+?)<\/nav>/)?.[1]||'';
+    assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),ids);
+    for(const href of [bundle,installer,base+preview.template.file,repo+'/blob/main/docs/submissions.md']){
+      assert.ok(html.includes('href="'+href+'"'),lang+' guide link '+href);
     }
-    assert.ok(html.includes('arc-eval matrix --track g1-f --paper-transfer'));
+    for(const token of [preview.renderer.id,'Ubuntu 24.04 x86_64','Chromium','Python 3.12',bundleSize,'.arc-agi3d/','RF02-L1']){
+      assert.ok(html.includes(token),lang+' guide setup '+token);
+    }
+    for(const track of ['g1-f','mini2-sdk','quanta-x1']){
+      assert.ok(html.includes(script+track+'\n') || html.includes(script+track+'</code>'),lang+' motion probe '+track);
+    }
+    assert.ok(html.includes(script+'g1-f --policy my_policy:create --model NAME --model-revision REV'));
+    assert.ok(html.includes('--task RF04-L2 --condition abstract'));
+    assert.doesNotMatch(html,/--paper-transfer|--policy arc_agi3d\.idle_policy|id="architecture/);
     assert.ok(html.includes('24 × 2 = 48') && html.includes('48 × 2 = 96'));
     assert.doesNotMatch(html,/--task RF(?:0[13579]|11)-/);
     for(const content of [html,section]){
@@ -311,6 +331,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.match(html,lang==='en'?/GitHub issues are public/:/GitHub 申请内容公开/);
   }
   for(const key of ['title','intro','public.title','public.scope','public.status','public.link','public.release',
+    'public.bundle','public.extract','public.tracks','public.alternative','public.manual','public.packages',
     'official.title','official.scope','official.register','official.review','official.score','official.status',
     'official.link','official.guide','checks.title','checks.summary','checks.limits','checks.hashes']){
     assert.ok(section.includes('data-i18n="eval.'+key+'"') && appSource.includes("'eval."+key+"':"));
@@ -629,9 +650,10 @@ for(const name of ['ARC-AGI-3D Semantic','ARC-AGI-3D Native']){
   assert.ok(homepage.replace(/<[^>]+>/g,'').includes(name));
   assert.ok(pages.get('guide.html').includes(name));
 }
-for(const label of ['语义控制版','原生控制版','场景理解、规则推理、任务规划与高层交互','自主决策、运动控制、物理接触与精细操作']){
+for(const label of ['语义控制版','原生控制版']){
   assert.ok(appSource.includes(label)&&pages.get('guide.html').includes(label));
 }
+for(const label of ['场景理解、规则推理、任务规划与高层交互','自主决策、运动控制、物理接触与精细操作'])assert.ok(appSource.includes(label));
 for(const clip of motion.clips){
   exactKeys(clip,['scene','robot','duration_seconds','fps','speed','actual_planar_displacement_m','movie','poster'],clip.scene);
   assert.equal(clip.robot,'alohamini2');

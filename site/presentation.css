@@ -169,7 +169,7 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 @media(max-width:734px){.guide{padding-top:44px}.guide-nav{gap:14px 20px}.guide .notice{padding:15px}}
 .runtime-panel{scroll-margin-top:126px}
 @media(max-width:560px){
-  .guide-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+  .guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
   .guide-nav a{display:flex;align-items:center;min-height:40px}
   .chart-axis span:nth-child(even){display:none}
 }
@@ -251,6 +251,17 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
 .evaluation-options p,.eval-steps{font-size:16px;line-height:1.5;color:#45454b;text-wrap:pretty;margin:0}
 .evaluation-options .kit-info,#request-warning{font-size:14px;color:#515157;line-height:1.5}
 .evaluation-options .kit-info{margin:18px 0 10px}
+.kit-start{margin-top:18px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.kit-start .button{justify-self:start;gap:12px;white-space:normal}
+.kit-start .button span:last-child{white-space:nowrap;font-weight:400;font-size:13px}
+.kit-start code{background:white;color:var(--ink);font:14px/1.5 var(--mono);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere;user-select:all}
+.kit-start p,.evaluation-options .kit-alt,.kit-manual,.kit-manual p{font-size:15px;line-height:1.5}
+.kit-manual summary{cursor:pointer;color:#0061c3;padding:10px 0;width:fit-content}
+.kit-manual p{margin:0 0 10px}
+.kit-manual>a{display:inline-block;margin-top:10px}
+.guide .kit-choice{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;margin:18px 0}
+.guide .kit-choice .button{font-size:16px}
+.guide pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .kit-downloads,.eval-steps{padding:0;list-style:none}
 .kit-downloads{margin:0;border-top:1px solid var(--line)}
 .kit-downloads li{border-bottom:1px solid var(--line)}
@@ -278,6 +289,8 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
   .eval-actions .button{font-size:15px;padding-inline:16px}
 }
 @media(min-width:735px) and (max-width:960px),(max-width:455px){
+  .kit-start .button{justify-self:stretch;font-size:15px;padding-inline:12px;flex-wrap:wrap;gap:4px 10px;text-align:center}
+  .kit-start code{font-size:13px;padding-inline:9px}
   .eval-actions{flex-direction:column;align-items:stretch}
   .eval-actions a:not(.button){padding:4px}
 }
@@ -288,6 +301,7 @@ body{font-size:17px;line-height:1.47;font-feature-settings:"cv11","ss01";-webkit
   .eval-evidence{grid-template-columns:1fr;gap:8px;margin:26px 10px 0}
 }
 @media(max-width:380px){
+  .kit-start code{font-size:12px}
   .evaluation-options article{padding:20px 16px}
   .kit-downloads a{font-size:14px;gap:5px}
   .kit-size{font-size:13px;gap:4px}
