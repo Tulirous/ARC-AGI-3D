@@ -9,10 +9,10 @@
 
 **Can a robot tidy a library without a checklist?** ARC-AGI-3D gives your model the same task twice. One instruction says “Arrange the chairs and return the book cart to its parking area.” The other just says “Tidy the reading area.” In each trial, the model uses robot cameras to decide what to do next.
 
-| Evaluation | Scenes | Tasks | Episodes per run |
-|:---|:---|:---|:---|
-| [Local testing](docs/quickstart.md) | 6 even-numbered scenes | 24 | **48** · 24 Standard + 24 Abstract |
-| [Official evaluation](docs/submissions.md) | All 12 scenes | 48 | **96** · 48 Standard + 48 Abstract |
+| Episodes | Task set | Instructions |
+|:---|:---|:---|
+| **48** · [Local](docs/quickstart.md) | 24 tasks in 6 even-numbered scenes | 24 Standard + 24 Abstract |
+| **96** · [Official](docs/submissions.md) | 48 tasks across all 12 scenes | 48 Standard + 48 Abstract |
 
 ## Explore the six downloadable scenes
 
@@ -40,11 +40,11 @@ python3.12 start.py --offline --track g1-f --output first-look
 
 Open `first-look/` to compare the images before and after one action. This check produces no score. To switch robots, change `--track` and use a new output directory.
 
-| Robot | Control | `--track` | RGB views | Model output |
-|:---|:---|:---|:---:|:---|
-| Unitree G1 | High-Level | `g1-f` | 1 | Move, turn, look, interact or wait |
-| AlohaMini2 | Native | `mini2-sdk` | 5 | Base, lift, joints and grippers |
-| Quanta X1 Pro/G | Native | `quanta-x1` | 7 | Base and joint targets |
+| Robot | `--track` | Controls |
+|:---|:---|:---|
+| Unitree G1<br>1 RGB view | `g1-f` | **High-Level** · Move, turn, look, interact or wait |
+| AlohaMini2<br>5 RGB views | `mini2-sdk` | **Native** · Base, lift, joints and grippers |
+| Quanta X1 Pro/G<br>7 RGB views | `quanta-x1` | **Native** · Base velocity and joint targets |
 
 [Camera samples](runtime/renderer/README.md) · [Observation and action formats](docs/protocol.md)
 
