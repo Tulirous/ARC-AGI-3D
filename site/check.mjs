@@ -670,10 +670,12 @@ assert.doesNotMatch(homepage+appSource,/eval-evidence|eval\.checks\.|预览版�
   assert.ok(heroLinks,'Missing homepage resource links');
   assert.doesNotMatch(heroLinks,/#v2|MuJoCo/);
   const buttons=[...heroLinks.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag));
+  const manuscript=fs.readFileSync(path.join(root,'ARC-AGI-3D.pdf'));
+  const paperVersion=createHash('sha256').update(manuscript).digest('hex').slice(0,10);
   assert.deepEqual(buttons.map(a=>a.href),[
     'https://huggingface.co/datasets/Tulirous/ARC-AGI-3D',
     'https://github.com/Tulirous/ARC-AGI-3D',
-    'https://tulirous.github.io/ARC-AGI-3D/ARC-AGI-3D.pdf'
+    'https://tulirous.github.io/ARC-AGI-3D/ARC-AGI-3D.pdf?v='+paperVersion
   ]);
   assert.equal(buttons[1].href,release.repository);
   assert.equal(buttons[2].href,release.paper);
@@ -683,7 +685,6 @@ assert.doesNotMatch(homepage+appSource,/eval-evidence|eval\.checks\.|预览版�
     ['assets/links/hugging-face.svg','assets/links/github.svg']);
   assert.match(heroLinks,/data-i18n="hero.paper">Paper \(PDF\)/);
   assert.ok(appSource.includes("'hero.paper':'论文（PDF）'"));
-  const manuscript=fs.readFileSync(path.join(root,path.basename(new URL(release.paper).pathname)));
   assert.equal(manuscript.subarray(0,5).toString(),'%PDF-');
 }
 assert.doesNotMatch(appSource.slice(appSource.indexOf('function renderRelease('),appSource.indexOf('function publishedRows(')),/#v2|MuJoCo/);

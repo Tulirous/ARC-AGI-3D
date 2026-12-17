@@ -210,7 +210,7 @@ setLanguage();
 initReplay();
 initRollouts();
 try{
-  const response=await fetch('release.json?v=resources-17');if(!response.ok)throw Error('Unavailable release metadata');
+  const response=await fetch('release.json?v=paper-c52e46d034');if(!response.ok)throw Error('Unavailable release metadata');
   const data=await response.json();if(data?.schema!=='arc-public-site-v1')throw Error('Invalid release metadata');
   release=data;setLanguage();
 }catch{

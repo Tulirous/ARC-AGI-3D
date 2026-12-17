@@ -20,7 +20,7 @@ HERO_SHA256={
     'site/assets/hero-motion/en/arc-robots-hero.mp4':'562eca72b3c99a2553eb86bdd58b78ba2b4878b0704773454ec23f6f4f9d8739',
 }
 PAPER_PATH='site/ARC-AGI-3D.pdf'
-PAPER_SHA256='7a3361496f2c8c7fcb2c5059d2951299eb7d965796639ab9fbe055ffc161b6e1'
+PAPER_SHA256='c52e46d03405d5cbf0a60730da937460ae742785b8bd5a1d8a4fd759d3619906'
 PREVIEW_ROOT=ROOT/'site/assets/scenes'
 PREVIEW_FILES={f'site/assets/scenes/rf{i:02d}.glb' for i in range(1,13)}
 PREVIEW_LIMIT=8*1024*1024
