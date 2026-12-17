@@ -107,7 +107,7 @@ for(const [file,source] of pages){
   pageIds.set(file,new Set(ids));
 }
 for(const [file,source] of pages){
-  for(const match of source.matchAll(/\s(href|src|poster|data-poster|data-src)\s*=\s*['"]([^'"]+)['"]/g)){
+  for(const match of source.matchAll(/\s(href|src|poster|data-(?:poster|src)(?:-en|-zh)?)\s*=\s*['"]([^'"]+)['"]/g)){
     const url=new URL(match[2],`https://arc.invalid/${file}`);
     if(match[1]!=='href')assert.notEqual(url.protocol,'http:',`${file}: HTTP content must open as a link, not an embedded resource`);
     if(url.origin!=='https://arc.invalid')continue;
@@ -709,61 +709,74 @@ permittedMotionFiles.add('grid-manifest.json');
 assert.deepEqual(fs.readdirSync(motionRoot).sort(),[...permittedMotionFiles].sort(),'Only the twelve MP4/JPEG pairs, composite pair and two public manifests belong in assets/motion; exclude private traces and provenance');
 // The hero is a separate finished render, with explicit source clips and no
 // private pose traces, robot models or simulation data in its public directory.
-const heroRoot=path.join(root,'assets/hero-motion');
-const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
-exactKeys(hero,['schema','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
-assert.equal(hero.schema,'arc-hero-motion-v2');
-exactKeys(hero.renderer,['revision','shader_bundle_sha256','light_atlas_sha256'],'hero renderer');
-assert.equal(hero.renderer.revision,180);
-assert.equal(hero.renderer.shader_bundle_sha256,'3185a05ecae384e68b9645c75089df4ecf87156bf3ea5ea4b627b932ba126656');
-assert.deepEqual(Object.keys(hero.renderer.light_atlas_sha256),catalog.map(row=>row.id));
-for(const {id} of catalog){
-  const light=fs.readFileSync(path.join(root,'assets/light',id.toLowerCase()+'.png'));
-  assert.equal(createHash('sha256').update(light).digest('hex'),hero.renderer.light_atlas_sha256[id]);
-}
-// Pin the nine new renders, including all twelve separately encoded six-second cells.
-assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),'a4431215f3d0fdf6d5245029fe4729d9c2105c75994c8c7e5dd2490e76417316');
-for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:62,fps:25,encoded_frames:1550,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
-assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
-assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
-assert.ok(Array.isArray(hero.segments));assert.equal(hero.segments.length,9);
-let heroDuration=0;const miniScenes=[];
-for(const [index,segment] of hero.segments.entries()){
-  const isGrid=index>=6,isTask=index<2,motionIndex=index-2,gridIndex=index-6;
-  exactKeys(segment,['start_seconds','duration_seconds','robot',...(isGrid?['scenes','sources']:['scene']),'label','source_start_seconds','source_sha256',...(isTask?['kind','protocol','operation','full_task_completion']:[])],`hero segment ${index}`);
-  assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isTask?(index===0?16:4):6);heroDuration+=segment.duration_seconds;
-  assert.equal(segment.robot,isTask?(index===0?'g1':'alohamini2'):(isGrid?'alohamini2':hero.robots[motionIndex]));
-  assert.ok(typeof segment.label==='string'&&segment.label.length>0);
-  assert.equal(segment.source_start_seconds,isTask?(index===0?9.24:4.4):1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
-  if(isGrid){
-    assert.deepEqual(segment.scenes,catalog.slice(gridIndex*4,(gridIndex+1)*4).map(row=>row.id));
-    assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
-    for(const [position,source] of segment.sources.entries()){
-      exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
-      assert.match(source.sha256,/^[0-9a-f]{64}$/);
-      assert.notEqual(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
-    }
-  }else if(isTask){
-    assert.equal(segment.kind,'task_operation');assert.equal(segment.full_task_completion,false);
-    assert.equal(segment.scene,index===0?'RF02':'RF11');assert.equal(segment.protocol,index===0?'G1/F':'Mini2 SDK');
-    assert.equal(segment.operation,index===0?'chair_grip_move_release':'contact_push_cart');
-  }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][motionIndex]);
-}
-assert.equal(heroDuration,hero.duration_seconds);assert.deepEqual(miniScenes,catalog.map(scene=>scene.id));
-for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
-  exactKeys(hero[kind],['file','sha256','bytes'],`hero ${kind}`);assert.equal(hero[kind].file,name);
-  const file=path.join(heroRoot,name);assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink());
-  const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=3*1024*1024);
-  assert.equal(bytes.length,hero[kind].bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),hero[kind].sha256);
-  if(kind==='movie')assert.equal(bytes.subarray(4,8).toString(),'ftyp');else assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
-}
-assert.deepEqual(fs.readdirSync(heroRoot).sort(),['arc-robots-hero.jpg','arc-robots-hero.mp4','manifest.json']);
 const heroTag=homepage.match(/<video\b[^>]*\bid="hero-video"[^>]*>/)?.[0];assert.ok(heroTag);
 const heroAttributes=attributes(heroTag);
 assert.equal(heroAttributes.src,undefined);
 assert.equal(heroAttributes.preload,'none');
-assert.equal(heroAttributes['data-src'],`assets/hero-motion/${hero.movie.file}?v=${hero.movie.sha256.slice(0,10)}`);assert.equal(heroAttributes.poster,`assets/hero-motion/${hero.poster.file}?v=${hero.poster.sha256.slice(0,10)}`);
-assert.deepEqual([Number(heroAttributes.width),Number(heroAttributes.height)],[hero.width,hero.height]);
+assert.equal(heroAttributes.poster,undefined);
+assert.equal(heroAttributes['data-src'],undefined);
+function checkHero(lang,dir){
+  const heroRoot=path.join(root,dir);
+  const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
+  exactKeys(hero,['schema','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
+  assert.equal(hero.schema,'arc-hero-motion-v2');
+  exactKeys(hero.renderer,['revision','shader_bundle_sha256','light_atlas_sha256'],'hero renderer');
+  assert.equal(hero.renderer.revision,180);
+  assert.equal(hero.renderer.shader_bundle_sha256,'3185a05ecae384e68b9645c75089df4ecf87156bf3ea5ea4b627b932ba126656');
+  assert.deepEqual(Object.keys(hero.renderer.light_atlas_sha256),catalog.map(row=>row.id));
+  for(const {id} of catalog){
+    const light=fs.readFileSync(path.join(root,'assets/light',id.toLowerCase()+'.png'));
+    assert.equal(createHash('sha256').update(light).digest('hex'),hero.renderer.light_atlas_sha256[id]);
+  }
+  // Both edits use the same shots. English opens with the receiving station.
+  assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),lang==='en'?'97b083d3cab3db24988b8af63dc2e16eb1ea0ebb976c68f2f9803cc0b3551d21':'a4431215f3d0fdf6d5245029fe4729d9c2105c75994c8c7e5dd2490e76417316');
+  for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:62,fps:25,encoded_frames:1550,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
+  assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
+  assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
+  assert.ok(Array.isArray(hero.segments));assert.equal(hero.segments.length,9);
+  let heroDuration=0;const miniScenes=[];
+  for(const [index,segment] of hero.segments.entries()){
+    const chair=index===(lang==='en'?1:0);
+    const isGrid=index>=6,isTask=index<2,motionIndex=index-2,gridIndex=index-6;
+    exactKeys(segment,['start_seconds','duration_seconds','robot',...(isGrid?['scenes','sources']:['scene']),'label','source_start_seconds','source_sha256',...(isTask?['kind','protocol','operation','full_task_completion']:[])],`hero segment ${index}`);
+    assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isTask?(chair?16:4):6);heroDuration+=segment.duration_seconds;
+    assert.equal(segment.robot,isTask?(chair?'g1':'alohamini2'):(isGrid?'alohamini2':hero.robots[motionIndex]));
+    assert.ok(typeof segment.label==='string'&&segment.label.length>0);
+    assert.equal(segment.source_start_seconds,isTask?(chair?9.24:4.4):1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
+    if(isGrid){
+      assert.deepEqual(segment.scenes,catalog.slice(gridIndex*4,(gridIndex+1)*4).map(row=>row.id));
+      assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
+      for(const [position,source] of segment.sources.entries()){
+        exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
+        assert.match(source.sha256,/^[0-9a-f]{64}$/);
+        assert.notEqual(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
+      }
+    }else if(isTask){
+      assert.equal(segment.kind,'task_operation');assert.equal(segment.full_task_completion,false);
+      assert.equal(segment.scene,chair?'RF02':'RF11');assert.equal(segment.protocol,chair?'G1/F':'Mini2 SDK');
+      assert.equal(segment.operation,chair?'chair_grip_move_release':'contact_push_cart');
+    }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][motionIndex]);
+  }
+  assert.equal(heroDuration,hero.duration_seconds);assert.deepEqual(miniScenes,catalog.map(scene=>scene.id));
+  for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
+    exactKeys(hero[kind],['file','sha256','bytes'],`hero ${kind}`);assert.equal(hero[kind].file,name);
+    const file=path.join(heroRoot,name);assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink());
+    const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=3*1024*1024);
+    assert.equal(bytes.length,hero[kind].bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),hero[kind].sha256);
+    if(kind==='movie')assert.equal(bytes.subarray(4,8).toString(),'ftyp');else assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
+  }
+  const expected=['arc-robots-hero.jpg','arc-robots-hero.mp4','manifest.json'];
+  if(lang==='zh')expected.push('en');
+  assert.deepEqual(fs.readdirSync(heroRoot).sort(),expected.sort());
+  assert.deepEqual([Number(heroAttributes.width),Number(heroAttributes.height)],[hero.width,hero.height]);
+  for(const [attr,key] of [['src','movie'],['poster','poster']]){
+    assert.equal(heroAttributes[`data-${attr}-${lang}`],`${dir}/${hero[key].file}?v=${hero[key].sha256.slice(0,10)}`);
+  }
+  return hero;
+}
+const zhHero=checkHero('zh','assets/hero-motion');
+const enHero=checkHero('en','assets/hero-motion/en');
+for(const asset of ['movie','poster'])assert.notEqual(enHero[asset].sha256,zhHero[asset].sha256);
 for(const flag of ['muted','loop','playsinline'])assert.match(heroTag,new RegExp(`\\s${flag}(?=\\s|>)`));
 assert.doesNotMatch(heroTag,/\scontrols(?=\s|>)/);
 // Share the publication boundary parser with the tracked-tree check. It checks
