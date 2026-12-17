@@ -738,8 +738,9 @@ assert.equal(heroAttributes['data-src'],undefined);
 function checkHero(lang,dir){
   const heroRoot=path.join(root,dir);
   const hero=JSON.parse(fs.readFileSync(path.join(heroRoot,'manifest.json'),'utf8'));
-  exactKeys(hero,['schema','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
-  assert.equal(hero.schema,'arc-hero-motion-v2');
+  exactKeys(hero,['schema','language','renderer','width','height','duration_seconds','fps','encoded_frames','speed','audio','codec','pixel_format','scope','robots','segments','movie','poster','labels'],'hero motion manifest');
+  assert.equal(hero.schema,'arc-hero-motion-v3');
+  assert.equal(hero.language,lang);
   exactKeys(hero.renderer,['revision','shader_bundle_sha256','light_atlas_sha256'],'hero renderer');
   assert.equal(hero.renderer.revision,180);
   assert.equal(hero.renderer.shader_bundle_sha256,'3185a05ecae384e68b9645c75089df4ecf87156bf3ea5ea4b627b932ba126656');
@@ -748,40 +749,29 @@ function checkHero(lang,dir){
     const light=fs.readFileSync(path.join(root,'assets/light',id.toLowerCase()+'.png'));
     assert.equal(createHash('sha256').update(light).digest('hex'),hero.renderer.light_atlas_sha256[id]);
   }
-  // Both edits use the same shots. English opens with the receiving station.
-  assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),lang==='en'?'97b083d3cab3db24988b8af63dc2e16eb1ea0ebb976c68f2f9803cc0b3551d21':'a4431215f3d0fdf6d5245029fe4729d9c2105c75994c8c7e5dd2490e76417316');
-  for(const [key,value] of Object.entries({width:1280,height:720,duration_seconds:62,fps:25,encoded_frames:1550,speed:1,audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false}))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
+  // Match the reviewed shot list and source records for both languages.
+  assert.equal(createHash('sha256').update(JSON.stringify(hero.segments)).digest('hex'),'a005cd7613f759312bc0ea2541f311d0dc2ef3d52a597e39e5e13b504a6da1b5');
+  const format={width:1600,height:900,duration_seconds:28,fps:25,encoded_frames:700,
+    speed:'variable',audio:false,codec:'H.264',pixel_format:'yuv420p',labels:false};
+  for(const [key,value] of Object.entries(format))assert.equal(hero[key],value,`hero motion: unexpected ${key}`);
   assert.ok(typeof hero.scope==='string'&&hero.scope.length>0);
-  assert.deepEqual(hero.robots,['g1','quanta_x1','quanta_x2_lite','quanta_x2_pro','alohamini2']);
-  assert.ok(Array.isArray(hero.segments));assert.equal(hero.segments.length,9);
-  let heroDuration=0;const miniScenes=[];
-  for(const [index,segment] of hero.segments.entries()){
-    const chair=index===(lang==='en'?1:0);
-    const isGrid=index>=6,isTask=index<2,motionIndex=index-2,gridIndex=index-6;
-    exactKeys(segment,['start_seconds','duration_seconds','robot',...(isGrid?['scenes','sources']:['scene']),'label','source_start_seconds','source_sha256',...(isTask?['kind','protocol','operation','full_task_completion']:[])],`hero segment ${index}`);
-    assert.equal(segment.start_seconds,heroDuration);assert.equal(segment.duration_seconds,isTask?(chair?16:4):6);heroDuration+=segment.duration_seconds;
-    assert.equal(segment.robot,isTask?(chair?'g1':'alohamini2'):(isGrid?'alohamini2':hero.robots[motionIndex]));
-    assert.ok(typeof segment.label==='string'&&segment.label.length>0);
-    assert.equal(segment.source_start_seconds,isTask?(chair?9.24:4.4):1);assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
-    if(isGrid){
-      assert.deepEqual(segment.scenes,catalog.slice(gridIndex*4,(gridIndex+1)*4).map(row=>row.id));
-      assert.equal(segment.sources.length,4);miniScenes.push(...segment.scenes);
-      for(const [position,source] of segment.sources.entries()){
-        exactKeys(source,['scene','sha256'],'Mini2 source');assert.equal(source.scene,segment.scenes[position]);
-        assert.match(source.sha256,/^[0-9a-f]{64}$/);
-        assert.notEqual(source.sha256,motion.clips.find(clip=>clip.scene===source.scene).movie.sha256);
-      }
-    }else if(isTask){
-      assert.equal(segment.kind,'task_operation');assert.equal(segment.full_task_completion,false);
-      assert.equal(segment.scene,chair?'RF02':'RF11');assert.equal(segment.protocol,chair?'G1/F':'Mini2 SDK');
-      assert.equal(segment.operation,chair?'chair_grip_move_release':'contact_push_cart');
-    }else assert.equal(segment.scene,['RF01','RF02','RF07','RF12'][motionIndex]);
+  assert.deepEqual(hero.robots,['quanta_x1','alohamini2']);
+  assert.deepEqual(hero.segments.map(s=>s.scene),['RF02','RF02','RF02','RF02','RF10','RF10','RF11','RF11','RF03','RF03','RF02']);
+  let next=0;
+  for(const segment of hero.segments){
+    exactKeys(segment,['scene','robot','operation','first_frame','frames','source_sha256'],'hero segment');
+    assert.equal(segment.robot,segment.operation==='push_produce_cart'?'alohamini2':'quanta_x1');
+    assert.match(segment.source_sha256,/^[0-9a-f]{64}$/);
+    assert.equal(segment.first_frame,next);
+    assert.ok(Number.isInteger(segment.frames)&&segment.frames>0);
+    next+=segment.frames;
   }
-  assert.equal(heroDuration,hero.duration_seconds);assert.deepEqual(miniScenes,catalog.map(scene=>scene.id));
+  assert.equal(next,hero.encoded_frames);
+  assert.equal(next/hero.fps,hero.duration_seconds);
   for(const [kind,name] of [['movie','arc-robots-hero.mp4'],['poster','arc-robots-hero.jpg']]){
     exactKeys(hero[kind],['file','sha256','bytes'],`hero ${kind}`);assert.equal(hero[kind].file,name);
     const file=path.join(heroRoot,name);assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink());
-    const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=3*1024*1024);
+    const bytes=fs.readFileSync(file);assert.ok(bytes.length>0&&bytes.length<=(kind==='movie'?6*1024*1024:300*1024));
     assert.equal(bytes.length,hero[kind].bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),hero[kind].sha256);
     if(kind==='movie')assert.equal(bytes.subarray(4,8).toString(),'ftyp');else assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff');
   }

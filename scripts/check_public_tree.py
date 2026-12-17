@@ -14,7 +14,11 @@ ALLOWED={'.github','.gitignore','LICENSE','README.md','README.zh-CN.md','docs','
 PRIVATE_SUFFIXES={'.so','.jsc','.onnx','.pt','.ckpt','.safetensors','.hdf5','.zip','.glb','.gltf',
                   '.obj','.fbx','.blend','.usd','.usda','.usdc','.usdz','.stl','.dae','.mjb','.pyc'}
 TOKEN=re.compile(rb'-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}')
-# Only the reviewed, byte-identical manuscript may exceed the normal asset limit.
+# Pin the reviewed films and manuscript individually. No other MP4 gets a size exception.
+HERO_SHA256={
+    'site/assets/hero-motion/arc-robots-hero.mp4':'c09a2c0c4df2bc6fd43121cc828dcc648a35bbd34c4471c4bba3f247b585f7ce',
+    'site/assets/hero-motion/en/arc-robots-hero.mp4':'6e53b863006f6e06607c2c4cd6cf320e40ab11d75654b381c9f42b67095e4c3e',
+}
 PAPER_PATH='site/ARC-AGI-3D.pdf'
 PAPER_SHA256='7a3361496f2c8c7fcb2c5059d2951299eb7d965796639ab9fbe055ffc161b6e1'
 PREVIEW_ROOT=ROOT/'site/assets/scenes'
@@ -278,6 +282,9 @@ def main():
         data=path.read_bytes();count+=1
         if name==PAPER_PATH:
             if hashlib.sha256(data).hexdigest()!=PAPER_SHA256:failures.append(name+': unexpected paper revision')
+        elif name in HERO_SHA256:
+            if len(data)>6*1024*1024 or hashlib.sha256(data).hexdigest()!=HERO_SHA256[name]:
+                failures.append(name+': unexpected homepage film')
         elif len(data)>(preview_limit(name) if preview else 3*1024*1024):failures.append(name+': large artifact belongs in release storage')
         if TOKEN.search(data):failures.append(name+': potential credential')
     if PREVIEW_ROOT.exists():
