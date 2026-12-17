@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-ALLOWED={'.github','.gitignore','LICENSE','README.md','docs','env_cfg','examples','pyproject.toml',
+ALLOWED={'.github','.gitignore','LICENSE','README.md','README.zh-CN.md','docs','env_cfg','examples','pyproject.toml',
          'runtime','scripts','site','src','submissions','tests'}
 PRIVATE_SUFFIXES={'.so','.jsc','.onnx','.pt','.ckpt','.safetensors','.hdf5','.zip','.glb','.gltf',
                   '.obj','.fbx','.blend','.usd','.usda','.usdc','.usdz','.stl','.dae','.mjb','.pyc'}

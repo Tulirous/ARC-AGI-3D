@@ -1,60 +1,58 @@
-name: 申请官方代测 / Request official evaluation
-description: 申请 96 局官方代测，自测可选。Request a 96-episode evaluation. Local testing is optional.
+name: Request official evaluation
+description: Request a 96-episode evaluation. Local testing is optional.
 title: "[Evaluation] "
 body:
   - type: markdown
     attributes:
       value: |
-        **此申请公开可见。** 请用 GitHub 账号联系。请勿填写密钥、私人链接、个人联系方式、保密提示词、权重或原始日志。受限材料只需说明所需权限。
-        **This issue is public.** Use your GitHub handle. Keep credentials, private URLs, contact details, confidential prompts, weights and raw logs private. Describe access requirements only.
+        [中文](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation-zh.yml) · [Submission guide](https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md)
 
-        官方会重跑全部 96 局，包括公开的 48 局。申请需先审核，提交不会自动启动测评。
-        The team reruns all 96 episodes, including the 48 public episodes. Requests require review before scheduling.
+        **This issue is public.** Use your GitHub handle for contact. Keep credentials, private links, personal contact details, confidential prompts, model weights and raw logs private. For restricted materials, describe only the access requirements.
 
-        [申请说明 / Instructions](https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.md)
+        The team reviews requests before scheduling an evaluation. Submitting this form does not start a run. The team reruns all 96 episodes, including the 48 public episodes.
   - type: dropdown
     id: track
     attributes:
-      label: 控制层级与机器人 / Control and robot
-      description: 每份申请选一项。两款原生机器人共榜。Choose one per request. Both Native robots share a leaderboard.
+      label: Track and robot
+      description: Choose one robot per request. High-Level and Native have separate leaderboards. Both Native robots share one leaderboard.
       options:
-        - "语义控制 Semantic · G1/F (g1-f)"
-        - "原生控制 Native · AlohaMini2 (mini2-sdk)"
-        - "原生控制 Native · Quanta X1 Pro/G (quanta-x1)"
+        - "High-Level · Unitree G1 (g1-f)"
+        - "Native · AlohaMini2 (mini2-sdk)"
+        - "Native · Quanta X1 Pro/G (quanta-x1)"
     validations:
       required: true
   - type: input
     id: model
     attributes:
-      label: 模型与版本 / Model and revision
-      description: 请填写模型名和权重编号或 API 快照。Give the model name and exact checkpoint ID or API snapshot.
+      label: Model and revision
+      description: Give the model name and exact checkpoint ID or API snapshot.
     validations:
       required: true
   - type: textarea
     id: source
     attributes:
-      label: 策略与访问要求 / Policy and access
-      description: 策略版本、入口、公开链接和受限访问要求。Include the policy revision, entry point, public links and any access requirements.
+      label: Policy and access
+      description: Include the policy revision, entry point, public links and any access requirements.
     validations:
       required: true
   - type: textarea
     id: setup
     attributes:
-      label: 复现步骤 / Reproduction steps
-      description: 说明 SDK、依赖、硬件、推理设置、提示词用法、图像预处理、动作转换和外部工具。Describe the SDK, dependencies, hardware, inference settings, prompt usage, image preprocessing, action mapping and external tools.
+      label: Reproduction steps
+      description: Describe the SDK, dependencies, hardware, inference settings, prompt usage, image preprocessing, action mapping and external tools.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: 自测摘要（可选）/ Local summary (optional)
-      description: 仅填写可公开的摘要。自测不计入官方成绩。Share only a public summary. Local results carry no official points.
+      label: Local test summary (optional)
+      description: Share only a summary suitable for public release. Local results do not count toward the official score.
   - type: checkboxes
     id: declarations
     attributes:
-      label: 确认 / Confirmation
+      label: Confirmation
       options:
-        - label: 我有权授权复测，策略只使用允许的观测和动作。I can authorize a rerun. My policy uses only permitted observations and actions.
+        - label: I can authorize a rerun. My policy uses only permitted observations and actions.
           required: true
-        - label: 本申请不含敏感信息。我了解正式成绩须经官方全量运行和审核。This request contains no secrets. Official scoring requires a full run and review.
+        - label: This request contains no sensitive information. I understand that official scoring requires a full run and review.
           required: true

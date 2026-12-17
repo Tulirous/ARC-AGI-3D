@@ -256,8 +256,6 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
 // Public plans and requests must be usable without implying runtime certification.
 {
   const repo='https://github.com/Tulirous/ARC-AGI-3D';
-  const quickstart=repo+'/blob/main/docs/quickstart.md';
-  const request=repo+'/issues/new?template=evaluation.yml';
   const section=homepage.match(/<section id="evaluate"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section && homepage.includes('href="#evaluate"'));
   const preview=JSON.parse(fs.readFileSync(path.join(root,'../runtime/preview.json'),'utf8'));
@@ -268,7 +266,11 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const heroRenderer=JSON.parse(fs.readFileSync(path.join(root,'assets/hero-motion/manifest.json'),'utf8')).renderer;
   assert.equal(preview.renderer.three_revision,heroRenderer.revision);
   assert.equal(preview.renderer.files['live/look.js'],heroRenderer.shader_bundle_sha256);
-  const links=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a).href);
+  const homeLinks=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a));
+  const links=homeLinks.map(a=>a.href);
+  const bilingual=homeLinks.filter(a=>a['data-zh-href']);
+  assert.equal(bilingual.length,3,'Translate only the public guides and evaluation form');
+  assert.ok(appSource.includes("document.querySelectorAll('a[data-zh-href]')")&&appSource.includes('a.href=t(en,a.dataset.zhHref)'));
   for(const [field,name] of Object.entries({bundle:'ARC-AGI-3D-local.zip',installer:'start.py',template:'my_policy.py'})){
     const asset=preview[field];
     assert.equal(asset?.file,name,'Release manifest entry for '+field);
@@ -285,7 +287,6 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   assert.ok(section.split('href="'+bundle+'"')[1].split('</a>')[0].includes(bundleSize));
   assert.ok(section.includes(script+'g1-f')&&section.includes('mini2-sdk')&&section.includes('quanta-x1'));
   assert.ok(links.includes(repo+'/releases/tag/'+tag));
-  assert.ok(links.includes(repo+'/blob/main/docs/submissions.md'));
   for(const item of files){
     const row=section.split('href="'+base+item.file+'"')[1].split('</a>')[0];
     const size=item.tracks?Math.round(item.bytes/1048576)+' MiB':Math.round(item.bytes/1024)+' KiB';
@@ -302,11 +303,19 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const guide=[...pages.get('guide.html').matchAll(/<article data-lang="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.deepEqual(guide.map(([,lang])=>lang),['en','zh']);
   for(const [,lang,html] of guide){
+    const suffix=lang==='zh'?'.zh-CN':'';
+    const quickstart=repo+'/blob/main/docs/quickstart'+suffix+'.md';
+    const submissions=repo+'/blob/main/docs/submissions'+suffix+'.md';
+    const request=repo+'/issues/new?template='+(lang==='zh'?'evaluation-zh.yml':'evaluation.yml');
+    const homeHref=lang==='zh'?'data-zh-href':'href';
+    for(const [key,url] of [['public.link',quickstart],['official.guide',submissions],['official.link',request]]){
+      assert.equal(bilingual.find(a=>a['data-i18n']==='eval.'+key)?.[homeHref],url,lang+' home link '+key);
+    }
     const ids=['release','setup','runtime','submit'].map(name=>name+(lang==='zh'?'-zh':''));
     assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),ids);
     const nav=html.match(/<nav class="guide-nav"[^>]*>([\s\S]+?)<\/nav>/)?.[1]||'';
     assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),ids);
-    for(const href of [bundle,installer,base+preview.template.file,repo+'/blob/main/docs/submissions.md']){
+    for(const href of [bundle,installer,base+preview.template.file,quickstart,submissions,request]){
       assert.ok(html.includes('href="'+href+'"'),lang+' guide link '+href);
     }
     for(const token of [preview.renderer.id,'Ubuntu 24.04 x86_64','Chromium','Python 3.12',bundleSize,'.arc-agi3d/','RF02-L1']){
@@ -324,7 +333,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
       for(const token of [quickstart,request,preview.sdk_version,'High-Level','Native','AlohaMini2','Quanta X1 Pro/G']){
         assert.ok(content.includes(token),'Missing evaluation information '+token);
       }
-      const link=[...content.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(a=>a.href===request);
+      const link=[...content.matchAll(/<a\b[^>]*>/g)].map(([tag])=>attributes(tag)).find(a=>a[content===section?homeHref:'href']===request);
       const warning=link?.['aria-describedby'];
       assert.ok(warning && content.includes('id="'+warning+'"'),'Request needs a public issue warning');
     }

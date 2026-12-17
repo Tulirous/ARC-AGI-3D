@@ -122,6 +122,7 @@ for(const choice of document.querySelectorAll('input[name="demo-instruction"]'))
 if(['en','zh'].includes(requestedLanguage))lang=requestedLanguage;
 else try { if(localStorage.getItem('arc-language')==='zh')lang='zh'; } catch {}
 const originals=new Map([...document.querySelectorAll('[data-i18n],[data-i18n-html]')].map(el=>[el,el.innerHTML]));
+const languageLinks=[...document.querySelectorAll('a[data-zh-href]')].map(a=>[a,a.href]);
 const t=(en,cn)=>lang==='zh'?cn:en;
 function safeLink(value){if(typeof value!=='string'||!value.trim())return null;try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -129,6 +130,7 @@ function link(label,url,cls='button secondary'){const a=el('a',cls,label);a.href
 function setLanguage(){
   demoLanguage.value=lang;
   previewInstruction();
+  for(const [a,en] of languageLinks)a.href=t(en,a.dataset.zhHref);
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=t('ARC-AGI-3D — Task Execution from Abstract Goals','ARC-AGI-3D — 从抽象目标到实际行动');
   const description=t('ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.','ARC-AGI-3D 在 12 个三维仿真场景中设置 48 项任务，提供普通与抽象两种指令，以及高层控制和原生控制两条赛道。');

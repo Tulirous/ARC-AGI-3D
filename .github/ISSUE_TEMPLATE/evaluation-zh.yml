@@ -1,0 +1,58 @@
+name: Request official evaluation (Chinese)
+description: Use the Chinese form to request a 96-episode evaluation.
+title: "[Evaluation] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [English](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=evaluation.yml) · [申请说明](https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/submissions.zh-CN.md)
+
+        **此申请公开可见。** 请使用 GitHub 账号联系。请勿填写密钥、私人链接、个人联系方式、保密提示词、模型权重或原始日志。对于受限材料，只需说明访问权限要求。
+
+        申请经审核后才会安排测评，提交表单不会自动开始。官方会重跑全部 96 局，包括公开的 48 局。自测可选。
+  - type: dropdown
+    id: track
+    attributes:
+      label: 赛道与机器人
+      description: 每份申请请选择一款机器人。高层控制与原生控制分榜排名，两款原生控制机器人共用一个榜单。
+      options:
+        - "高层控制 · Unitree G1 (g1-f)"
+        - "原生控制 · AlohaMini2 (mini2-sdk)"
+        - "原生控制 · Quanta X1 Pro/G (quanta-x1)"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: 模型与版本
+      description: 请填写模型名称和确切的权重编号或 API 快照。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 策略与访问要求
+      description: 请提供策略版本、调用入口、公开链接和所需的访问权限。
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: 复现步骤
+      description: 请说明 SDK、依赖、硬件、推理设置、提示词用法、图像预处理、动作转换和外部工具。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 自测摘要（可选）
+      description: 请仅填写可以公开的摘要。自测结果不计入官方成绩。
+  - type: checkboxes
+    id: declarations
+    attributes:
+      label: 确认事项
+      options:
+        - label: 我有权授权复测，策略只使用允许的观测和动作。
+          required: true
+        - label: 本申请不含敏感信息。我了解正式成绩须经官方全量运行和审核。
+          required: true

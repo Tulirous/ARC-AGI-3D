@@ -1,48 +1,49 @@
-name: 报告问题 / Report a bug
-description: 报告启动、模型接入、仿真或文档问题。Report a launcher, policy, simulation or documentation issue.
+name: Report a bug
+description: Report a setup, policy, simulation or documentation issue.
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
       value: |
-        此页面公开可见。请删除密钥、令牌、私人链接、本地路径中的姓名和保密信息。
-        This issue is public. Remove keys, tokens, private links, names in local paths and confidential information.
+        [中文](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=bug-zh.yml)
+
+        **This issue is public.** Remove keys, tokens, private links, names in local paths and other confidential information.
   - type: dropdown
     id: area
     attributes:
-      label: 问题类型 / Area
+      label: Area
       options:
-        - 启动或安装 / Launcher or setup
-        - 模型接入 / Policy integration
-        - 仿真与画面 / Simulation and cameras
-        - 结果与核对 / Results and verification
-        - 网站或文档 / Website or docs
+        - Launcher or setup
+        - Policy integration
+        - Simulation and cameras
+        - Results and verification
+        - Website or documentation
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: 版本和环境 / Versions and environment
-      description: 系统、Python、浏览器、SDK 和运行包版本。Include OS, Python, browser, SDK and runtime versions where relevant.
+      label: Versions and environment
+      description: Include your OS, Python, browser, SDK and runtime versions where relevant.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: 如何复现 / Steps to reproduce
-      description: 提供最短复现命令或操作。如适用，附机器人、任务、指令类别和种子。Include minimal commands or steps, plus the track, task, condition and seed if relevant.
+      label: Steps to reproduce
+      description: Give the shortest commands or steps that reproduce the problem. Include the track, task, instruction condition and seed if relevant.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 预期结果 / Expected behavior
+      label: Expected behavior
     validations:
       required: true
   - type: textarea
     id: observed
     attributes:
-      label: 实际结果 / Observed behavior
-      description: 粘贴脱敏的报错或报告片段，并说明在哪一步停止。Include a sanitized error or report excerpt and the step where the problem occurred.
+      label: Observed behavior
+      description: Tell us which step failed and include a redacted error message or report excerpt.
     validations:
       required: true

@@ -1,0 +1,49 @@
+name: Report a bug (Chinese)
+description: Use the Chinese form to report a bug or documentation issue.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [English](https://github.com/Tulirous/ARC-AGI-3D/issues/new?template=bug.yml)
+
+        **此页面公开可见。** 请删除密钥、令牌、私人链接、本地路径中的姓名和其他保密信息。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题类型
+      options:
+        - 启动或安装
+        - 模型接入
+        - 仿真与画面
+        - 结果与核验
+        - 网站或文档
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 版本和环境
+      description: 请提供与问题相关的操作系统、Python、浏览器、SDK 和运行包版本。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 请提供能复现问题的最简命令或操作步骤。如适用，请附上赛道、机器人、任务、指令类别和随机种子。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际结果
+      description: 请说明问题出现在哪一步，并附上已删除敏感信息的报错或报告片段。
+    validations:
+      required: true
