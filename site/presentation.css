@@ -293,9 +293,12 @@ section[aria-labelledby="flow-title"]{padding-bottom:140px}
 .evaluation-options p,.eval-steps{font-size:16px;line-height:1.5;color:#45454b;text-wrap:pretty;margin:0}
 .evaluation-options .kit-info,#request-warning{font-size:14px;color:#515157;line-height:1.5}
 .evaluation-options .kit-info{margin:18px 0 10px}
-.kit-start{margin-top:18px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.kit-start .button{justify-self:start;gap:12px;white-space:normal}
-.kit-start .button span:last-child{white-space:nowrap;font-weight:400;font-size:13px}
+.kit-start{margin-top:18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.kit-portals{display:flex;flex-wrap:wrap;gap:10px}
+.kit-portals .button{gap:8px;padding-block:9px;min-height:46px;white-space:normal}
+.kit-portals .secondary{background:white}
+.kit-portals .secondary:hover{background:#ebebef}
+.kit-portals img{flex:none}
 .kit-start code{background:white;color:var(--ink);font:14px/1.5 var(--mono);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere;user-select:all}
 .kit-start p,.evaluation-options .kit-alt,.kit-manual,.kit-manual p{font-size:15px;line-height:1.5}
 .kit-manual summary{cursor:pointer;color:#0061c3;padding:10px 0;width:fit-content}

@@ -2,7 +2,7 @@
 
 [![English](assets/en.svg)](protocol.md)
 
-[接入模型](policy-integration.zh-CN.md) · [查看结果](results.zh-CN.md)
+[接入模型](policy-integration.zh-CN.md) · [RUA 接口](rua.zh-CN.md) · [查看结果](results.zh-CN.md)
 
 每次评测选择一款仿真机器人。相机、控制方式和每次调用的动作上限由 `--track` 决定。下表列出手动启动运行包时的默认端口。
 

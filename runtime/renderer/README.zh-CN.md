@@ -13,3 +13,7 @@
 模型收到的是 320 × 240 RGB PNG。Unitree G1 的上下黑边用于保留相机视野。场景标牌保留原文。部分液体、喷粉和天气特效与网页演示有差异。模型只使用 SDK 提供的观测。
 
 画面采用 [juyi404 的光照和后处理](https://github.com/Tulirous/ARC-AGI-3D/commit/d65075c)与 [Three.js r180](../../site/vendor/THIRD_PARTY_NOTICES.txt)。两个运行包使用同一组[渲染文件](../preview.json)。
+
+## 无头 GPU 加速
+
+`arc_live.py` 无需 X11 或 Xvfb 即可在无头服务器上渲染正式 Three.js 画面。默认配置（`ARC_CHROME_GL=auto`）优先启用 GPU ANGLE-EGL（`--use-gl=angle --use-angle=gl-egl`），在无 GPU 或 WebGL 2 上下文失效时自动回退到 CPU SwiftShader。可通过 `ARC_CHROME_GL=swiftshader` 强制 CPU 渲染，或设置 `ARC_CHROME_GL=egl` 强制 GPU EGL。已发布的 `v0.1.0a5` 预编译二进制归档保留原 SwiftShader 副本，直至下次二进制发版更新。

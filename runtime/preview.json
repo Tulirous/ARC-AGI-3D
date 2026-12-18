@@ -40,9 +40,9 @@
   "renderer": {
     "id": "arc-live-20261217",
     "three_revision": 180,
-    "requires": "Local sandboxed Chrome or Chromium with WebGL 2 and SwiftShader",
+    "requires": "Local sandboxed Chrome or Chromium with WebGL 2 (GPU ANGLE-EGL with automatic SwiftShader fallback)",
     "files": {
-      "arc_live.py": "5d99bd4981971ddc674a1937795820fd07b1f916397386627bae86f07f8c44ec",
+      "arc_live.py": "19cf9600de699103f8057dd46a6fdcc301d71b4b3693507a563e76d9f47cb9a6",
       "arc_robot.py": "65af0e5b373588cb9f452f20966aa93f7b158e2ebf0277bc7cc8149068d9802b",
       "live/RF02.view.gz": "a733af610cf878090ec2e95695c0f542497cf544e1f10f191d3deb9e5fa9e8b8",
       "live/RF04.view.gz": "ffd70fbc9d588272a66abf22df2f36dc07b555f8da7c09743810550c2d8a0bb0",

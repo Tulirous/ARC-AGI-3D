@@ -2,7 +2,7 @@
 
 [![中文](assets/zh-CN.svg)](protocol.zh-CN.md)
 
-[Connect your model](policy-integration.md) · [Read results](results.md)
+[Connect your model](policy-integration.md) · [RUA interface](rua.md) · [Read results](results.md)
 
 Choose one simulated robot per run. The `--track` value determines the cameras, controls and maximum actions per policy call. The ports below are defaults for manually started runtimes.
 

@@ -5,7 +5,7 @@
   <meta name="description" content="ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.">
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=cinema-1">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=nodownload-1">
   <link rel="stylesheet" href="demo.css?v=study1">
   <link rel="stylesheet" href="versions.css?v=study1">
   <link rel="stylesheet" href="study.css?v=3">
@@ -285,33 +285,25 @@
       <div class="evaluation-options">
         <article aria-labelledby="self-test-title">
           <h3 id="self-test-title" data-i18n="eval.public.title">Local testing · 48 episodes</h3>
-          <p data-i18n="eval.public.scope">One ZIP includes all three robots and 24 tasks. Run L1–L4 in RF02, RF04, RF06, RF08, RF10 and RF12 with Standard and Abstract instructions in English.</p>
+          <p data-i18n="eval.public.scope">Test locally across all three robots and 24 tasks. Run L1–L4 in RF02, RF04, RF06, RF08, RF10 and RF12 with Standard and Abstract instructions in English.</p>
           <div class="kit-start">
-            <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip"><span data-i18n="eval.public.bundle">Complete test kit</span><span>ZIP · 358 MiB</span></a>
-            <p data-i18n="eval.public.extract">Extract the ZIP and run this command inside the folder to try High-Level control with Unitree G1 offline.</p>
+            <p data-i18n="eval.public.get">Download the v0.1.0a5 test kit (ZIP · 358 MiB), SDK and runtimes from Hugging Face or GitHub.</p>
+            <div class="kit-portals">
+              <a class="button primary" href="https://huggingface.co/datasets/Tulirous/ARC-AGI-3D" target="_blank" rel="noopener noreferrer">
+                <img src="assets/links/hugging-face.svg" width="22" height="22" alt=""><span data-i18n="eval.public.hf">Hugging Face</span>
+              </a>
+              <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5" target="_blank" rel="noopener noreferrer">
+                <img src="assets/links/github.svg" width="19" height="19" alt=""><span data-i18n="eval.public.github">GitHub Releases</span>
+              </a>
+            </div>
+            <p data-i18n="eval.public.extract">Extract the kit and run this command inside the folder to try High-Level control with Unitree G1 offline.</p>
             <code>python3.12 start.py --track g1-f</code>
             <p data-i18n="eval.public.tracks">For Native, replace g1-f with mini2-sdk or quanta-x1.</p>
           </div>
           <p class="kit-info" data-i18n="eval.public.status">Requires Ubuntu 24.04 x86_64, Python 3.12, Chrome or Chromium and system graphics libraries.</p>
-          <p class="kit-alt"><span data-i18n="eval.public.alternative">Or install one package online using</span> <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/start.py">start.py</a></p>
-          <details class="kit-manual">
-            <summary data-i18n="eval.public.manual">Manual downloads</summary>
-            <p data-i18n="eval.public.packages">Save the SDK and one runtime in .arc-agi3d/ beside start.py. Each runtime includes its listed robots and all 24 tasks.</p>
-            <ul class="kit-downloads">
-              <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/arc_agi3d-0.1.0a5-py3-none-any.whl">
-                <span>SDK 0.1.0a5 <small>Python wheel</small></span><span class="kit-size">26 KiB</span>
-              </a></li>
-              <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/arc-even-linux-x86_64.tar.gz">
-                <span>Unitree G1 · AlohaMini2 <small>MuJoCo 3.3.7</small></span><span class="kit-size">224 MiB</span>
-              </a></li>
-              <li><a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/arc-quanta-x1-linux-x86_64.tar.gz">
-                <span>Quanta X1 Pro/G <small>MuJoCo 4.1.0</small></span><span class="kit-size">134 MiB</span>
-              </a></li>
-            </ul>
-          </details>
           <div class="eval-actions">
             <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md" data-zh-href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.zh-CN.md" data-i18n="eval.public.link">Setup and model integration</a>
-            <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5" data-i18n="eval.public.release">GitHub release</a>
+            <a href="https://github.com/Tulirous/ARC-AGI-3D" data-zh-href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/README.zh-CN.md" data-i18n="eval.public.repo">GitHub repository</a>
           </div>
         </article>
         <article aria-labelledby="official-test-title">
@@ -335,7 +327,7 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=paper-c52e46d034"></script>
+  <script type="module" src="app.js?v=nodownload-1"></script>
   <script type="module" src="motion.js?v=hero-locale-1"></script>
   <script type="module" src="scene-viewer.js?v=4"></script>
   <script type="module" src="demo.js?v=study2"></script>

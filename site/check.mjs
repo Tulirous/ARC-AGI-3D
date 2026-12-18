@@ -256,11 +256,13 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
 // Public plans and requests must be usable without implying runtime certification.
 {
   const repo='https://github.com/Tulirous/ARC-AGI-3D';
+  const hf='https://huggingface.co/datasets/Tulirous/ARC-AGI-3D';
   const section=homepage.match(/<section id="evaluate"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section && homepage.includes('href="#evaluate"'));
   const preview=JSON.parse(fs.readFileSync(path.join(root,'../runtime/preview.json'),'utf8'));
   const tag='v'+preview.sdk_version;
   const base=repo+'/releases/download/'+tag+'/';
+  const releaseTag=repo+'/releases/tag/'+tag;
   assert.equal(preview.download_base,base);
   assert.equal(preview.official,false);
   const heroRenderer=JSON.parse(fs.readFileSync(path.join(root,'assets/hero-motion/manifest.json'),'utf8')).renderer;
@@ -269,7 +271,7 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const homeLinks=[...section.matchAll(/<a\b[^>]*>/g)].map(([a])=>attributes(a));
   const links=homeLinks.map(a=>a.href);
   const bilingual=homeLinks.filter(a=>a['data-zh-href']);
-  assert.equal(bilingual.length,3,'Translate only the public guides and evaluation form');
+  assert.equal(bilingual.length,4,'Translate public guides, repository and evaluation form');
   assert.ok(appSource.includes("document.querySelectorAll('a[data-zh-href]')")&&appSource.includes('a.href=t(en,a.dataset.zhHref)'));
   for(const [field,name] of Object.entries({bundle:'ARC-AGI-3D-local.zip',installer:'start.py',template:'my_policy.py'})){
     const asset=preview[field];
@@ -277,26 +279,15 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     assert.ok(Number.isSafeInteger(asset.bytes)&&asset.bytes>0,name+' file size');
     assert.match(asset.sha256,/^[a-f0-9]{64}$/);
   }
-  const bundle=base+preview.bundle.file,installer=base+preview.installer.file;
   const bundleSize=Math.round(preview.bundle.bytes/1048576)+' MiB';
   const script='python3.12 start.py --track ';
-  const files=[preview.sdk,...preview.runtimes];
-  assert.deepEqual(links.filter(href=>href.includes('/releases/download/')).sort(),
-    [bundle,installer,...files.map(item=>base+item.file)].sort());
-  assert.ok(section.indexOf(bundle)<section.indexOf(installer) && section.indexOf(installer)<section.indexOf('<details'));
-  assert.ok(section.split('href="'+bundle+'"')[1].split('</a>')[0].includes(bundleSize));
+  // Homepage and evaluation guide must not host direct file downloads; visitors download via Hugging Face or GitHub.
+  assert.equal(homepage.includes('/releases/download/'),false,'Homepage must not offer direct release downloads');
+  assert.equal(pages.get('guide.html').includes('/releases/download/'),false,'Evaluation guide must not offer direct release downloads');
+  assert.ok(links.includes(hf),'Evaluate section must link to Hugging Face');
+  assert.ok(links.includes(releaseTag),'Evaluate section must link to GitHub Releases');
+  assert.ok(section.includes(bundleSize),'Evaluate section must note bundle size');
   assert.ok(section.includes(script+'g1-f')&&section.includes('mini2-sdk')&&section.includes('quanta-x1'));
-  assert.ok(links.includes(repo+'/releases/tag/'+tag));
-  for(const item of files){
-    const row=section.split('href="'+base+item.file+'"')[1].split('</a>')[0];
-    const size=item.tracks?Math.round(item.bytes/1048576)+' MiB':Math.round(item.bytes/1024)+' KiB';
-    assert.ok(row.includes(size),item.file+' download size');
-    if(!item.tracks)continue;
-    assert.ok(row.includes('MuJoCo '+item.mujoco));
-    for(const track of item.tracks)assert.ok(row.includes({
-      'g1-f':'Unitree G1','mini2-sdk':'AlohaMini2','quanta-x1':'Quanta X1 Pro/G'
-    }[track]),item.file+' robot mapping');
-  }
   for(const token of ['RF02','RF04','RF06','RF08','RF10','RF12','L1–L4','Ubuntu 24.04 x86_64','Python 3.12','Chrome','Chromium']){
     assert.ok(section.includes(token) && appSource.includes(token),'Bilingual preview scope '+token);
   }
@@ -306,16 +297,18 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     const suffix=lang==='zh'?'.zh-CN':'';
     const quickstart=repo+'/blob/main/docs/quickstart'+suffix+'.md';
     const submissions=repo+'/blob/main/docs/submissions'+suffix+'.md';
+    const repoHome=lang==='zh'?repo+'/blob/main/README.zh-CN.md':repo;
     const request=repo+'/issues/new?template='+(lang==='zh'?'evaluation-zh.yml':'evaluation.yml');
+    const policySource=repo+'/blob/main/examples/'+preview.template.file;
     const homeHref=lang==='zh'?'data-zh-href':'href';
-    for(const [key,url] of [['public.link',quickstart],['official.guide',submissions],['official.link',request]]){
+    for(const [key,url] of [['public.link',quickstart],['public.repo',repoHome],['official.guide',submissions],['official.link',request]]){
       assert.equal(bilingual.find(a=>a['data-i18n']==='eval.'+key)?.[homeHref],url,lang+' home link '+key);
     }
     const ids=['release','setup','runtime','submit'].map(name=>name+(lang==='zh'?'-zh':''));
     assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),ids);
     const nav=html.match(/<nav class="guide-nav"[^>]*>([\s\S]+?)<\/nav>/)?.[1]||'';
     assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),ids);
-    for(const href of [bundle,installer,base+preview.template.file,quickstart,submissions,request]){
+    for(const href of [hf,releaseTag,policySource,quickstart,submissions,request]){
       assert.ok(html.includes('href="'+href+'"'),lang+' guide link '+href);
     }
     for(const token of [preview.renderer.id,'Ubuntu 24.04 x86_64','Chromium','Python 3.12',bundleSize,'.arc-agi3d/','RF02-L1']){
@@ -339,8 +332,8 @@ const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8');
     }
     assert.match(html,lang==='en'?/GitHub issues are public/:/GitHub 申请内容公开/);
   }
-  for(const key of ['title','intro','public.title','public.scope','public.status','public.link','public.release',
-    'public.bundle','public.extract','public.tracks','public.alternative','public.manual','public.packages',
+  for(const key of ['title','intro','public.title','public.scope','public.get','public.hf','public.github',
+    'public.extract','public.tracks','public.status','public.link','public.repo',
     'official.title','official.scope','official.register','official.review','official.score','official.status',
     'official.link','official.guide']){
     assert.ok(section.includes('data-i18n="eval.'+key+'"') && appSource.includes("'eval."+key+"':"));

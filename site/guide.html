@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for Unitree G1, AlohaMini2 or Quanta X1 Pro/G."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=paper-17a"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run 48 local episodes with the ARC-AGI-3D Linux preview or request a 96-episode evaluation for Unitree G1, AlohaMini2 or Quanta X1 Pro/G."><title>Evaluation guide — ARC-AGI-3D</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="presentation.css?v=nodownload-1"></head><body>
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/mark.svg" width="32" height="32" alt=""><span>ARC–AGI–3D</span></a><nav aria-label="Main navigation"><a href="index.html#benchmark" data-guide-text="benchmark">Benchmark</a><a href="index.html#leaderboard" data-guide-text="results">Results</a></nav><button id="guide-language" class="language" type="button" aria-label="Switch to Chinese">中文</button></div></header>
 <main class="section-width section-space guide">
 <article data-lang="en">
@@ -22,10 +22,10 @@
 <h2>Download and try one action</h2>
 <p>Use Ubuntu 24.04 x86_64 with Python 3.12, system graphics libraries and a recent Chrome or Chromium. Run as a non-root user with the browser sandbox enabled. See <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.md">system requirements and setup</a> for the installation commands.</p>
 <div class="kit-choice">
-  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip">Complete test kit · ZIP · 358 MiB</a>
-  <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/start.py">Or download start.py</a>
+  <a class="button primary" href="https://huggingface.co/datasets/Tulirous/ARC-AGI-3D" target="_blank" rel="noopener noreferrer">Download on Hugging Face</a>
+  <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5" target="_blank" rel="noopener noreferrer">Download on GitHub Releases</a>
 </div>
-<p>Choose one download. For offline use, extract the ZIP and keep <code>.arc-agi3d/</code> beside <code>start.py</code>. It contains the SDK and both runtimes with all three robots and 24 tasks. For online setup, run the standalone script to fetch the SDK and the selected runtime.</p>
+<p>Downloads are hosted on Hugging Face and GitHub Releases rather than directly on this website. For offline use, download the complete test kit (<code>ARC-AGI-3D-local.zip</code>, 358 MiB), extract it and keep <code>.arc-agi3d/</code> beside <code>start.py</code>. It contains the SDK and both runtimes with all three robots and 24 tasks. For online setup, get <code>start.py</code> from GitHub Releases to fetch the SDK and the selected runtime.</p>
 <p>In the folder containing <code>start.py</code>, run one command for your robot.</p>
 <pre><code>python3.12 start.py --track g1-f
 python3.12 start.py --track mini2-sdk
@@ -34,7 +34,7 @@ python3.12 start.py --track quanta-x1</code></pre>
 </section>
 <section id="runtime">
 <h2>Connect your model and run 48 episodes</h2>
-<p>Place <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/my_policy.py">my_policy.py</a> beside the script. The ZIP includes a copy. In <code>Policy.decide()</code>, replace the sample motion with your model's prediction from the instruction, camera images and available state. Return a list of actions for the selected robot.</p>
+<p>Place <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/examples/my_policy.py" target="_blank" rel="noopener noreferrer">my_policy.py</a> beside the script. The ZIP includes a copy. In <code>Policy.decide()</code>, replace the sample motion with your model's prediction from the instruction, camera images and available state. Return a list of actions for the selected robot.</p>
 <p>Replace <code>NAME</code> and <code>REV</code> with the model name and exact version. Change the track to match your robot.</p>
 <pre><code>python3.12 start.py --track g1-f --policy my_policy:create --model NAME --model-revision REV</code></pre>
 <p>To try one episode first, append <code>--task RF04-L2 --condition abstract</code>. Without <code>--task</code>, the model runs all 48 public episodes at seed 42.</p>
@@ -72,10 +72,10 @@ python3.12 start.py --track quanta-x1</code></pre>
 <h2>下载并试测一次动作</h2>
 <p>使用 Ubuntu 24.04 x86_64，安装 Python 3.12、系统图形库及近期版本的 Chrome 或 Chromium。请用能正常开启浏览器沙箱的非 root 账户运行。安装命令见<a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/docs/quickstart.zh-CN.md">环境要求与安装指南</a>。</p>
 <div class="kit-choice">
-  <a class="button primary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/ARC-AGI-3D-local.zip">下载完整自测包 · ZIP · 358 MiB</a>
-  <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/start.py">或只下载 start.py</a>
+  <a class="button primary" href="https://huggingface.co/datasets/Tulirous/ARC-AGI-3D" target="_blank" rel="noopener noreferrer">前往 Hugging Face 下载</a>
+  <a class="button secondary" href="https://github.com/Tulirous/ARC-AGI-3D/releases/tag/v0.1.0a5" target="_blank" rel="noopener noreferrer">前往 GitHub 发布页下载</a>
 </div>
-<p>两种方式任选其一。离线试测请解压完整包，保留与 <code>start.py</code> 同目录的隐藏文件夹 <code>.arc-agi3d/</code>。其中已有 SDK 和两个运行包，包含三款机器人和全部 24 关。联网按需安装只需下载脚本，运行时会获取 SDK 和所选机器人对应的运行包。</p>
+<p>本网站不提供直接文件下载，所有安装包均托管于 Hugging Face 与 GitHub 发布页。离线试测请下载完整自测包（<code>ARC-AGI-3D-local.zip</code>，358 MiB）并解压，保留与 <code>start.py</code> 同目录的隐藏文件夹 <code>.arc-agi3d/</code>，其中已有 SDK 和两个运行包，包含三款机器人和全部 24 关。联网按需安装可从 GitHub 发布页获取 <code>start.py</code>，运行时自动拉取 SDK 和所选机器人对应的运行包。</p>
 <p>进入 <code>start.py</code> 所在目录，按机器人选择一条命令运行。</p>
 <pre><code>python3.12 start.py --track g1-f
 python3.12 start.py --track mini2-sdk
@@ -84,7 +84,7 @@ python3.12 start.py --track quanta-x1</code></pre>
 </section>
 <section id="runtime-zh">
 <h2>接入模型并自测 48 局</h2>
-<p>将 <a href="https://github.com/Tulirous/ARC-AGI-3D/releases/download/v0.1.0a5/my_policy.py">my_policy.py 模板</a>放在脚本同目录，完整包已附带。在 <code>Policy.decide()</code> 里调用你的模型，输入任务指令、相机画面和可用状态，将示例动作换成模型给出的机器人动作列表。</p>
+<p>将 <a href="https://github.com/Tulirous/ARC-AGI-3D/blob/main/examples/my_policy.py" target="_blank" rel="noopener noreferrer">my_policy.py 模板</a>放在脚本同目录，完整包已附带。在 <code>Policy.decide()</code> 里调用你的模型，输入任务指令、相机画面和可用状态，将示例动作换成模型给出的机器人动作列表。</p>
 <p>把 <code>NAME</code> 和 <code>REV</code> 换成模型名与精确版本，再按所选机器人修改 <code>--track</code> 参数。</p>
 <pre><code>python3.12 start.py --track g1-f --policy my_policy:create --model NAME --model-revision REV</code></pre>
 <p>如需先试一局，在命令末尾加上 <code>--task RF04-L2 --condition abstract</code>。省略 <code>--task</code> 时，模型会按固定种子 42 运行全部 48 局。</p>

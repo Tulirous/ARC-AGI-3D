@@ -13,3 +13,7 @@ Both runtimes include the renderer. These are first observations at seed 42. Run
 The model receives 320 × 240 RGB PNGs. Black bars preserve the Unitree G1 field of view. Signs keep their original language. Some liquid, extinguisher and weather effects differ from the website. Policies may use only SDK observations.
 
 Both runtimes use the same [renderer files](../preview.json) with [juyi404’s lighting and post-processing](https://github.com/Tulirous/ARC-AGI-3D/commit/d65075c) and [Three.js r180](../../site/vendor/THIRD_PARTY_NOTICES.txt).
+
+## Headless GPU acceleration
+
+`arc_live.py` runs headless Chrome without requiring X11 or Xvfb. By default (`ARC_CHROME_GL=auto`), it launches with GPU ANGLE-EGL (`--use-gl=angle --use-angle=gl-egl`) and automatically falls back to CPU SwiftShader if hardware WebGL 2 is unavailable or loses context. Set `ARC_CHROME_GL=swiftshader` to force CPU rendering or `ARC_CHROME_GL=egl` to require GPU EGL. Prebuilt `v0.1.0a5` release archives retain the original SwiftShader copy until the next binary release.
