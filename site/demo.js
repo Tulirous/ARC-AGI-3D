@@ -1,4 +1,4 @@
-// GitHub Pages uses HTTPS. Open the HTTP simulator only on explicit navigation.
+// Open the HTTPS simulator in a new tab with the current selection.
 const scene=document.getElementById('demo-scene');
 const level=document.getElementById('demo-level');
 const ordinary=document.getElementById('demo-ordinary');
@@ -7,7 +7,7 @@ const launch=document.getElementById('demo-launch');
 
 function updateLink(){
   const lang=document.documentElement.lang.startsWith('zh')?'zh':'en';
-  const url=new URL('http://82.157.251.121:4219/');
+  const url=new URL('https://play.arc-agi-3d.com/');
   url.searchParams.set('lang',lang);
   url.searchParams.set('collection',abstract.checked?'abstract':'ordinary');
   url.searchParams.set('play',scene.value+'-'+level.value);

@@ -399,8 +399,9 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
     querySelectorAll(sel){assert.equal(sel,'img');return stills;},
     setAttribute(k,v){this[k]=v;}
   };
-  const base='http://82.157.251.121:4219/';
-  assert.equal(launch.target??'_self','_self');
+  const base='https://play.arc-agi-3d.com/';
+  assert.equal(launch.target,'_blank');
+  assert.ok((launch.rel||'').split(/\s+/).includes('noopener'));
   assert.match(launchTag,/&amp;collection=ordinary&amp;play=/);
   assert.equal(launch.href,base+'?lang=en&collection=ordinary&play=rf02-L1#demo');
   assert.equal(stills[0].src,'assets/action-stills/rf02.webp?v=live4');

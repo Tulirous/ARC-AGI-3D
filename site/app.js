@@ -21,7 +21,7 @@ const zh = {
   'demo.title':'亲手试一试。','demo.intro':'在高层控制赛道上操控 Unitree G1，按 F 键交互。中英文均可选择普通指令或抽象指令，试玩不计分。',
   'demo.choose':'选择场景','demo.level':'关卡难度','demo.launch':'开始试玩',
   'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
-  'demo.help':'点击后将在当前标签页打开 HTTP 仿真站。可使用键盘或画面下方的按钮操作。',
+  'demo.help':'点击后将在新标签页打开仿真站。可使用键盘或画面下方的按钮操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   'explore.auto':'自动','explore.eco':'节能','explore.detail':'精细','explore.closeup':'近景','explore.release':'关闭 3D',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'评测','nav.results':'结果','nav.docs':'文档',
