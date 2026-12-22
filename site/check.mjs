@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 import {inflateSync} from 'node:zlib';
 import {resolveRollout,durationLabel} from './rollouts.js';
-import {instructions} from './instructions.js';
+import {instructions,interactions} from './instructions.js';
 import {sampleState} from './engine.js';
 import {validPaperResults,validPaperAnalysis} from './paper-charts.js';
 import {validPaperAppendix} from './appendix-charts.js';
@@ -385,7 +385,8 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   const section=homepage.match(/<section\b[^>]*\bid="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
   assert.doesNotMatch(homepage,/<(?:iframe|object|embed)\b/i);
-  for(const id of ['demo-game','demo-scene','demo-level','demo-lang','demo-ordinary','demo-abstract','demo-stage','demo-launch','demo-poster','demo-tag','demo-instruction']){
+  for(const id of ['demo-game','demo-scene','demo-level','demo-lang','demo-ordinary','demo-abstract','demo-stage','demo-launch','demo-poster','demo-tag','demo-instruction',
+    'demo-social','demo-L5','demo-L6','demo-social-context','demo-social-help','demo-hri-help']){
     assert.ok(section.includes('id="'+id+'"'),'Missing demo interface: '+id);
   }
   const launchTag=section.match(/<a\b[^>]*\bid="demo-launch"[^>]*>/)?.[0];
@@ -395,11 +396,18 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
     ...attributes(tag),getAttribute(k){return this[k];}
   }));
   assert.equal(stills.length,5);
-  const launch=Object.assign(new EventTarget(),attributes(launchTag)),poster={
+  const launch=Object.assign(new EventTarget(),attributes(launchTag),{setAttribute(k,v){this[k]=v;}}),poster={
     querySelectorAll(sel){assert.equal(sel,'img');return stills;},
     setAttribute(k,v){this[k]=v;}
   };
   const base='https://play.arc-agi-3d.com/';
+  const hriBase='http://82.157.251.121:4219/';
+  assert.match(section,/24 new human–robot interaction levels/);
+  assert.match(appSource,/24 关新增的人机交互任务/);
+  assert.match(section,/unencrypted HTTP/);
+  assert.match(appSource,/连接未加密/);
+  assert.equal(Object.keys(instructions).length,catalog.length*6);
+  assert.deepEqual(Object.keys(interactions),catalog.map(c=>c.id.toLowerCase()));
   assert.equal(launch.target,'_blank');
   assert.ok((launch.rel||'').split(/\s+/).includes('noopener'));
   assert.match(launchTag,/&amp;collection=ordinary&amp;play=/);
@@ -411,6 +419,12 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
     uniqueStills.add(createHash('sha256').update(bytes).digest('hex'));
   }
   assert.equal(uniqueStills.size,2*catalog.length);
+  for(const row of catalog){
+    const bytes=fs.readFileSync(path.join(root,'assets/hri',row.id.toLowerCase()+'.webp'));
+    checkStill(bytes,1280,720,250000);
+    uniqueStills.add(createHash('sha256').update(bytes).digest('hex'));
+  }
+  assert.equal(uniqueStills.size,3*catalog.length);
 
   function selector(id){
     const body=[...section.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)]
@@ -427,7 +441,7 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   const scene=selector('demo-scene'),level=selector('demo-level'),language=selector('demo-lang');
   assert.deepEqual(scene.options.map(o=>[o.value,o.dataset.en,o.dataset.zh]),
     catalog.map(row=>[row.id.toLowerCase(),row.en,row.zh]));
-  assert.deepEqual(level.options.map(o=>o.value),['L1','L2','L3','L4']);
+  assert.deepEqual(level.options.map(o=>o.value),['L1','L2','L3','L4','L5','L6']);
   assert.deepEqual(language.options.map(o=>o.value).sort(),['en','zh']);
   assert.deepEqual([scene.value,level.value],['rf02','L1']);
   const nodes={'demo-scene':scene,'demo-level':level,'demo-lang':language,'demo-poster':poster,'demo-launch':launch};
@@ -445,7 +459,7 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   // Run the actual page language handlers, stubbing unrelated charts and
   // network requests. The page language button and the selector must agree.
   const element=()=>Object.assign(new EventTarget(),{
-    click(){this.dispatchEvent(new Event('click'));},setAttribute(){},replaceChildren(){},append(){}
+    click(){this.dispatchEvent(new Event('click'));},setAttribute(k,v){this[k]=v;},replaceChildren(){},append(){}
   });
   const location=new URL('https://arc.invalid/?lang=en');
   const history={replaceState(_state,_title,url){location.href=url;}};
@@ -457,7 +471,7 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   const app=appSource.replace(/^import .*$/gm,'');
   const chart=()=>({update(){}});
   await runInNewContext('(async()=>{\n'+app+'\n})()',{
-    document,location,history,URL,URLSearchParams,instructions,fetch:async()=>({ok:false}),
+    document,location,history,URL,URLSearchParams,Event,instructions,interactions,fetch:async()=>({ok:false}),
     createPaperCharts:chart,createAppendixCharts:chart,initReplay(){},initRollouts(){}
   },{filename:'app.js'});
   let languageChanged;
@@ -471,7 +485,8 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
   }
   const script=fs.readFileSync(path.join(root,'demo.js'),'utf8');
   assert.doesNotMatch(script,/createElement\s*\(\s*['"`]iframe|<iframe\b|\b(?:window\.open|fetch|WebSocket|XMLHttpRequest)\s*\(/i);
-  runInNewContext(script,{document,MutationObserver,URL,URLSearchParams},{filename:'demo.js'});
+  const runSelector=()=>runInNewContext(script,{document,MutationObserver,URL,URLSearchParams,Event,location,history},{filename:'demo.js'});
+  runSelector();
   const verified=new Set();
   function checkLink(lang,collection,row,difficulty){
     const id=row.id.toLowerCase(),label=row.id+' · '+row[lang];
@@ -482,14 +497,30 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
     assert.deepEqual(radios.filter(input=>input.checked).map(input=>input.value),[collection]);
     assert.equal(scene.selectedOptions[0].textContent,label);
     const text=instructions[id+'-'+difficulty][lang];
+    const social=interactions[id][difficulty];
+    const extra=difficulty==='L5'||difficulty==='L6';
+    assert.equal(Boolean(social),extra);
+    assert.equal(nodes['demo-social-context'].hidden,!extra);
+    assert.equal(nodes['demo-social-help'].hidden,!extra);
+    assert.equal(nodes['demo-help'].hidden,extra);
+    assert.equal(nodes['demo-hri-help'].hidden,!extra);
+    assert.equal(launch['aria-describedby'],extra?'demo-hri-help':'demo-help');
+    for(const l of ['L5','L6'])assert.equal(nodes['demo-'+l]['aria-pressed'],String(l===difficulty));
+    if(extra){
+      assert.ok((difficulty==='L5'?[2,3]:[6,7]).includes(social.people));
+      assert.match(social[lang],lang==='zh'?/[\u4e00-\u9fa5]/:/[A-Za-z]/);
+      assert.notEqual(interactions[id].L5[lang],interactions[id].L6[lang]);
+      assert.equal(nodes['demo-social-context'].textContent,social.people+(lang==='zh'?' 人 · ':' people · ')+social[lang]);
+      assert.equal(text[collection],instructions[id+'-L3'][lang][collection]+' · '+interactions[id][lang]);
+    }else assert.equal(nodes['demo-social-context'].textContent,'');
     assert.notEqual(text.ordinary,text.abstract);
     assert.ok(text[collection].trim());
     assert.equal(nodes['demo-instruction'].textContent,text[collection]);
     assert.ok(nodes['demo-tag'].textContent.startsWith(row.id+'-'+difficulty+' · '));
     assert.ok(poster['aria-label'].includes(row[lang]));
-    assert.equal(stills[0].src,'assets/action-stills/'+id+'.webp?v=live4');
+    assert.equal(stills[0].src,extra?'assets/hri/'+id+'.webp?v=hri1':'assets/action-stills/'+id+'.webp?v=live4');
     assert.equal(new Set(stills.map(img=>img.src)).size,5);
-    assert.equal(String(launch.href),base+'?lang='+lang+'&collection='+collection+'&play='+id+'-'+difficulty+'#demo');
+    assert.equal(String(launch.href),(extra?hriBase:base)+'?lang='+lang+'&collection='+collection+'&play='+id+'-'+difficulty+'#demo');
     verified.add(String(launch.href));
   }
   checkLink('en','ordinary',catalog[1],'L1');
@@ -519,13 +550,26 @@ for (const [field,value] of [['standard',95],['abstract',81]]) {
       }
     }
   }
+  for(const l of ['L5','L6']){
+    nodes['demo-'+l].click();
+    assert.equal(location.searchParams.get('play'),'rf12-'+l);
+    checkLink('en','ordinary',catalog[11],l);
+  }
   // Cached form state may have changed without a change event on back/forward.
   scene.value='rf03';
   level.value='L3';
   launch.dispatchEvent(new Event('click'));
   assert.equal(launch.href,base+'?lang=en&collection=ordinary&play=rf03-L3#demo');
-  assert.equal(verified.size,192);
-  console.log('192 simulation links verified for 12 scenes, four levels, two instruction sets and two languages.');
+  assert.equal(verified.size,288);
+  for(const query of ['play=rf01-L7','play=rf12-L6&play=rf11-L5','play=rf10-L5&collection=invalid','play=rf13-L1']){
+    location.href='https://arc.invalid/?lang=en&'+query+'#demo';
+    runSelector();
+    assert.deepEqual([scene.value,level.value],['rf03','L3']);
+  }
+  location.href='https://arc.invalid/?lang=en&play=rf09-L6#demo';
+  runSelector();
+  checkLink('en','ordinary',catalog[8],'L6');
+  console.log('288 simulation links verified for 12 scenes, six levels, two instruction sets and two languages.');
 }
 
 // Public motion media are finished renders only. Keep private replay inputs and

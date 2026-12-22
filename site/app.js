@@ -1,5 +1,5 @@
 import {initStudy} from './study.js?v=paper-17a';
-import {instructions} from './instructions.js?v=rf02table';
+import {instructions,interactions} from './instructions.js?v=hri1';
 import {initRollouts} from './rollouts.js?v=2';
 import {initReplay} from './engine.js';
 import {createPaperCharts, validPaperResults} from './paper-charts.js?v=paper-17a';
@@ -18,10 +18,12 @@ const zh = {
 
   'nav.scenes':'场景','nav.demo':'试玩',
   'versions.language':'语言','versions.type':'指令类型','versions.standard':'普通指令','versions.abstract':'抽象指令',
-  'demo.title':'亲手试一试。','demo.intro':'在高层控制赛道上操控 Unitree G1，按 F 键交互。中英文均可选择普通指令或抽象指令，试玩不计分。',
+  'demo.title':'亲手试一试。','demo.intro':'用高层控制操纵 Unitree G1，体验 48 项基准任务和 24 关新增的人机交互任务。L5 需要与人协作，L6 还要应对干扰。所有试玩均不计分。',
+  'demo.social':'人机交互','demo.L5':'L5 · 协作','demo.L6':'L6 · 协作与干扰','demo.reply':'点击选项或按对应的数字键回复。',
   'demo.choose':'选择场景','demo.level':'关卡难度','demo.launch':'开始试玩',
   'demo.keys':'WASD 移动 · Q/E 转向 · C 切换视角 · F 交互 · R 重开',
   'demo.help':'点击后将在新标签页打开仿真站。可使用键盘或画面下方的按钮操作。',
+  'demo.hriHelp':'L5 和 L6 会在新标签页打开 HTTP 试玩站，连接未加密。可使用键盘或屏幕按键操作。',
   'explore.title':'走进三维场景','explore.choose':'选择场景','explore.top':'俯视','explore.reset':'重置','explore.fullscreen':'全屏','explore.start':'探索三维场景','explore.preview':'静态模型 · 无仿真',
   'explore.auto':'自动','explore.eco':'节能','explore.detail':'精细','explore.closeup':'近景','explore.release':'关闭 3D',
   skip:'跳转到正文','nav.benchmark':'基准','nav.evaluate':'评测','nav.results':'结果','nav.docs':'文档',
@@ -86,26 +88,43 @@ const requestedLanguage=params.get('lang');
 const demoLanguage=document.getElementById('demo-lang');
 const demoScene=document.getElementById('demo-scene');
 const demoLevel=document.getElementById('demo-level');
+const socialLevels=['L5','L6'];
 const collections=params.getAll('collection');
 const abstractMode=collections.length===1 && collections[0]==='abstract';
 document.getElementById(abstractMode?'demo-abstract':'demo-ordinary').checked=true;
-function previewTasks(){
+function previewTasks(social){
   const poster=document.getElementById('demo-poster');
-  const scenes=[...new Set([demoScene.value,'rf10','rf01','rf03','rf04','rf02'])].slice(0,5);
+  const otherScenes=social?['rf08','rf12','rf02','rf09','rf10']:['rf10','rf01','rf03','rf04','rf02'];
+  const scenes=[...new Set([demoScene.value,...otherScenes])].slice(0,5);
   poster.querySelectorAll('img').forEach((img,i)=>{
-    const src='assets/action-stills/'+scenes[i]+'.webp?v=live4';
+    const src=social?'assets/hri/'+scenes[i]+'.webp?v=hri1':'assets/action-stills/'+scenes[i]+'.webp?v=live4';
     if(img.getAttribute('src')!==src)img.src=src;
   });
   const name=demoScene.selectedOptions[0].dataset[lang];
-  poster.setAttribute('aria-label',t('Robot simulation · '+name+' and four other scenes','机器人仿真画面 · '+name+'等五个场景'));
+  poster.setAttribute('aria-label',social?t('Human–robot interaction · '+name+' and four other scenes','人机交互画面 · '+name+'等五个场景')
+    :t('Robot simulation · '+name+' and four other scenes','机器人仿真画面 · '+name+'等五个场景'));
 }
 function previewInstruction(){
-  previewTasks();
+  const social=interactions[demoScene.value][demoLevel.value];
+  previewTasks(social);
   const task=demoScene.value+'-'+demoLevel.value;
   const abstract=document.getElementById('demo-abstract').checked;
   const style=abstract?t('Abstract','抽象指令'):t('Standard','普通指令');
   document.getElementById('demo-tag').textContent=task.toUpperCase()+' · '+style;
   document.getElementById('demo-instruction').textContent=instructions[task][lang][abstract?'abstract':'ordinary'];
+  for(const level of socialLevels){
+    document.getElementById('demo-'+level).setAttribute('aria-pressed',String(demoLevel.value===level));
+  }
+  const context=document.getElementById('demo-social-context');
+  context.hidden=document.getElementById('demo-social-help').hidden=!social;
+  context.textContent=social?social.people+t(' people · ',' 人 · ')+social[lang]:'';
+}
+for(const level of socialLevels){
+  document.getElementById('demo-'+level).addEventListener('click',()=>{
+    if(demoLevel.value===level)return;
+    demoLevel.value=level;
+    demoLevel.dispatchEvent(new Event('change',{bubbles:true}));
+  });
 }
 for(const field of [demoScene,demoLevel])field.addEventListener('change',previewInstruction);
 document.getElementById('demo-game').addEventListener('taskchange',previewInstruction);

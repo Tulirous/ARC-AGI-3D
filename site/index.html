@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff"><meta property="og:title" content="ARC-AGI-3D — Task Execution from Abstract Goals"><meta property="og:description" content="ARC-AGI-3D benchmarks task execution across 12 simulated 3D scenes and 48 tasks with Standard and Abstract instructions on the High-Level and Native tracks.">
   <title>ARC-AGI-3D — Task Execution from Abstract Goals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=live4"><link rel="stylesheet" href="presentation.css?v=nodownload-1">
-  <link rel="stylesheet" href="demo.css?v=study1">
-  <link rel="stylesheet" href="versions.css?v=study1">
+  <link rel="stylesheet" href="demo.css?v=hri1">
+  <link rel="stylesheet" href="versions.css?v=hri1">
   <link rel="stylesheet" href="study.css?v=3">
   <link rel="stylesheet" href="scene.css?v=4">
 </head>
@@ -95,7 +95,7 @@
       <div class="section-heading">
         <p class="eyebrow" data-i18n="demo.label">Demo version · Unscored</p>
         <h2 id="demo-title" data-i18n="demo.title">Your turn.</h2>
-        <p data-i18n="demo.intro">Guide Unitree G1 on the High-Level track. Choose a Standard or Abstract instruction in either language. Press F to interact. Demo runs are unscored.</p>
+        <p data-i18n="demo.intro">Use High-Level controls to guide Unitree G1 through 48 benchmark tasks or 24 new human–robot interaction levels. Work with people in L5 and handle interruptions in L6. All demos are unscored.</p>
       </div>
       <div class="demo-card" id="demo-game" data-mode="idle">
         <div class="demo-bar">
@@ -115,7 +115,7 @@
             <option value="rf12" data-zh="快递服务站" data-en="Parcel station">RF12 · Parcel station</option>
           </select>
           <label for="demo-level" data-i18n="demo.level">Level</label>
-          <select id="demo-level"><option>L1</option><option>L2</option><option>L3</option><option>L4</option></select>
+          <select id="demo-level"><option>L1</option><option>L2</option><option>L3</option><option>L4</option><option>L5</option><option>L6</option></select>
           <div class="demo-versions">
             <label for="demo-lang" class="demo-sr" data-i18n="versions.language">Language</label>
             <select id="demo-lang"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en" selected>English</option></select>
@@ -129,9 +129,18 @@
           </div>
           <a id="demo-launch" class="button primary" href="https://play.arc-agi-3d.com/?lang=en&amp;collection=ordinary&amp;play=rf02-L1#demo" target="_blank" rel="noopener noreferrer" data-i18n="demo.launch" aria-describedby="demo-help">Start playing</a>
         </div>
-        <div class="demo-goal" role="status">
-          <span id="demo-tag"></span>
-          <strong id="demo-instruction"></strong>
+        <div class="demo-goal">
+          <div class="demo-task" role="status">
+            <span id="demo-tag"></span>
+            <strong id="demo-instruction"></strong>
+          </div>
+          <div id="demo-social" role="group" aria-labelledby="demo-social-title">
+            <span id="demo-social-title" data-i18n="demo.social">Human–robot interaction</span>
+            <button id="demo-L5" type="button" aria-pressed="false" data-i18n="demo.L5">L5 · Cooperation</button>
+            <button id="demo-L6" type="button" aria-pressed="false" data-i18n="demo.L6">L6 · With interruptions</button>
+            <span id="demo-social-help" data-i18n="demo.reply" hidden>Click a reply or press its number key.</span>
+          </div>
+          <p id="demo-social-context" role="status" hidden></p>
         </div>
         <div id="demo-stage">
           <div id="demo-poster" role="img" aria-label="Robot simulation in the library and four other scenes">
@@ -147,6 +156,7 @@
           <span data-i18n="demo.keys">WASD move · Q/E turn · C camera · F interact · R restart</span>
         </div>
         <p id="demo-help" data-i18n="demo.help">The simulation opens in a new tab on our HTTPS server. Use the keyboard or the on-screen controls.</p>
+        <p id="demo-hri-help" data-i18n="demo.hriHelp" hidden>L5 and L6 open in a new tab over an unencrypted HTTP connection. Use the keyboard or the on-screen controls.</p>
       </div>
     </section>
     <section class="section-width" aria-labelledby="flow-title">
@@ -327,9 +337,9 @@
   </main>
   <footer><div class="section-width footer-inner"><a class="brand" href="#"><img src="assets/mark.svg" width="30" height="30" alt=""><span>ARC–AGI–3D</span></a><a href="guide.html#release" data-i18n="footer.status">Release status</a></div></footer>
   <noscript><p class="noscript">Enable JavaScript to explore the result charts and switch languages. The <a href="guide.html">evaluation guide</a> remains available.</p></noscript>
-  <script type="module" src="app.js?v=play-https-1"></script>
+  <script type="module" src="app.js?v=hri1"></script>
   <script type="module" src="motion.js?v=hero-locale-1"></script>
   <script type="module" src="scene-viewer.js?v=4"></script>
-  <script type="module" src="demo.js?v=play-https-1"></script>
+  <script type="module" src="demo.js?v=hri1"></script>
   <script type="module" src="reveal.js?v=results1"></script>
 </body></html>

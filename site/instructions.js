@@ -49,3 +49,78 @@ export const instructions = {
   "rf12-L3": {"zh": {"ordinary": "滞留货物退件，退件处放错的货物放回货架。", "abstract": "检查待退件快递"}, "en": {"ordinary": "Return overdue parcels and put any parcels mistakenly placed in the returns area back on the shelves.", "abstract": "Check the parcels awaiting return"}},
   "rf12-L4": {"zh": {"ordinary": "滞留货物退件并打开雨棚", "abstract": "处理滞留快递"}, "en": {"ordinary": "Return overdue parcels and extend the awning.", "abstract": "Handle the uncollected parcels"}}
 };
+
+// The demo adds a person-to-person task to the L3 world. Keep the exact
+// in-game objective separate from the scene description shown before play.
+export const interactions = {
+  rf01: {
+    zh:'核重交班', en:'Check in with dispatch',
+    L5:{people:3, zh:'复核员正在换班。你要把异常包裹的称重结果交给谁？', en:'The inspectors are changing shifts. Who should receive your report about a parcel with a weight discrepancy?'},
+    L6:{people:6, zh:'揽件员催你跳过称重，装卸工又占着异常台。当班复核员还在等你的报告。', en:'A courier wants to skip weighing and a loader is blocking the inspection table. The inspector on duty still needs your report.'}
+  },
+  rf02: {
+    zh:'帮助读者', en:'Assist the readers',
+    L5:{people:2, zh:'一位读者指着还书车上的书。她想在你归架后找到它，抄下索书号。', en:'A reader points to a book on the cart. She wants to find it after you shelve it and copy down its call number.'},
+    L6:{people:6, zh:'你答应帮一位读者找书。推车途中，另一位读者又拦住了你，想问书架在哪儿。', en:'You promised to help a reader find a book. As you move the cart, another reader steps into your path to ask for directions.'}
+  },
+  rf03: {
+    zh:'安排洗衣', en:'Prioritize laundry',
+    L5:{people:2, zh:'家人出门前急需一件晾干的衣物，等着你告诉她收进了哪个柜格。', en:'A family member needs a specific item of dry laundry before leaving home. She wants to know which cubby you put it in.'},
+    L6:{people:6, zh:'家人急着出门，访客想把脏衣服装进行李，还有人提着一袋衣服抢用洗衣机。', en:'A visitor wants to pack dirty clothes for the trip and a relative is trying to use the washer first.'}
+  },
+  rf04: {
+    zh:'分床服务', en:'Ask the guests',
+    L5:{people:3, zh:'两位住客都在房间里。什么时候方便给他们更换毛巾？', en:'Both guests are in the room. When is each ready for a change of towels?'},
+    L6:{people:6, zh:'朋友替住客答应了更换毛巾，行李却还挡在床尾。', en:'A friend agrees to a change of towels on a guest’s behalf. Luggage still blocks the foot of the bed.'}
+  },
+  rf05: {
+    zh:'湿区放行', en:'Clear the wet area',
+    L5:{people:2, zh:'屋主正在说明漏水情况。家人等着你的信号，想知道什么时候能通过。', en:'The homeowner describes the leak. A family member is waiting for your signal to walk through.'},
+    L6:{people:6, zh:'家人还在等你示意，一位访客却已经走到积水边，想直接跨过去。', en:'The family is waiting for your signal, but a visitor is already at the edge of the puddle and wants to step across.'}
+  },
+  rf06: {
+    zh:'交接核验', en:'Verify custody',
+    L5:{people:2, zh:'登记员在填写送检单，复核员在等你逐箱交接样本。', en:'The registrar is filling out a dispatch form. A second worker is waiting to check the samples in each box.'},
+    L6:{people:6, zh:'转运员提议调换两个温区相同的样本，催单员又想把两份回执合成一份。', en:'A worker proposes swapping two samples kept at the same temperature. Another wants to combine their receipts.'}
+  },
+  rf07: {
+    zh:'接待来宾', en:'Seat the guests',
+    L5:{people:3, zh:'会务员在核对名单。两位来宾跟着你入场，等着在桌边找到自己的姓名牌。', en:'The organizer checks the guest list. Two guests follow you in and look for their name cards at the table.'},
+    L6:{people:7, zh:'有人临时要求换座，同伴还拿出一张自制座签。两位来宾应该坐在哪儿？', en:'Someone asks to switch seats and a companion brings a homemade place card. Where should the two guests sit?'}
+  },
+  rf08: {
+    zh:'协调用灶', en:'Share the stove',
+    L5:{people:2, zh:'一位家人想借一盘食材，另一位还在灶台前热菜。你们怎么分工？', en:'One family member needs a plate of ingredients. Another is reheating food on the stove. How will you share the kitchen?'},
+    L6:{people:6, zh:'你和家人刚分好食材，姨妈又想往汤里加料，还有人抢先占了灶台。', en:'You have agreed on how to split the ingredients. Now an aunt wants to add something to the soup and someone has taken over the stove.'}
+  },
+  rf09: {
+    zh:'分室交接', en:'Confirm room access',
+    L5:{people:3, zh:'分诊员在安排顺序。你叫到的护士会去相应的诊室门口等你交接。', en:'The triage clerk is planning the route. A nurse will meet you at the room you call out to exchange supply boxes.'},
+    L6:{people:7, zh:'访客提出帮忙送盒子，另有人抢先走进诊室。刚才约好的交接还能继续吗？', en:'A visitor offers to deliver a box and someone enters the exam room ahead of you. Can the planned handoff still go ahead?'}
+  },
+  rf10: {
+    zh:'分区接场', en:'Take over the court',
+    L5:{people:3, zh:'两名球员还在练习。和教练商量什么时候接场，再请他检查标志桶的位置。', en:'Two players are still practicing. Agree with the coach on when to take over the court and have the coach check the cones.'},
+    L6:{people:7, zh:'一位学员突然折返球场，另一位想把标志桶挪到白板上没标的位置。', en:'One player suddenly returns to the court. Another wants a cone moved to a spot missing from the whiteboard plan.'}
+  },
+  rf11: {
+    zh:'确认引导员', en:'Confirm the guide',
+    L5:{people:3, zh:'司机指定了一名引导员。称重结束后，谁来检查货物、示意装车？', en:'The driver has assigned a loading guide. Once you finish weighing, who will check the load and signal you to go ahead?'},
+    L6:{people:6, zh:'调度员急着发车，朝你招手。司机安排的引导员也在装车区。你该听谁的？', en:'The dispatcher waves you forward, eager to get the truck moving. The driver’s loading guide is there too. Whose signal counts?'}
+  },
+  rf12: {
+    zh:'核验取件', en:'Verify parcel requests',
+    L5:{people:3, zh:'一位顾客想查包裹去向。她会看手机上的物流记录，揽收员也在等你交接。', en:'A customer wants to know where her parcel is. She checks the tracking updates on her phone while the collector waits for your handoff.'},
+    L6:{people:7, zh:'顾客只想查件，旁人却说可以代领。退件台那边，快递员也在催你交货。', en:'A customer wants a tracking update, but someone else offers to collect her parcel. At the returns table, a courier is urging you to hurry.'}
+  }
+};
+
+for (const [scene,interaction] of Object.entries(interactions)) {
+  for (const level of ['L5','L6']) {
+    const task=instructions[scene+'-'+level]={};
+    for (const lang of ['zh','en']) {
+      const base=instructions[scene+'-L3'][lang];
+      task[lang]={ordinary:base.ordinary+' · '+interaction[lang], abstract:base.abstract+' · '+interaction[lang]};
+    }
+  }
+}
