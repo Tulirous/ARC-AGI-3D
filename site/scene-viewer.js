@@ -296,3 +296,15 @@ document.addEventListener('keydown', event => {
     }
   }
 });
+
+// A private review link explicitly opens one model. Ordinary homepage visits
+// keep the original click-to-load behaviour.
+const requestedScene=new URLSearchParams(location.search).get('previewScene');
+if(location.hash==='#explore'&&/^RF(0[1-9]|1[0-2])$/.test(requestedScene)){
+ loadData().then(()=>{
+  if(!entryFor(requestedScene)||ready||busy)return;
+  selectedScene=choice.value=requestedScene;
+  host.scrollIntoView({behavior:'instant',block:'center'});
+  startScene();
+ }).catch(()=>close(true));
+}

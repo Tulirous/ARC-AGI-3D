@@ -153,7 +153,7 @@ export function cullCopies(scene, model) {
     if (node.isMesh) uses.set(node.geometry,(uses.get(node.geometry) || 0)+1);
   });
   for (const mesh of model.children) {
-    if (!mesh.isMesh || !mesh.visible || mesh.children.length || !mesh.frustumCulled) continue;
+    if (mesh.userData?.crafted || !mesh.isMesh || !mesh.visible || mesh.children.length || !mesh.frustumCulled) continue;
     const heavy = mesh.geometry.index?.count >= 12000;
     if (!mesh.isInstancedMesh) {
       if (!heavy) continue;

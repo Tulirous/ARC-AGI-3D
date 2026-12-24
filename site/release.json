@@ -1,14 +1,14 @@
 {
   "schema": "arc-public-site-v1",
-  "status": "preparing",
-  "updated": "2026-12-18",
+  "status": "arxiv",
+  "updated": "2026-12-24",
   "repository": "https://github.com/Tulirous/ARC-AGI-3D",
   "repository_candidate": "https://github.com/Tulirous/ARC-AGI-3D",
   "paper": "https://arxiv.org/abs/2612.28817",
   "runtime": null,
   "submission": null,
   "demo_video": null,
-  "citation": null,
+  "citation": "@article{chen2026arcagi3d,\n  title={ARC-AGI-3D: Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments},\n  author={Chen, Haoyuan and Liang, Shuo and Wang, Hexin and Ma, Yixing and Lao, Zhongjie and Lin, Hongzhan and Lu, Enqiao and Wu, Guangyang and Liang, Zeyu and Luo, Meng and Zhang, Jinchang and Li, Yanlin and Liu, Jixian and Liu, Run and Feng, Bolong and Zhang, Yi and Yu, Chongbin and Zhao, Wangbo and Lei, Wang and Cheng, Jun and Pengfei, Zhou},\n  year={2026},\n  eprint={2612.28817},\n  archivePrefix={arXiv},\n  primaryClass={cs.RO},\n  url={https://arxiv.org/abs/2612.28817}\n}",
   "leaderboards": {
     "g1": [],
     "mini2": []
@@ -22,5 +22,6 @@
       "status": "preparing",
       "version": null
     }
-  }
+  },
+  "paper_pdf": "https://arxiv.org/pdf/2612.28817"
 }

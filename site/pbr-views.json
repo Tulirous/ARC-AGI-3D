@@ -1,0 +1,170 @@
+{
+ "rf01": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf02": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   5,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf03": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf04": {
+  "action-stills": [
+   4,
+   true
+  ],
+  "hri": [
+   5,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf05": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf06": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf07": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   5,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf08": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf09": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf10": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf11": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ },
+ "rf12": {
+  "action-stills": [
+   3,
+   true
+  ],
+  "hri": [
+   6,
+   true
+  ],
+  "scene-stills": [
+   1,
+   true
+  ]
+ }
+}

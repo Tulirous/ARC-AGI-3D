@@ -217,6 +217,17 @@ export function skyDome(background) {
                + .21*sin(dot(p,vec2(5.3,3.5)));
       }
 
+      float skyRandom(vec2 p){
+        vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float skyCloud(vec2 p){
+        vec2 a=floor(p),t=fract(p);
+        t=t*t*(3.-2.*t);
+        return mix(mix(skyRandom(a),skyRandom(a+vec2(1.,0.)),t.x),
+                   mix(skyRandom(a+vec2(0.,1.)),skyRandom(a+vec2(1.)),t.x),t.y);
+      }
       void main() {
         vec3 v = normalize(ray);
         float aa = max(.0015,fwidth(v.y));
@@ -224,6 +235,12 @@ export function skyDome(background) {
         vec3 sky = mix(horizon,vec3(.115,.325,.68),1.-exp(-5.*max(0.,v.y)));
         float sun = max(0.,dot(v,normalize(vec3(-.75,1.,.48))));
         sky += vec3(1.,.87,.61)*(.52*pow(sun,12.)+15.*pow(sun,1280.));
+        // Hazy, broken high cloud sheet locked to the sky, not the screen.
+        vec2 cloudUV = v.xz/max(.09,v.y+.06);
+        vec2 q=cloudUV*.92+vec2(8.,-17.);
+        float layers=skyCloud(q)+.5*skyCloud(q*2.12)+.27*skyCloud(q*4.3)+.12*skyCloud(q*8.9)+.06*skyCloud(q*17.6);
+        float cloud=smoothstep(.91,1.47,layers)*smoothstep(.036,.223,v.y);
+        sky=mix(sky,vec3(1.65,1.70,1.79)*(.91+.085*layers),.77*cloud);
         if (v.y < .13) {
           float height = max(.2,cameraPosition.y);
           vec2 azimuth = v.xz / max(.001,length(v.xz));
@@ -283,7 +300,7 @@ export function daylight(scene, bounds, outside, resolution, id) {
   sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun, sun.target);
   scene.add(new T.HemisphereLight(0xd5e9ff, 0xe2c6a6, outside ? 1.12 : 1.04));
-  scene.environmentIntensity = .38;
+  scene.environmentIntensity = outside ? .36 : .39;
   return sun;
 }
 
@@ -409,9 +426,11 @@ export function ceiling(id, bounds) {
         float trim = 1. - smoothstep(.038-aa,.038+aa,d);
         vec2 grid = min(abs(fract(p/.65)-.5),.5) / max(fwidth(p/.65),vec2(.001));
         float seam = panel ? (1.-smoothstep(.0,.75,min(grid.x,grid.y))) : 0.;
-        vec3 paint = vec3(.38,.373,.36) * (.42+.58*ao) * (1.-.19*seam);
+        vec2 edgeCell=abs(fract(p/2.6)-.5);
+        float lampFalloff=exp(-dot(edgeCell,edgeCell)*8.);
+        vec3 paint = vec3(.335,.337,.335) * (.28+.72*ao) * (1.-.24*seam)*(.85+.35*lampFalloff);
         vec3 light = vec3(1.,.98,.93);
-        paint += light * (.33 * exp(-3.8*max(0.,d)) + 3. * body);
+        paint += light * (.39 * exp(-4.2*max(0.,d)) + 3.85 * body);
         gl_FragColor = vec4(mix(paint,vec3(.15),max(0.,trim-body)*.85), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

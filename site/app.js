@@ -170,7 +170,15 @@ function renderRelease(){
   const readPaper=link(t('Read the paper','阅读论文'),paper,'button primary');
   readPaper.target='_blank';
   readPaper.rel='noopener noreferrer';
-  document.getElementById('paper-link').replaceChildren(readPaper);
+  const paperPdf=safeLink(release.paper_pdf);
+  const paperLinks=[readPaper];
+  if(paperPdf && paperPdf!==paper){
+    const pdfLink=link('PDF',paperPdf,'button secondary');
+    pdfLink.target='_blank';
+    pdfLink.rel='noopener noreferrer';
+    paperLinks.push(pdfLink);
+  }
+  document.getElementById('paper-link').replaceChildren(...paperLinks);
   const citation=typeof release.citation==='string'?release.citation:null;const copy=document.getElementById('copy-citation');copy.disabled=!citation;document.querySelector('.citation-panel').hidden=!citation;document.getElementById('citation-text').textContent=citation||t('Citation pending author-confirmed publication metadata.','等待作者确认发表信息后提供正式引用。');for(const a of document.querySelectorAll('a[href^="guide.html"]')){const [path,hash]=a.getAttribute('href').split('#');a.href=`guide.html?lang=${lang}${hash?'#'+hash:''}`;}}
 // The v1 metadata uses the original robot names as its two board keys.
 function publishedRows(key){

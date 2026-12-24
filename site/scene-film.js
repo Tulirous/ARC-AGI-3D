@@ -22,10 +22,26 @@ float luma(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
 
 const output = `
   vec2 point = screen-.5;
+  // Small, reproducible RGB response. Keep emissive highlights and
+  // readability of task colours. Metering is bounded across bright/dark areas.
+  float weight = .0;
+  for(int j=0;j<4;j++){
+    vec2 probe=vec2(.29+.42*mod(float(j),2.),.29+.42*floor(float(j)/2.));
+    weight+=min(.88,luma(radiance(probe)));
+  }
+  color*=clamp(1.+(.31-weight*.25)*.17,.954,1.048);
+  color*=interior ? vec3(1.012,1.,.995):vec3(1.009,1.,.985);
+  color*=1.-.255*pow(dot(point,point),2.);
+
   color *= 1.04 - .46 * dot(point,point);
   gl_FragColor = vec4(max(vec3(0.),color),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  vec3 grain=fract(vec3(gl_FragCoord.xyx)*vec3(.1031,.11369,.13787));
+  grain+=dot(grain,grain.yzx+19.19);
+  float shot=fract((grain.x+grain.y)*grain.z)-.5;
+  float mu=clamp(luma(gl_FragColor.rgb),.0,1.);
+  gl_FragColor.rgb=clamp(gl_FragColor.rgb+shot*(.0078+.006*sqrt(mu*(1.-mu))),0.,1.);
 }
 `;
 
@@ -137,7 +153,7 @@ uniform bool interior;
 vec3 floorReflection(vec3 color, vec3 p, vec3 normal) {
   if (!interior || abs(cameraPosition.y + dot(p,up)) > .09 || dot(up,normal) < .94) return color;
   vec3 ray = reflect(normalize(p),up);
-  float fresnel = .035 + .13 * pow(1.-clamp(dot(ray,up),0.,1.),3.);
+  float fresnel = .048 + .145 * pow(1.-clamp(dot(ray,up),0.,1.),3.);
   for (int i=1; i<=12; i++) {
     float distance = .024*float(i*i);
     vec3 point = p + ray*distance;
@@ -171,11 +187,13 @@ vec3 finishStill(vec3 color) {
   // Select the neighbours on the same surface at depth discontinuities.
   vec3 a = p-viewPoint(screen-dx), c = viewPoint(screen+dx)-p;
   vec3 e = p-viewPoint(screen-dy), f = viewPoint(screen+dy)-p;
-  vec3 normal = normalize(cross(abs(a.z)<abs(c.z)?a:c,abs(e.z)<abs(f.z)?e:f));
+  vec3 normal = cross(abs(a.z)<abs(c.z)?a:c,abs(e.z)<abs(f.z)?e:f);
+  normal *= inversesqrt(max(1.e-21,dot(normal,normal)));
   float radius = clamp(.18 - p.z * .018, .18, .6);
   float pixels = clamp(radius * sourceSize.y / (-2.*p.z*rayScale.y), 4., 58.);
   float occlusion = 0.;
   vec3 glow = vec3(0.);
+  float closeShade=0.;
   vec2 dir = vec2(1.,0.);
   // Deterministic spiral: the same camera always yields the same pixels.
   for (int i=0; i<16; i++) {
@@ -183,11 +201,12 @@ vec3 finishStill(vec3 color) {
     vec2 uv = screen + dir*(1.+s*s*pixels) / sourceSize;
     vec3 v = viewPoint(uv)-p;
     float len = max(.0001,length(v));
+    closeShade+=max(0.,dot(normal,v)/len-.065)*(1.-smoothstep(.022,.135,len));
     occlusion += max(0.,dot(normal,v)/len-.08) * (1.-smoothstep(.04,radius,len));
     glow += clamp(radiance(uv)-1.25,vec3(0.),vec3(3.));
     dir = mat2(-.737369,.67549,-.67549,-.737369) * dir;
   }
-  return floorReflection(color,p,normal) * (1. - min(.62, occlusion*.135)) + glow * .005;
+  return floorReflection(color,p,normal) * (1. - min(.685, occlusion*.145+closeShade*.044)) + glow * .005;
 }
 
 void main() {

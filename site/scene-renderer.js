@@ -1,3 +1,6 @@
+import {workshop} from './scene-workshop.js';
+import {finishScene} from './pbr-finishes.js';
+import {lightSurfaces,exposure} from './pbr-lighting.js';
 // Lazily imported. This renderer owns a single WebGL context and a single
 // static scene, independently of the website, SDK and simulator.
 import {THREE as T} from './vendor/scene-three.js';
@@ -42,6 +45,7 @@ export function createRenderer(stage, profile, onLost) {
   let frame = 0, settle, moving = false, turning = false, simplify = false;
   const motion = new MotionBudget();
   const cameraMoving = {value:false};
+  let finish, lightPass, crafted;
 
   function paint(now) {
     frame = 0;
@@ -72,6 +76,7 @@ export function createRenderer(stage, profile, onLost) {
       sky.material.uniforms.blend.value = blend;
       sky.visible = blend > 0;
     }
+    crafted?.cut(camera.position.y);
     if (film) film.render(renderer,scene,camera,moving,fixedEye);
     else renderer.render(scene,camera);
     if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible';
@@ -227,6 +232,9 @@ export function createRenderer(stage, profile, onLost) {
     lod?.dispose();
     lod = null;
     film?.reset(false);
+    lightPass?.dispose(); finish?.dispose(); crafted?.dispose();crafted=null;delete canvas.dataset.rebuild;
+    lightPass = finish = null;
+    delete canvas.dataset.arcPbr;
     releaseModel(model);
     atlas?.dispose();
     atlas?.image?.close?.();
@@ -265,6 +273,12 @@ export function createRenderer(stage, profile, onLost) {
     renderer.toneMappingExposure = outside ? 1.04 : id === 'RF02' ? .76 : .91;
     renderer.shadowMap.needsUpdate = true;
     prepareSurfaces(model,id,bounds,atlas,Math.min(renderer.capabilities.getMaxAnisotropy(),4),cameraMoving,environment.roughMap);
+    renderer.toneMappingExposure *= exposure[id] || 1;
+    crafted = workshop(model,id,false);
+    canvas.dataset.rebuild = JSON.stringify(crafted.stats);
+    finish = finishScene(model,id,T);
+    lightPass = lightSurfaces(model,id);
+    canvas.dataset.arcPbr = id;
     lod = motionGeometry(model);
     if (!outside || id === 'RF12') model.add(ceiling(id,bounds));
     if (outside) { sky = skyDome(scene.background); model.add(sky); }
